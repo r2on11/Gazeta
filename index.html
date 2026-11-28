@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gazeta Shqip</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--text:#1b1b1f;--muted:#6b6b73;--line:#e4e0d8;--accent:#c8102e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141417;--card:#1f1f24;--text:#f1f1f3;--muted:#9a9aa3;--line:#2e2e35;--accent:#ff4d63}}
+:root[data-theme="dark"]{--bg:#141417;--card:#1f1f24;--text:#f1f1f3;--muted:#9a9aa3;--line:#2e2e35;--accent:#ff4d63}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 16px 8px;max-width:900px;margin:0 auto}
+h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:30px;font-weight:700;letter-spacing:-.5px}
+h1 span{color:var(--accent)}
+.banner{display:flex;align-items:center;gap:10px;margin:10px 0 16px;padding:12px 16px;border-radius:12px;background:var(--card);background:color-mix(in srgb,var(--accent) 9%,var(--card));border-left:4px solid var(--accent);font-size:15px;font-weight:500;font-style:italic;color:var(--text)}
+.banner .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}
+input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:16px}
+.tabs{display:flex;gap:8px;margin:12px 0 0;overflow-x:auto}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px;border-radius:999px;font-size:14px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:900px;margin:0 auto;padding:8px 16px 32px}
+h2{display:flex;align-items:center;gap:10px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:24px 0 12px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+a.card{--h:0;--bd:hsl(var(--h) 55% 84%);position:relative;display:flex;align-items:center;gap:10px;height:68px;min-width:0;padding:12px 24px 12px 12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;text-decoration:none;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) a.card{--bd:hsl(var(--h) 30% 30%)}}
+:root[data-theme="dark"] a.card{--bd:hsl(var(--h) 30% 30%)}
+a.card::after{content:"↗";position:absolute;top:8px;right:10px;font-size:13px;color:var(--muted);opacity:.5;transition:opacity .15s,color .15s,transform .15s}
+@media (hover:hover){a.card:hover{transform:translateY(-2px);border-color:hsl(var(--h) 55% 62%);box-shadow:0 4px 10px rgba(0,0,0,.06),0 10px 24px rgba(0,0,0,.07)}a.card:hover::after{opacity:1;color:var(--accent);transform:translate(1px,-1px)}}
+a.card:active{transform:scale(.97)}
+a.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.badge{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px;letter-spacing:.02em;background-image:linear-gradient(145deg,rgba(255,255,255,.22),rgba(0,0,0,.12));box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.txt{flex:1;min-width:0}
+.name{font-size:15px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.name.long{font-size:13px}
+.empty{color:var(--muted);text-align:center;padding:30px 0;display:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-wrap:break-word}
+img,video,canvas,svg,iframe,embed,object{max-width:100%;height:auto}
+iframe,embed,object,video{display:block}
+.menu-toggle{display:none}
+
+.weather{
+  max-width:900px;
+  margin:12px auto 0;
+  padding:10px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:0 1px 2px rgba(0,0,0,.04);
+}
+.weather-main{display:flex;align-items:center;gap:10px;min-width:0}
+.weather-icon{font-size:26px;line-height:1}
+.weather-temp{font-weight:700;font-size:18px;line-height:1.2}
+.weather-place{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weather-refresh{
+  flex:none;width:36px;height:36px;border-radius:10px;
+  border:1px solid var(--line);background:var(--card);
+  color:var(--text);font-size:16px;cursor:pointer
+}
+
+@media (max-width:600px){
+  html,body{overflow-x:hidden}
+  body{font-size:16px;line-height:1.45}
+  .banner,.empty{font-size:16px}
+  h2{font-size:16px}
+  input{min-height:44px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}
+  .name{font-size:16px}
+  .name.long{font-size:14px}
+  .menu-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin:12px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+  .menu-toggle .chev{transition:transform .15s}
+  .menu-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .tabs{display:none;flex-direction:column;gap:6px;margin:8px 0 0;overflow:visible}
+  .tabs.open{display:flex}
+  .tabs button{min-height:44px;width:100%;text-align:left;font-size:16px;padding:10px 14px;border-radius:12px}
+  .weather{margin:12px 16px 0}
+  .weather-temp{font-size:17px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Gazeta <span>Shqip</span></h1>
+
+  <div class="banner">
+    <span class="dot" aria-hidden="true"></span>
+    Me Rronin, ju qendroni te informuar.
+  </div>
+
+  <input id="q" type="search" placeholder="Kërko gazetën…" autocomplete="off">
+
+  <button class="menu-toggle" id="menuToggle" type="button" aria-controls="tabs" aria-expanded="false">
+    <span>Kategoria: <span id="menuLabel">Të gjitha</span></span>
+    <span class="chev" aria-hidden="true">▾</span>
+  </button>
+
+  <nav class="tabs" id="tabs" aria-label="Kategoritë">
+    <button class="on" data-f="all">Të gjitha</button>
+    <button data-f="XK">Kosova</button>
+    <button data-f="AL">Shqipëria</button>
+  </nav>
+
+  <div class="weather" id="weather" aria-live="polite">
+    <div class="weather-main">
+      <span class="weather-icon" id="weatherIcon">📍</span>
+      <div>
+        <div class="weather-temp" id="weatherTemp">Moti</div>
+        <div class="weather-place" id="weatherPlace">Prek ↻ për të aktivizuar lokacionin</div>
+      </div>
+    </div>
+    <button class="weather-refresh" id="weatherRefresh" type="button" aria-label="Përditëso motin">↻</button>
+  </div>
+</header>
+
+<main id="main"></main>
+<p class="empty" id="empty">Nuk u gjet asgjë.</p>
+
+<script>
+var S=[
+["Telegrafi","telegrafi.com","XK",1],["Bota Sot","botasot.info","XK",1],["Nacionale","nacionale.com","XK",1],["Joq Albania","joq-albania.com","XK",1],
+["Klan Kosova","klankosova.tv","XK",1],["Vox Kosova","voxkosova.com","XK",1],["Insajderi","insajderi.com","XK",1],
+["Kallxo","kallxo.com","XK",1],["Sateliti","sateliti.media","XK"],["Sinjali","sinjali.com","XK"],
+["Koha Ditore","koha.net","XK"],["Gazeta Express","gazetaexpress.com","XK"],["Zëri","zeri.info","XK"],
+["Kosova Press","kosovapress.com","XK"],["Lajmi","lajmi.net","XK"],["Indeksonline","indeksonline.net","XK"],
+["Gazeta Blic","gazetablic.com","XK"],["Epoka e Re","epokaere.com","XK"],["RTK","rtklive.com","XK"],
+["Panorama","panorama.com.al","AL"],["Gazeta Shqiptare","gazeta-shqip.com","AL"],["Shekulli","shekulli.com.al","AL"],
+["Joq Albania","joq-albania.com","AL"],["Gazeta Tema","gazetatema.net","AL"],["Top Channel","top-channel.tv","AL"],["Balkanweb","balkanweb.com","AL"],
+["Shqiptarja","shqiptarja.com","AL"],["Mapo","mapo.al","AL"],["Gazeta Dita","gazetadita.al","AL"],
+["Monitor","monitor.al","AL"],["Euronews Albania","euronews.al","AL"],["Exit News","exit.al","AL"],
+["Lapsi","lapsi.al","AL"],["Ora News","oranews.tv","AL"]
+];
+
+var G={FV:"Të preferuarat",XK:"Kosova",AL:"Shqipëria"},filter="all",term="";
+
+function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+function ini(n){var w=n.split(" ");return (w.length>1?w[0][0]+w[1][0]:n.slice(0,2)).toUpperCase()}
+
+function render(){
+  var main=document.getElementById("main"),html="",shown=0;
+
+  ["FV","XK","AL"].forEach(function(g){
+    if(filter!=="all"&&filter!==g&&!(g==="FV"&&filter==="XK"))return;
+
+    var items=S.filter(function(s){
+      return s[2]===g&&(s[0]+s[1]).toLowerCase().indexOf(term)>-1;
+    });
+
+    if(!items.length)return;
+    shown+=items.length;
+
+    html+='<h2>'+G[g]+'</h2><div class="grid">'+items.map(function(s){
+      var h=hue(s[0]);
+
+      return '<a class="card'+(s[3]?' fav':'')+'" href="https://'+s[1]+'" target="_blank" rel="noopener noreferrer" title="'+s[0]+'" style="--h:'+h+'">'+
+        '<div class="badge" style="background:hsl('+h+',55%,42%)">'+ini(s[0])+'</div>'+
+        '<div class="txt"><div class="name'+(s[0].length>11?' long':'')+'">'+s[0]+'</div></div></a>';
+    }).join("")+'</div>';
+  });
+
+  main.innerHTML=html;
+  fit();
+  document.getElementById("empty").style.display=shown?"none":"block";
+}
+
+function fit(){
+  [].forEach.call(document.querySelectorAll(".name"),function(el){
+    el.style.fontSize="";
+    var fs=parseFloat(getComputedStyle(el).fontSize);
+
+    while(fs>11&&(el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1)){
+      fs-=.5;
+      el.style.fontSize=fs+"px";
+    }
+  });
+}
+
+var rt;
+window.addEventListener("resize",function(){
+  clearTimeout(rt);
+  rt=setTimeout(fit,100);
+});
+
+document.getElementById("q").addEventListener("input",function(e){
+  term=e.target.value.trim().toLowerCase();
+  render();
+});
+
+document.getElementById("tabs").addEventListener("click",function(e){
+  var b=e.target.closest("button");
+  if(!b)return;
+
+  filter=b.dataset.f;
+
+  [].forEach.call(this.children,function(x){
+    x.classList.toggle("on",x===b);
+  });
+
+  document.getElementById("menuLabel").textContent=b.textContent;
+  setMenu(false);
+  render();
+});
+
+function setMenu(open){
+  document.getElementById("tabs").classList.toggle("open",open);
+  document.getElementById("menuToggle").setAttribute("aria-expanded",open?"true":"false");
+}
+
+document.getElementById("menuToggle").addEventListener("click",function(){
+  setMenu(this.getAttribute("aria-expanded")!=="true");
+});
+
+/* Weather widget */
+var weatherIcon=document.getElementById("weatherIcon"),
+    weatherTemp=document.getElementById("weatherTemp"),
+    weatherPlace=document.getElementById("weatherPlace"),
+    weatherRefresh=document.getElementById("weatherRefresh");
+
+var weatherCodes={
+  0:["Clear sky","☀️"],
+  1:["Mainly clear","🌤️"],
+  2:["Partly cloudy","⛅"],
+  3:["Overcast","☁️"],
+  45:["Fog","🌫️"],
+  48:["Rime fog","🌫️"],
+  51:["Light drizzle","🌦️"],
+  53:["Drizzle","🌦️"],
+  55:["Dense drizzle","🌦️"],
+  61:["Light rain","🌧️"],
+  63:["Rain","🌧️"],
+  65:["Heavy rain","🌧️"],
+  71:["Light snow","🌨️"],
+  73:["Snow","🌨️"],
+  75:["Heavy snow","❄️"],
+  77:["Snow grains","🌨️"],
+  80:["Rain showers","🌦️"],
+  81:["Rain showers","🌦️"],
+  82:["Violent showers","⛈️"],
+  85:["Snow showers","🌨️"],
+  86:["Snow showers","❄️"],
+  95:["Thunderstorm","⛈️"],
+  96:["Thunderstorm","⛈️"],
+  99:["Thunderstorm","⛈️"]
+};
+
+function setWeather(text,place,icon){
+  weatherTemp.textContent=text;
+  weatherPlace.textContent=place;
+  weatherIcon.textContent=icon;
+}
+
+function loadWeather(lat,lon){
+  setWeather("Loading…","Current location","⏳");
+
+  var url="https://api.open-meteo.com/v1/forecast"+
+    "?latitude="+lat+
+    "&longitude="+lon+
+    "&current=temperature_2m,weather_code,wind_speed_10m"+
+    "&timezone=auto";
+
+  fetch(url)
+    .then(function(response){
+      return response.json();
+    })
+    .then(function(data){
+      var current=data.current;
+      var info=weatherCodes[current.weather_code]||["Weather","🌡️"];
+
+      setWeather(
+        Math.round(current.temperature_2m)+"°C · "+info[0],
+        "Wind "+Math.round(current.wind_speed_10m)+" km/h",
+        info[1]
+      );
+    })
+    .catch(function(){
+      setWeather("Weather unavailable","Check your connection","⚠️");
+    });
+}
+
+function askLocation(){
+  if(!navigator.geolocation){
+    setWeather("Location unavailable","Geolocation is not supported","📍");
+    return;
+  }
+
+  setWeather("Ask permission…","Allow location access","📍");
+
+  navigator.geolocation.getCurrentPosition(
+    function(position){
+      loadWeather(
+        position.coords.latitude.toFixed(2),
+        position.coords.longitude.toFixed(2)
+      );
+    },
+    function(error){
+      if(error.code===1){
+        setWeather("Location blocked","Allow location in site settings","🚫");
+      }else if(error.code===2){
+        setWeather("Location unavailable","Turn on device location","📡");
+      }else{
+        setWeather("Location timed out","Tap ↻ to try again","⏳");
+      }
+    },
+    {
+      enableHighAccuracy:false,
+      timeout:10000,
+      maximumAge:600000
+    }
+  );
+}
+
+weatherRefresh.addEventListener("click",askLocation);
+
+render();
+</script>
+
+</body>
