@@ -2,144 +2,105 @@
 <html lang="sq">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Livescore · Gazeta Shqip</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gazeta Shqip</title>
+<meta name="description" content="Një launcher i thjeshtë për gazetat dhe revista më të njohura shqipe.">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
 <style>
-:root{
-  --bg:#f6f4ef;
-  --card:#fff;
-  --text:#1b1b1f;
-  --muted:#6b6b73;
-  --line:#e4e0d8;
-  --accent:#c8102e
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#141417;
-    --card:#1f1f24;
-    --text:#f1f1f3;
-    --muted:#9a9aa3;
-    --line:#2e2e35;
-    --accent:#ff4d63
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#141417;
-  --card:#1f1f24;
-  --text:#f1f1f3;
-  --muted:#9a9aa3;
-  --line:#2e2e35;
-  --accent:#ff4d63
-}
-:root[data-theme="light"]{
-  --bg:#f6f4ef;
-  --card:#fff;
-  --text:#1b1b1f;
-  --muted:#6b6b73;
-  --line:#e4e0d8;
-  --accent:#c8102e
-}
+:root{--bg:#f6f4ef;--card:#fff;--text:#1b1b1f;--muted:#6b6b73;--line:#e4e0d8;--accent:#c8102e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141417;--card:#1f1f24;--text:#f1f1f3;--muted:#9a9aa3;--line:#2e2e35;--accent:#ff4d63}}
+:root[data-theme="dark"]{--bg:#141417;--card:#1f1f24;--text:#f1f1f3;--muted:#9a9aa3;--line:#2e2e35;--accent:#ff4d63}
+:root[data-theme="light"]{--bg:#f6f4ef;--card:#fff;--text:#1b1b1f;--muted:#6b6b73;--line:#e4e0d8;--accent:#c8102e}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
-}
-header{
-  max-width:700px;
-  margin:0 auto;
-  padding:20px 16px 8px
-}
-.header-top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px
-}
-h1{
-  margin:0;
-  font-family:Georgia,"Times New Roman",serif;
-  font-size:28px;
-  font-weight:700
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 16px 8px;max-width:900px;margin:0 auto}
+.header-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:30px;font-weight:700;letter-spacing:-.5px}
 h1 span{color:var(--accent)}
-.back-btn{
-  flex:none;
-  min-height:40px;
-  padding:8px 14px;
-  border:1px solid var(--line);
-  border-radius:10px;
-  background:var(--card);
-  color:var(--text);
-  font:inherit;
-  font-size:15px;
-  cursor:pointer
-}
-.note{
-  margin:10px 0 0;
-  font-size:13px;
-  color:var(--muted)
-}
-main{
-  max-width:700px;
-  margin:0 auto;
-  padding:8px 16px 40px
-}
-h2{
+.theme-toggle{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:18px;cursor:pointer}
+.banner{display:flex;align-items:center;gap:10px;margin:10px 0 16px;padding:12px 16px;border-radius:12px;background:var(--card);background:color-mix(in srgb,var(--accent) 9%,var(--card));border-left:4px solid var(--accent);font-size:15px;font-weight:500;font-style:italic;color:var(--text)}
+.banner .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}
+input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:16px}
+.tabs{display:flex;gap:8px;margin:12px 0 0;overflow-x:auto}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px;border-radius:999px;font-size:14px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:900px;margin:0 auto;padding:8px 16px 32px}
+h2{display:flex;align-items:center;gap:10px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:24px 0 12px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+a.card{--h:0;--bd:hsl(var(--h) 55% 84%);position:relative;display:flex;align-items:center;gap:10px;height:68px;min-width:0;padding:12px 40px 12px 12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;text-decoration:none;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) a.card{--bd:hsl(var(--h) 30% 30%)}}
+:root[data-theme="dark"] a.card{--bd:hsl(var(--h) 30% 30%)}
+@media (hover:hover){a.card:hover{transform:translateY(-2px);border-color:hsl(var(--h) 55% 62%);box-shadow:0 4px 10px rgba(0,0,0,.06),0 10px 24px rgba(0,0,0,.07)}}
+a.card:active{transform:scale(.97)}
+a.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.logo{flex:none;width:40px;height:40px;border-radius:11px;object-fit:contain;background:#fff;padding:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.logo-fallback{flex:none;width:40px;height:40px;border-radius:11px;display:none;place-items:center;color:#fff;font-weight:700;font-size:15px;background:hsl(var(--h),55%,42%)}
+.txt{flex:1;min-width:0}
+.name{font-size:15px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.name.long{font-size:13px}
+.fav-btn{position:absolute;top:6px;right:6px;width:30px;height:30px;border:0;background:transparent;color:var(--muted);font-size:17px;line-height:1;cursor:pointer;border-radius:8px;display:grid;place-items:center}
+.fav-btn:hover{color:var(--accent)}
+.fav-btn.on{color:var(--accent)}
+.fav-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.empty{color:var(--muted);text-align:center;padding:30px 0;display:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-wrap:break-word}
+img,video,canvas,svg,iframe,embed,object{max-width:100%;height:auto}
+iframe,embed,object,video{display:block}
+
+.weather{
+  max-width:900px;
+  margin:12px auto 0;
+  padding:10px 14px;
   display:flex;
   align-items:center;
-  gap:10px;
-  font-size:13px;
-  text-transform:uppercase;
-  letter-spacing:.08em;
-  color:var(--muted);
-  margin:24px 0 12px
-}
-h2::after{
-  content:"";
-  flex:1;
-  height:1px;
-  background:var(--line)
-}
-.match{
+  justify-content:space-between;
+  gap:12px;
   background:var(--card);
   border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:0 1px 2px rgba(0,0,0,.04);
+}
+.weather-main{display:flex;align-items:center;gap:10px;min-width:0}
+.weather-icon{font-size:26px;line-height:1}
+.weather-temp{font-weight:700;font-size:18px;line-height:1.2}
+.weather-place{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weather-refresh{
+  flex:none;width:36px;height:36px;border-radius:10px;
+  border:1px solid var(--line);background:var(--card);
+  color:var(--text);font-size:16px;cursor:pointer
+}
+
+.install-btn{
+  display:none;
+  width:100%;
+  min-height:44px;
+  margin:12px 0 0;
+  border:1px solid var(--accent);
   border-radius:12px;
-  padding:12px;
-  margin-bottom:10px;
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  align-items:center
-}
-.teams{
+  background:var(--accent);
+  color:#fff;
+  font:inherit;
+  font-size:16px;
   font-weight:600;
-  font-size:15px;
-  line-height:1.3
+  cursor:pointer;
 }
-.status{
-  font-size:12px;
-  color:var(--muted);
-  margin-top:4px
-}
-.score{
-  font-weight:700;
-  white-space:nowrap;
-  font-size:16px
-}
-.live{color:var(--accent)}
-.empty{
-  color:var(--muted);
-  text-align:center;
-  padding:30px 0
-}
+.install-btn.show{display:block}
+
 @media (max-width:600px){
-  body{font-size:16px}
-  h1{font-size:24px}
-  .teams{font-size:16px}
-  .score{font-size:17px}
+  html,body{overflow-x:hidden}
+  body{font-size:16px;line-height:1.45}
+  .banner,.empty{font-size:16px}
+  h2{font-size:16px}
+  input{min-height:44px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}
+  .name{font-size:16px}
+  .name.long{font-size:14px}
+  .tabs button{min-height:44px;padding:10px 14px;font-size:16px}
+  .weather{margin:12px 16px 0}
+  .weather-temp{font-size:17px}
 }
 </style>
 </head>
@@ -147,187 +108,325 @@ h2::after{
 
 <header>
   <div class="header-top">
-    <h1>Live<span>score</span></h1>
-    <button class="back-btn" type="button" onclick="history.back()">← Kthehu</button>
+    <h1>Gazeta <span>Shqip</span></h1>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ndrysho temën">🌙</button>
   </div>
-  <p class="note">Futboll · ndeshje live dhe ndeshje brenda 12 orëve të ardhshme</p>
+
+  <div class="banner">
+    <span class="dot" aria-hidden="true"></span>
+    Me Rronin, ju qendroni te informuar.
+  </div>
+
+  <input id="q" type="search" placeholder="Kërko gazetën…" autocomplete="off">
+
+  <nav class="tabs" id="tabs" aria-label="Kategoritë">
+    <button class="on" data-f="all" aria-current="true">Të gjitha</button>
+    <button data-f="XK">Kosova</button>
+    <button data-f="AL">Shqipëria</button>
+    <button data-f="SB">Showbiz</button>
+  </nav>
+
+  <div class="weather" id="weather" aria-live="polite">
+    <div class="weather-main">
+      <span class="weather-icon" id="weatherIcon">📍</span>
+      <div>
+        <div class="weather-temp" id="weatherTemp">Moti</div>
+        <div class="weather-place" id="weatherPlace">Prek ↻ për të aktivizuar lokacionin</div>
+      </div>
+    </div>
+    <button class="weather-refresh" id="weatherRefresh" type="button" aria-label="Përditëso motin">↻</button>
+  </div>
+
+  <button class="install-btn" id="installBtn" type="button">Instalo Gazeta Shqip</button>
 </header>
 
-<main id="matches">
-  <div class="empty">Duke ngarkuar ndeshjet…</div>
-</main>
+<main id="main"></main>
+<p class="empty" id="empty">Nuk u gjet asgjë.</p>
 
 <script>
-/* Vendos këtu API key-in tënd nga API-Football */
-var API_KEY="VENDOS_API_KEY_KETU";
-
-/* Sa shpesh ruhen rezultatet lokalisht */
-var CACHE_MINUTES=5;
-
-var headers={
-  "x-apisports-key":API_KEY
-};
-
-var today=new Date();
-var tomorrow=new Date();
-tomorrow.setDate(tomorrow.getDate()+1);
-
-var todayDate=today.toISOString().slice(0,10);
-var tomorrowDate=tomorrow.toISOString().slice(0,10);
-
-var liveUrl="https://v3.football.api-sports.io/fixtures?live=all";
-
-var upcomingUrl=
-  "https://v3.football.api-sports.io/fixtures"+
-  "?from="+todayDate+
-  "&to="+tomorrowDate+
-  "&timezone=Europe/Berlin";
-
-/* Ligat dhe garat që do të shfaqen */
-var allowedLeagues=[
-  "Serie A","Serie B","Coppa Italia",
-  "La Liga","La Liga 2","Copa del Rey",
-  "Premier League","EFL Championship","FA Cup",
-  "Bundesliga","2. Bundesliga","DFB Pokal",
-  "Ligue 1","Ligue 2","Coupe de France",
-  "UEFA Champions League","UEFA Europa League","UEFA Conference League",
-  "World Cup","UEFA Nations League","UEFA Euro Championship",
-  "AFC Asian Cup","AFC Champions League",
-  "CONMEBOL Libertadores","CONMEBOL Sudamericana",
-  "CONCACAF Champions Cup","CONCACAF Gold Cup"
+var S=[
+["Telegrafi","telegrafi.com","XK",1],["Bota Sot","botasot.info","XK",1],["Nacionale","nacionale.com","XK",1],["Joq Albania","joq-albania.com","XK",1],
+["Klan Kosova","klankosova.tv","XK",1],["Vox Kosova","voxkosova.com","XK",1],["Insajderi","insajderi.com","XK",1],
+["Kallxo","kallxo.com","XK",1],["Sateliti","sateliti.media","XK"],["Sinjali","sinjali.com","XK"],
+["Koha Ditore","koha.net","XK"],["Gazeta Express","gazetaexpress.com","XK"],["Zëri","zeri.info","XK"],
+["Kosova Press","kosovapress.com","XK"],["Lajmi","lajmi.net","XK"],["Indeksonline","indeksonline.net","XK"],
+["Gazeta Blic","gazetablic.com","XK"],["Epoka e Re","epokaere.com","XK"],["RTK","rtklive.com","XK"],
+["Panorama","panorama.com.al","AL"],["Gazeta Shqiptare","gazeta-shqip.com","AL"],["Shekulli","shekulli.com.al","AL"],
+["Joq Albania","joq-albania.com","AL"],["Gazeta Tema","gazetatema.net","AL"],["Top Channel","top-channel.tv","AL"],["Balkanweb","balkanweb.com","AL"],
+["Shqiptarja","shqiptarja.com","AL"],["Mapo","mapo.al","AL"],["Gazeta Dita","gazetadita.al","AL"],
+["Monitor","monitor.al","AL"],["Euronews Albania","euronews.al","AL"],["Exit News","exit.al","AL"],
+["Lapsi","lapsi.al","AL"],["Ora News","oranews.tv","AL"],
+["Anabel","anabelmagazine.com","SB"],
+["Kosovarja","kosovarja-ks.com","SB"],
+["Living","living.al","SB"],
+["Class Lifestyle","classlifestyle.com","SB"]
 ];
 
-function isAllowed(match){
-  return allowedLeagues.indexOf(match.league.name)>-1;
+var G={FV:"Të preferuarat",XK:"Kosova",AL:"Shqipëria",SB:"Showbiz"},filter="all",term="";
+
+var FAV_KEY="gazetaShqipFavorites";
+var favorites=[];
+
+try{
+  favorites=JSON.parse(localStorage.getItem(FAV_KEY)||"[]");
+}catch(e){
+  favorites=[];
 }
 
-function isLiveMatch(match){
-  var status=match.fixture.status.short;
-  return status==="1H"||status==="2H"||status==="HT";
+function isFavorite(domain){
+  return favorites.indexOf(domain)>-1;
 }
 
-function formatKickoff(dateString){
-  var kickoff=new Date(dateString);
-  var now=new Date();
-  var hoursAhead=(kickoff-now)/1000/60/60;
+function saveFavorites(){
+  localStorage.setItem(FAV_KEY,JSON.stringify(favorites));
+}
 
-  if(hoursAhead<0||hoursAhead>12){
-    return null;
+function toggleFavorite(domain){
+  if(isFavorite(domain)){
+    favorites=favorites.filter(function(x){return x!==domain});
+  }else{
+    favorites.push(domain);
   }
+  saveFavorites();
+  render();
+}
 
-  return kickoff.toLocaleString("sq-AL",{
-    weekday:"short",
-    hour:"2-digit",
-    minute:"2-digit"
+function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+function ini(n){var w=n.split(" ");return (w.length>1?w[0][0]+w[1][0]:n.slice(0,2)).toUpperCase()}
+
+function logoUrl(domain){
+  return "https://www.google.com/s2/favicons?domain="+domain+"&sz=128";
+}
+
+function render(){
+  var main=document.getElementById("main"),html="",shown=0;
+
+  ["FV","XK","AL","SB"].forEach(function(g){
+    if(filter!=="all"&&filter!==g&&!(g==="FV"&&filter==="XK"))return;
+
+    var items=S.filter(function(s){
+      var matchesSearch=(s[0]+s[1]).toLowerCase().indexOf(term)>-1;
+
+      if(g==="FV"){
+        return isFavorite(s[1])&&matchesSearch;
+      }
+
+      return s[2]===g&&matchesSearch;
+    });
+
+    if(!items.length)return;
+    shown+=items.length;
+
+    html+='<h2>'+G[g]+'</h2><div class="grid">'+items.map(function(s){
+      var h=hue(s[0]);
+      var fav=isFavorite(s[1]);
+
+      return '<a class="card" href="https://'+s[1]+'" title="'+s[0]+'" style="--h:'+h+'">'+
+        '<img class="logo" src="'+logoUrl(s[1])+'" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'">'+
+        '<span class="logo-fallback" aria-hidden="true">'+ini(s[0])+'</span>'+
+        '<div class="txt"><div class="name'+(s[0].length>11?' long':'')+'">'+s[0]+'</div></div>'+
+        '<button class="fav-btn'+(fav?' on':'')+'" type="button" aria-label="'+(fav?'Hiq nga të preferuarat':'Shto në të preferuarat')+'" aria-pressed="'+fav+'" data-domain="'+s[1]+'">'+(fav?'★':'☆')+'</button>'+
+        '</a>';
+    }).join("")+'</div>';
+  });
+
+  main.innerHTML=html;
+  fit();
+  document.getElementById("empty").style.display=shown?"none":"block";
+}
+
+document.getElementById("main").addEventListener("click",function(e){
+  var btn=e.target.closest(".fav-btn");
+
+  if(!btn)return;
+
+  e.preventDefault();
+  e.stopPropagation();
+  toggleFavorite(btn.dataset.domain);
+});
+
+function fit(){
+  [].forEach.call(document.querySelectorAll(".name"),function(el){
+    el.style.fontSize="";
+    var fs=parseFloat(getComputedStyle(el).fontSize);
+
+    while(fs>11&&(el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1)){
+      fs-=.5;
+      el.style.fontSize=fs+"px";
+    }
   });
 }
 
-function liveRow(match){
-  var home=match.teams.home.name;
-  var away=match.teams.away.name;
-  var league=match.league.name;
-  var score=match.goals.home+" - "+match.goals.away;
-  var minute=match.fixture.status.elapsed?match.fixture.status.elapsed+"'":"";
-  var status=match.fixture.status.short;
-  var live=status==="1H"||status==="2H"||status==="HT";
+var rt;
+window.addEventListener("resize",function(){
+  clearTimeout(rt);
+  rt=setTimeout(fit,100);
+});
 
-  return '<div class="match">'+
-    '<div>'+
-      '<div class="teams">'+home+' vs '+away+'</div>'+
-      '<div class="status">'+league+(live&&minute?' · '+minute:'')+'</div>'+
-    '</div>'+
-    '<div class="score'+(live?' live':'')+'">'+score+'</div>'+
-  '</div>';
+document.getElementById("q").addEventListener("input",function(e){
+  term=e.target.value.trim().toLowerCase();
+  render();
+});
+
+document.getElementById("tabs").addEventListener("click",function(e){
+  var b=e.target.closest("button");
+  if(!b)return;
+
+  filter=b.dataset.f;
+
+  [].forEach.call(this.children,function(x){
+    var active=x===b;
+    x.classList.toggle("on",active);
+
+    if(active){
+      x.setAttribute("aria-current","true");
+    }else{
+      x.removeAttribute("aria-current");
+    }
+  });
+
+  render();
+});
+
+/* Theme */
+var themeToggle=document.getElementById("themeToggle");
+var themeKey="gazetaShqipTheme";
+var savedTheme=localStorage.getItem(themeKey);
+
+if(savedTheme==="dark"||savedTheme==="light"){
+  document.documentElement.setAttribute("data-theme",savedTheme);
+  themeToggle.textContent=savedTheme==="dark"?"☀️":"🌙";
 }
 
-function upcomingRow(match){
-  var kickoff=formatKickoff(match.fixture.date);
+themeToggle.addEventListener("click",function(){
+  var current=document.documentElement.getAttribute("data-theme");
+  var next;
 
-  if(!kickoff){
-    return "";
+  if(current==="dark"){
+    next="light";
+  }else if(current==="light"){
+    next="dark";
+  }else{
+    next=window.matchMedia("(prefers-color-scheme:dark)").matches?"light":"dark";
   }
 
-  var home=match.teams.home.name;
-  var away=match.teams.away.name;
-  var league=match.league.name;
+  document.documentElement.setAttribute("data-theme",next);
+  localStorage.setItem(themeKey,next);
+  themeToggle.textContent=next==="dark"?"☀️":"🌙";
+});
 
-  return '<div class="match">'+
-    '<div>'+
-      '<div class="teams">'+home+' vs '+away+'</div>'+
-      '<div class="status">'+league+' · '+kickoff+'</div>'+
-    '</div>'+
-    '<div class="score">vs</div>'+
-  '</div>';
+/* Weather */
+var weatherIcon=document.getElementById("weatherIcon"),
+    weatherTemp=document.getElementById("weatherTemp"),
+    weatherPlace=document.getElementById("weatherPlace"),
+    weatherRefresh=document.getElementById("weatherRefresh");
+
+var weatherCodes={
+  0:["Clear sky","☀️"],1:["Mainly clear","🌤️"],2:["Partly cloudy","⛅"],3:["Overcast","☁️"],
+  45:["Fog","🌫️"],48:["Rime fog","🌫️"],
+  51:["Light drizzle","🌦️"],53:["Drizzle","🌦️"],55:["Dense drizzle","🌦️"],
+  61:["Light rain","🌧️"],63:["Rain","🌧️"],65:["Heavy rain","🌧️"],
+  71:["Light snow","🌨️"],73:["Snow","🌨️"],75:["Heavy snow","❄️"],77:["Snow grains","🌨️"],
+  80:["Rain showers","🌦️"],81:["Rain showers","🌦️"],82:["Violent showers","⛈️"],
+  85:["Snow showers","🌨️"],86:["Snow showers","❄️"],
+  95:["Thunderstorm","⛈️"],96:["Thunderstorm","⛈️"],99:["Thunderstorm","⛈️"]
+};
+
+function setWeather(text,place,icon){
+  weatherTemp.textContent=text;
+  weatherPlace.textContent=place;
+  weatherIcon.textContent=icon;
 }
 
-function loadMatches(){
-  var box=document.getElementById("matches");
+function loadWeather(lat,lon){
+  setWeather("Loading…","Current location","⏳");
 
-  var cached=localStorage.getItem("livescoreCache");
-  var cachedTime=localStorage.getItem("livescoreCacheTime");
+  var url="https://api.open-meteo.com/v1/forecast"+
+    "?latitude="+lat+
+    "&longitude="+lon+
+    "&current=temperature_2m,weather_code,wind_speed_10m"+
+    "&timezone=auto";
 
-  if(
-    cached&&
-    cachedTime&&
-    Date.now()-Number(cachedTime)<CACHE_MINUTES*60*1000
-  ){
-    box.innerHTML=cached;
+  fetch(url)
+    .then(function(response){return response.json()})
+    .then(function(data){
+      var current=data.current;
+      var info=weatherCodes[current.weather_code]||["Weather","🌡️"];
+
+      setWeather(
+        Math.round(current.temperature_2m)+"°C · "+info[0],
+        "Wind "+Math.round(current.wind_speed_10m)+" km/h",
+        info[1]
+      );
+    })
+    .catch(function(){
+      setWeather("Weather unavailable","Check your connection","⚠️");
+    });
+}
+
+function askLocation(){
+  if(!navigator.geolocation){
+    setWeather("Location unavailable","Geolocation is not supported","📍");
     return;
   }
 
-  box.innerHTML='<div class="empty">Duke ngarkuar ndeshjet…</div>';
+  setWeather("Ask permission…","Allow location access","📍");
 
-  Promise.all([
-    fetch(liveUrl,{headers:headers}).then(function(r){return r.json()}),
-    fetch(upcomingUrl,{headers:headers}).then(function(r){return r.json()})
-  ])
-  .then(function(results){
-    var live=results[0].response||[];
-    var upcoming=results[1].response||[];
-
-    var liveMatches=live.filter(isAllowed);
-
-    var upcomingMatches=upcoming
-      .filter(isAllowed)
-      .filter(function(match){
-        return formatKickoff(match.fixture.date)!==null;
-      })
-      .sort(function(a,b){
-        return new Date(a.fixture.date)-new Date(b.fixture.date);
-      });
-
-    var html="";
-
-    if(liveMatches.length){
-      html+='<h2>LIVE</h2>';
-      html+=liveMatches.map(liveRow).join("");
-    }
-
-    if(upcomingMatches.length){
-      html+='<h2>Në 12 orët e ardhshme</h2>';
-      html+=upcomingMatches.map(upcomingRow).join("");
-    }
-
-    if(!html){
-      html='<div class="empty">Nuk ka ndeshje live apo ndeshje brenda 12 orëve të ardhshme.</div>';
-    }
-
-    box.innerHTML=html;
-
-    localStorage.setItem("livescoreCache",html);
-    localStorage.setItem("livescoreCacheTime",Date.now());
-  })
-  .catch(function(){
-    box.innerHTML='<div class="empty">Nuk u mundën të ngarkohen rezultatet.</div>';
-  });
+  navigator.geolocation.getCurrentPosition(
+    function(position){
+      loadWeather(
+        position.coords.latitude.toFixed(2),
+        position.coords.longitude.toFixed(2)
+      );
+    },
+    function(error){
+      if(error.code===1){
+        setWeather("Location blocked","Allow location in site settings","🚫");
+      }else if(error.code===2){
+        setWeather("Location unavailable","Turn on device location","📡");
+      }else{
+        setWeather("Location timed out","Tap ↻ to try again","⏳");
+      }
+    },
+    {enableHighAccuracy:false,timeout:10000,maximumAge:600000}
+  );
 }
 
-loadMatches();
+weatherRefresh.addEventListener("click",askLocation);
 
-/* Rifreskimi automatik pas 5 minutash */
-setInterval(loadMatches,CACHE_MINUTES*60*1000);
+/* PWA install */
+var installBtn=document.getElementById("installBtn");
+var installPrompt=null;
+
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault();
+  installPrompt=e;
+  installBtn.classList.add("show");
+});
+
+installBtn.addEventListener("click",function(){
+  if(!installPrompt)return;
+
+  installPrompt.prompt();
+  installPrompt.userChoice.then(function(){
+    installPrompt=null;
+    installBtn.classList.remove("show");
+  });
+});
+
+window.addEventListener("appinstalled",function(){
+  installBtn.classList.remove("show");
+});
+
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js");
+}
+
+render();
 </script>
 
 </body>
 </html>
+
+
 
