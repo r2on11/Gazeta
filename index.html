@@ -89,6 +89,23 @@ iframe,embed,object,video{display:block}
 }
 .install-btn.show{display:block}
 
+.match{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:12px;
+  margin-bottom:10px;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+  box-shadow:0 1px 2px rgba(0,0,0,.04)
+}
+.match-teams{font-weight:600;font-size:15px;line-height:1.3}
+.match-league{font-size:12px;color:var(--muted);margin-top:4px}
+.match-score{font-weight:700;white-space:nowrap;font-size:16px}
+.match-score.live{color:var(--accent)}
+
 @media (max-width:600px){
   html,body{overflow-x:hidden}
   body{font-size:16px;line-height:1.45}
@@ -101,6 +118,8 @@ iframe,embed,object,video{display:block}
   .tabs button{min-height:44px;padding:10px 14px;font-size:16px}
   .weather{margin:12px 16px 0}
   .weather-temp{font-size:17px}
+  .match-teams{font-size:16px}
+  .match-score{font-size:17px}
 }
 </style>
 </head>
@@ -124,6 +143,7 @@ iframe,embed,object,video{display:block}
     <button data-f="XK">Kosova</button>
     <button data-f="AL">Shqipëria</button>
     <button data-f="SB">Showbiz</button>
+    <button data-f="LS">Livescore</button>
   </nav>
 
   <div class="weather" id="weather" aria-live="polite">
@@ -162,7 +182,7 @@ var S=[
 ["Class Lifestyle","classlifestyle.com","SB"]
 ];
 
-var G={FV:"Të preferuarat",XK:"Kosova",AL:"Shqipëria",SB:"Showbiz"},filter="all",term="";
+var G={FV:"Të preferuarat",XK:"Kosova",AL:"Shqipëria",SB:"Showbiz",LS:"Livescore"},filter="all",term="";
 
 var FAV_KEY="gazetaShqipFavorites";
 var favorites=[];
@@ -198,7 +218,169 @@ function logoUrl(domain){
   return "https://www.google.com/s2/favicons?domain="+domain+"&sz=128";
 }
 
+/* Livescore */
+var API_KEY="VENDOS_API_KEY_KETU";
+var CACHE_MINUTES=5;
+
+var liveUrl="https://v3.football.api-sports.io/fixtures?live=all";
+
+var today=new Date();
+var tomorrow=new Date();
+tomorrow.setDate(tomorrow.getDate()+1);
+
+var todayDate=today.toISOString().slice(0,10);
+var tomorrowDate=tomorrow.toISOString().slice(0,10);
+
+var upcomingUrl=
+  "https://v3.football.api-sports.io/fixtures"+
+  "?from="+todayDate+
+  "&to="+tomorrowDate+
+  "&timezone=Europe/Berlin";
+
+var allowedLeagues=[
+  "Serie A","Serie B","Coppa Italia",
+  "La Liga","La Liga 2","Copa del Rey",
+  "Premier League","EFL Championship","FA Cup",
+  "Bundesliga","2. Bundesliga","DFB Pokal",
+  "Ligue 1","Ligue 2","Coupe de France",
+  "UEFA Champions League","UEFA Europa League","UEFA Conference League",
+  "World Cup","UEFA Nations League","UEFA Euro Championship",
+  "AFC Asian Cup","AFC Champions League",
+  "CONMEBOL Libertadores","CONMEBOL Sudamericana",
+  "CONCACAF Champions Cup","CONCACAF Gold Cup"
+];
+
+function isAllowedMatch(match){
+  return allowedLeagues.indexOf(match.league.name)>-1;
+}
+
+function isLiveMatch(match){
+  var status=match.fixture.status.short;
+  return status==="1H"||status==="2H"||status==="HT";
+}
+
+function formatKickoff(dateString){
+  var kickoff=new Date(dateString);
+  var now=new Date();
+  var hoursAhead=(kickoff-now)/1000/60/60;
+
+  if(hoursAhead<0||hoursAhead>12){
+    return null;
+  }
+
+  return kickoff.toLocaleString("sq-AL",{
+    weekday:"short",
+    hour:"2-digit",
+    minute:"2-digit"
+  });
+}
+
+function liveMatchHtml(match){
+  var home=match.teams.home.name;
+  var away=match.teams.away.name;
+  var league=match.league.name;
+  var score=match.goals.home+" - "+match.goals.away;
+  var minute=match.fixture.status.elapsed?match.fixture.status.elapsed+"'":"";
+  var status=match.fixture.status.short;
+  var live=status==="1H"||status==="2H"||status==="HT";
+
+  return '<div class="match">'+
+    '<div>'+
+      '<div class="match-teams">'+home+' vs '+away+'</div>'+
+      '<div class="match-league">'+league+(live&&minute?' · '+minute:'')+'</div>'+
+    '</div>'+
+    '<div class="match-score'+(live?' live':'')+'">'+score+'</div>'+
+  '</div>';
+}
+
+function upcomingMatchHtml(match){
+  var kickoff=formatKickoff(match.fixture.date);
+
+  if(!kickoff){
+    return "";
+  }
+
+  var home=match.teams.home.name;
+  var away=match.teams.away.name;
+  var league=match.league.name;
+
+  return '<div class="match">'+
+    '<div>'+
+      '<div class="match-teams">'+home+' vs '+away+'</div>'+
+      '<div class="match-league">'+league+' · '+kickoff+'</div>'+
+    '</div>'+
+    '<div class="match-score">vs</div>'+
+  '</div>';
+}
+
+function renderLivescore(){
+  var main=document.getElementById("main");
+  var cached=localStorage.getItem("livescoreCache");
+  var cachedTime=localStorage.getItem("livescoreCacheTime");
+
+  if(
+    cached&&
+    cachedTime&&
+    Date.now()-Number(cachedTime)<CACHE_MINUTES*60*1000
+  ){
+    main.innerHTML=cached;
+    return;
+  }
+
+  main.innerHTML='<div class="empty" style="display:block">Duke ngarkuar ndeshjet…</div>';
+
+  Promise.all([
+    fetch(liveUrl,{headers:{"x-apisports-key":API_KEY}}).then(function(r){return r.json()}),
+    fetch(upcomingUrl,{headers:{"x-apisports-key":API_KEY}}).then(function(r){return r.json()})
+  ])
+  .then(function(results){
+    var live=results[0].response||[];
+    var upcoming=results[1].response||[];
+
+    var liveMatches=live.filter(isAllowedMatch);
+
+    var upcomingMatches=upcoming
+      .filter(isAllowedMatch)
+      .filter(function(match){
+        return formatKickoff(match.fixture.date)!==null;
+      })
+      .sort(function(a,b){
+        return new Date(a.fixture.date)-new Date(b.fixture.date);
+      });
+
+    var html="";
+
+    if(liveMatches.length){
+      html+='<h2>LIVE</h2>';
+      html+=liveMatches.map(liveMatchHtml).join("");
+    }
+
+    if(upcomingMatches.length){
+      html+='<h2>Në 12 orët e ardhshme</h2>';
+      html+=upcomingMatches.map(upcomingMatchHtml).join("");
+    }
+
+    if(!html){
+      html='<div class="empty" style="display:block">Nuk ka ndeshje live apo ndeshje brenda 12 orëve të ardhshme.</div>';
+    }
+
+    main.innerHTML=html;
+
+    localStorage.setItem("livescoreCache",html);
+    localStorage.setItem("livescoreCacheTime",Date.now());
+  })
+  .catch(function(){
+    main.innerHTML='<div class="empty" style="display:block">Nuk u mundën të ngarkohen rezultatet.</div>';
+  });
+}
+
 function render(){
+  if(filter==="LS"){
+    document.getElementById("empty").style.display="none";
+    renderLivescore();
+    return;
+  }
+
   var main=document.getElementById("main"),html="",shown=0;
 
   ["FV","XK","AL","SB"].forEach(function(g){
@@ -427,6 +609,3 @@ render();
 
 </body>
 </html>
-
-
-
