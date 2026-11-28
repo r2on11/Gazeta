@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gazeta Shqip</title>
-<meta name="description" content="Një launcher i thjeshtë për gazetat dhe portalet më të njohura shqipe.">
+<meta name="description" content="Një launcher i thjeshtë për gazetat dhe revista më të njohura shqipe.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
 <style>
@@ -123,6 +123,7 @@ iframe,embed,object,video{display:block}
     <button class="on" data-f="all" aria-current="true">Të gjitha</button>
     <button data-f="XK">Kosova</button>
     <button data-f="AL">Shqipëria</button>
+    <button data-f="SB">Showbiz</button>
   </nav>
 
   <div class="weather" id="weather" aria-live="polite">
@@ -145,7 +146,7 @@ iframe,embed,object,video{display:block}
 <script>
 var S=[
 ["Telegrafi","telegrafi.com","XK",1],["Bota Sot","botasot.info","XK",1],["Nacionale","nacionale.com","XK",1],["Joq Albania","joq-albania.com","XK",1],
-["Klan Kosova","klankosova.tv","XK",1],["Vox Kosova","voxkosova.com","XK",1],["Insajderi","insajderi.org","XK",1],
+["Klan Kosova","klankosova.tv","XK",1],["Vox Kosova","voxkosova.com","XK",1],["Insajderi","insajderi.com","XK",1],
 ["Kallxo","kallxo.com","XK",1],["Sateliti","sateliti.media","XK"],["Sinjali","sinjali.com","XK"],
 ["Koha Ditore","koha.net","XK"],["Gazeta Express","gazetaexpress.com","XK"],["Zëri","zeri.info","XK"],
 ["Kosova Press","kosovapress.com","XK"],["Lajmi","lajmi.net","XK"],["Indeksonline","indeksonline.net","XK"],
@@ -154,10 +155,14 @@ var S=[
 ["Joq Albania","joq-albania.com","AL"],["Gazeta Tema","gazetatema.net","AL"],["Top Channel","top-channel.tv","AL"],["Balkanweb","balkanweb.com","AL"],
 ["Shqiptarja","shqiptarja.com","AL"],["Mapo","mapo.al","AL"],["Gazeta Dita","gazetadita.al","AL"],
 ["Monitor","monitor.al","AL"],["Euronews Albania","euronews.al","AL"],["Exit News","exit.al","AL"],
-["Lapsi","lapsi.al","AL"],["Ora News","oranews.tv","AL"]
+["Lapsi","lapsi.al","AL"],["Ora News","oranews.tv","AL"],
+["Anabel","anabelmagazine.com","SB"],
+["Kosovarja","kosovarja-ks.com","SB"],
+["Living","living.al","SB"],
+["Class Lifestyle","classlifestyle.com","SB"]
 ];
 
-var G={FV:"Të preferuarat",XK:"Kosova",AL:"Shqipëria"},filter="all",term="";
+var G={FV:"Të preferuarat",XK:"Kosova",AL:"Shqipëria",SB:"Showbiz"},filter="all",term="";
 
 var FAV_KEY="gazetaShqipFavorites";
 var favorites=[];
@@ -196,7 +201,7 @@ function logoUrl(domain){
 function render(){
   var main=document.getElementById("main"),html="",shown=0;
 
-  ["FV","XK","AL"].forEach(function(g){
+  ["FV","XK","AL","SB"].forEach(function(g){
     if(filter!=="all"&&filter!==g&&!(g==="FV"&&filter==="XK"))return;
 
     var items=S.filter(function(s){
