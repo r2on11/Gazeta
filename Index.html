@@ -39,7 +39,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow-wrap:break-word}
 img,video,canvas,svg,iframe,embed,object{max-width:100%;height:auto}
 iframe,embed,object,video{display:block}
-.menu-toggle{display:none}
 
 .weather{
   max-width:900px;
@@ -73,12 +72,7 @@ iframe,embed,object,video{display:block}
   .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}
   .name{font-size:16px}
   .name.long{font-size:14px}
-  .menu-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin:12px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
-  .menu-toggle .chev{transition:transform .15s}
-  .menu-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
-  .tabs{display:none;flex-direction:column;gap:6px;margin:8px 0 0;overflow:visible}
-  .tabs.open{display:flex}
-  .tabs button{min-height:44px;width:100%;text-align:left;font-size:16px;padding:10px 14px;border-radius:12px}
+  .tabs button{min-height:44px;padding:10px 14px;font-size:16px}
   .weather{margin:12px 16px 0}
   .weather-temp{font-size:17px}
 }
@@ -96,13 +90,8 @@ iframe,embed,object,video{display:block}
 
   <input id="q" type="search" placeholder="Kërko gazetën…" autocomplete="off">
 
-  <button class="menu-toggle" id="menuToggle" type="button" aria-controls="tabs" aria-expanded="false">
-    <span>Kategoria: <span id="menuLabel">Të gjitha</span></span>
-    <span class="chev" aria-hidden="true">▾</span>
-  </button>
-
   <nav class="tabs" id="tabs" aria-label="Kategoritë">
-    <button class="on" data-f="all">Të gjitha</button>
+    <button class="on" data-f="all" aria-current="true">Të gjitha</button>
     <button data-f="XK">Kosova</button>
     <button data-f="AL">Shqipëria</button>
   </nav>
@@ -199,21 +188,17 @@ document.getElementById("tabs").addEventListener("click",function(e){
   filter=b.dataset.f;
 
   [].forEach.call(this.children,function(x){
-    x.classList.toggle("on",x===b);
+    var active=x===b;
+    x.classList.toggle("on",active);
+
+    if(active){
+      x.setAttribute("aria-current","true");
+    }else{
+      x.removeAttribute("aria-current");
+    }
   });
 
-  document.getElementById("menuLabel").textContent=b.textContent;
-  setMenu(false);
   render();
-});
-
-function setMenu(open){
-  document.getElementById("tabs").classList.toggle("open",open);
-  document.getElementById("menuToggle").setAttribute("aria-expanded",open?"true":"false");
-}
-
-document.getElementById("menuToggle").addEventListener("click",function(){
-  setMenu(this.getAttribute("aria-expanded")!=="true");
 });
 
 /* Weather widget */
