@@ -218,46 +218,12 @@ function logoUrl(domain){
   return "https://www.google.com/s2/favicons?domain="+domain+"&sz=128";
 }
 
-/* Livescore */
-var API_KEY="VENDOS_API_KEY_KETU";
-var CACHE_MINUTES=5;
+/* Livescore — TheSportsDB */
+var SPORTSDB_KEY="123";
+var CACHE_MINUTES=2;
 
-var liveUrl="https://v3.football.api-sports.io/fixtures?live=all";
-
-var today=new Date();
-var tomorrow=new Date();
-tomorrow.setDate(tomorrow.getDate()+1);
-
-var todayDate=today.toISOString().slice(0,10);
-var tomorrowDate=tomorrow.toISOString().slice(0,10);
-
-var upcomingUrl=
-  "https://v3.football.api-sports.io/fixtures"+
-  "?from="+todayDate+
-  "&to="+tomorrowDate+
-  "&timezone=Europe/Berlin";
-
-var allowedLeagues=[
-  "Serie A","Serie B","Coppa Italia",
-  "La Liga","La Liga 2","Copa del Rey",
-  "Premier League","EFL Championship","FA Cup",
-  "Bundesliga","2. Bundesliga","DFB Pokal",
-  "Ligue 1","Ligue 2","Coupe de France",
-  "UEFA Champions League","UEFA Europa League","UEFA Conference League",
-  "World Cup","UEFA Nations League","UEFA Euro Championship",
-  "AFC Asian Cup","AFC Champions League",
-  "CONMEBOL Libertadores","CONMEBOL Sudamericana",
-  "CONCACAF Champions Cup","CONCACAF Gold Cup"
-];
-
-function isAllowedMatch(match){
-  return allowedLeagues.indexOf(match.league.name)>-1;
-}
-
-function isLiveMatch(match){
-  var status=match.fixture.status.short;
-  return status==="1H"||status==="2H"||status==="HT";
-}
+var liveUrl="https://www.thesportsdb.com/api/v1/json/"+SPORTSDB_KEY+"/livescore.php?s=Soccer";
+var scheduleUrl="https://www.thesportsdb.com/api/v1/json/"+SPORTSDB_KEY+"/eventsday.php?d=";
 
 function formatKickoff(dateString){
   var kickoff=new Date(dateString);
@@ -275,46 +241,44 @@ function formatKickoff(dateString){
   });
 }
 
-function liveMatchHtml(match){
-  var home=match.teams.home.name;
-  var away=match.teams.away.name;
-  var league=match.league.name;
-  var score=match.goals.home+" - "+match.goals.away;
-  var minute=match.fixture.status.elapsed?match.fixture.status.elapsed+"'":"";
-  var status=match.fixture.status.short;
-  var live=status==="1H"||status==="2H"||status==="HT";
+function matchHtml(event,isLive){
+  var home=event.strHomeTeam||"Home";
+  var away=event.strAwayTeam||"Away";
+  var league=event.strLeague||"Football";
+  var homeScore=event.intHomeScore;
+  var awayScore=event.intAwayScore;
+  var status=event.strStatus||"";
+  var time=event.strTime||"";
 
-  return '<div class="match">'+
-    '<div>'+
-      '<div class="match-teams">'+home+' vs '+away+'</div>'+
-      '<div class="match-league">'+league+(live&&minute?' · '+minute:'')+'</div>'+
-    '</div>'+
-    '<div class="match-score'+(live?' live':'')+'">'+score+'</div>'+
-  '</div>';
-}
+  var score;
 
-function upcomingMatchHtml(match){
-  var kickoff=formatKickoff(match.fixture.date);
-
-  if(!kickoff){
-    return "";
+  if(isLive){
+    score=(homeScore===null||homeScore===""?"0":homeScore)+" - "+
+          (awayScore===null||awayScore===""?"0":awayScore);
+  }else{
+    score="vs";
   }
 
-  var home=match.teams.home.name;
-  var away=match.teams.away.name;
-  var league=match.league.name;
+  var details=league;
+
+  if(isLive&&status){
+    details+=" · "+status;
+  }else if(time){
+    details+=" · "+time.slice(0,5);
+  }
 
   return '<div class="match">'+
     '<div>'+
       '<div class="match-teams">'+home+' vs '+away+'</div>'+
-      '<div class="match-league">'+league+' · '+kickoff+'</div>'+
+      '<div class="match-league">'+details+'</div>'+
     '</div>'+
-    '<div class="match-score">vs</div>'+
+    '<div class="match-score'+(isLive?' live':'')+'">'+score+'</div>'+
   '</div>';
 }
 
 function renderLivescore(){
   var main=document.getElementById("main");
+
   var cached=localStorage.getItem("livescoreCache");
   var cachedTime=localStorage.getItem("livescoreCacheTime");
 
@@ -327,41 +291,78 @@ function renderLivescore(){
     return;
   }
 
-  main.innerHTML='<div class="empty" style="display:block">Duke ngarkuar ndeshjet…</div>';
+  main.innerHTML=
+    '<div class="empty" style="display:block">Duke ngarkuar ndeshjet…</div>';
+
+  var today=new Date();
+  var tomorrow=new Date();
+  tomorrow.setDate(tomorrow.getDate()+1);
+
+  var todayText=today.toISOString().slice(0,10);
+  var tomorrowText=tomorrow.toISOString().slice(0,10);
 
   Promise.all([
-    fetch(liveUrl,{headers:{"x-apisports-key":API_KEY}}).then(function(r){return r.json()}),
-    fetch(upcomingUrl,{headers:{"x-apisports-key":API_KEY}}).then(function(r){return r.json()})
+    fetch(liveUrl).then(function(r){return r.json()}),
+    fetch(scheduleUrl+todayText).then(function(r){return r.json()}),
+    fetch(scheduleUrl+tomorrowText).then(function(r){return r.json()})
   ])
   .then(function(results){
-    var live=results[0].response||[];
-    var upcoming=results[1].response||[];
+    var live=results[0].livescore||results[0].events||[];
+    var todayEvents=results[1].events||[];
+    var tomorrowEvents=results[2].events||[];
 
-    var liveMatches=live.filter(isAllowedMatch);
+    var upcoming=[];
 
-    var upcomingMatches=upcoming
-      .filter(isAllowedMatch)
-      .filter(function(match){
-        return formatKickoff(match.fixture.date)!==null;
-      })
-      .sort(function(a,b){
-        return new Date(a.fixture.date)-new Date(b.fixture.date);
-      });
+    todayEvents.concat(tomorrowEvents).forEach(function(event){
+      var time=event.strTime||"00:00:00";
+
+      if(time.length===5){
+        time=time+":00";
+      }
+
+      var kickoff=formatKickoff(event.dateEvent+"T"+time);
+
+      if(kickoff){
+        upcoming.push(event);
+      }
+    });
+
+    upcoming.sort(function(a,b){
+      var aTime=a.strTime||"00:00:00";
+      var bTime=b.strTime||"00:00:00";
+
+      if(aTime.length===5){
+        aTime=aTime+":00";
+      }
+
+      if(bTime.length===5){
+        bTime=bTime+":00";
+      }
+
+      return new Date(a.dateEvent+"T"+aTime)-new Date(b.dateEvent+"T"+bTime);
+    });
 
     var html="";
 
-    if(liveMatches.length){
+    if(live.length){
       html+='<h2>LIVE</h2>';
-      html+=liveMatches.map(liveMatchHtml).join("");
+      html+=live.map(function(event){
+        return matchHtml(event,true);
+      }).join("");
     }
 
-    if(upcomingMatches.length){
+    if(upcoming.length){
       html+='<h2>Në 12 orët e ardhshme</h2>';
-      html+=upcomingMatches.map(upcomingMatchHtml).join("");
+      html+=upcoming.map(function(event){
+        return matchHtml(event,false);
+      }).join("");
     }
 
     if(!html){
-      html='<div class="empty" style="display:block">Nuk ka ndeshje live apo ndeshje brenda 12 orëve të ardhshme.</div>';
+      html=
+        '<div class="empty" style="display:block">'+
+        'Nuk ka ndeshje live apo ndeshje brenda 12 orëve të ardhshme.'+
+        '</div>';
     }
 
     main.innerHTML=html;
@@ -370,7 +371,10 @@ function renderLivescore(){
     localStorage.setItem("livescoreCacheTime",Date.now());
   })
   .catch(function(){
-    main.innerHTML='<div class="empty" style="display:block">Nuk u mundën të ngarkohen rezultatet.</div>';
+    main.innerHTML=
+      '<div class="empty" style="display:block">'+
+      'Nuk u mundën të ngarkohen rezultatet. Provo përsëri pas pak minutash.'+
+      '</div>';
   });
 }
 
