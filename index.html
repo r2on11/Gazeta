@@ -27,21 +27,6 @@ h1 span{color:var(--accent)}
 .theme-toggle{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:18px;cursor:pointer}
 .header-actions{display:flex;gap:8px;flex:none}
 .theme-toggle.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}
-.dd{position:relative;margin:12px 0 0}
-.dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s ease}
-.dd-btn:hover,.dd.open .dd-btn{border-color:var(--accent)}
-.dd-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.dd-label{display:flex;flex-direction:column;min-width:0}
-.dd-label small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.dd-label b{font-size:17px;font-weight:600;line-height:1.3}
-.dd-chev{flex:none;width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s ease}
-.dd.open .dd-chev{transform:rotate(-135deg) translate(-2px,-2px)}
-.dd-menu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.14);max-height:min(60vh,360px);overflow-y:auto}
-.dd-menu[hidden]{display:none}
-.dd-item{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:10px 12px;border-radius:10px;font-size:16px;cursor:pointer}
-.dd-item:hover{background:color-mix(in srgb,var(--accent) 8%,var(--card))}
-.dd-item[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 12%,var(--card));font-weight:600;color:var(--accent)}
-.dd-count{font-size:12px;font-weight:500;color:var(--muted)}
 .banner{display:flex;align-items:center;gap:10px;margin:10px 0 16px;padding:12px 16px;border-radius:12px;background:var(--card);background:color-mix(in srgb,var(--accent) 9%,var(--card));border-left:4px solid var(--accent);font-size:15px;font-weight:500;font-style:italic;color:var(--text)}
 .banner .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}
 input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:16px}
@@ -71,6 +56,20 @@ img,video,canvas,svg,iframe,embed,object{max-width:100%;height:auto}
 iframe,embed,object,video{display:block}
 
 
+.cat-row{--hh:clamp(46px,13vw,60px);display:flex;align-items:stretch;gap:clamp(6px,2vw,10px);margin:12px 0 0}
+.cat{flex:1 1 0;min-width:0;max-width:72px;height:var(--hh);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;display:grid;place-items:center;font-size:clamp(22px,7.5vw,32px);line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s ease,transform .1s ease}
+.cat:active{transform:scale(.95)}
+.cat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cat.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card));box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.search{flex:2.4 1 0;min-width:0;position:relative;display:flex;align-items:center}
+.search span{position:absolute;left:12px;font-size:16px;pointer-events:none;opacity:.7}
+.search input{height:var(--hh);padding:0 12px 0 36px}
+.weather{max-width:900px;margin:12px auto 0;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.weather-main{display:flex;align-items:center;gap:10px;min-width:0}
+.weather-icon{font-size:26px;line-height:1}
+.weather-temp{font-weight:700;font-size:18px;line-height:1.2}
+.weather-place{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weather-refresh{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;cursor:pointer}
 .install-btn{display:none;width:100%;min-height:44px;margin:12px 0 0;border:1px solid var(--accent);border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .install-btn.show{display:block}
 
@@ -114,6 +113,8 @@ details.league[open]>summary::after{transform:rotate(90deg)}
   .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}
   .name{font-size:16px}
   .name.long{font-size:14px}
+  .weather{margin:12px 16px 0}
+  .weather-temp{font-size:17px}
   .match-teams{font-size:16px}
   .match-score{font-size:17px}
 }
@@ -135,14 +136,25 @@ details.league[open]>summary::after{transform:rotate(90deg)}
     Me Rronin, ju qendroni te informuar.
   </div>
 
-  <input id="q" type="search" placeholder="Kërko gazetën…" autocomplete="off">
+  <div class="cat-row">
+    <button class="cat" data-f="XK" type="button" aria-label="Kosova" aria-pressed="false" title="Kosova">🇽🇰</button>
+    <button class="cat" data-f="AL" type="button" aria-label="Shqipëria" aria-pressed="false" title="Shqipëria">🇦🇱</button>
+    <button class="cat" data-f="SB" type="button" aria-label="Showbiz" aria-pressed="false" title="Showbiz">⭐</button>
+    <label class="search">
+      <span aria-hidden="true">🔍</span>
+      <input id="q" type="search" placeholder="Kërko…" aria-label="Kërko gazetën" autocomplete="off">
+    </label>
+  </div>
 
-  <div class="dd" id="dd">
-    <button class="dd-btn" id="ddBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
-      <span class="dd-label"><small>Kategoria</small><b id="ddText">Të gjitha</b></span>
-      <span class="dd-chev" aria-hidden="true"></span>
-    </button>
-    <div class="dd-menu" id="ddMenu" role="listbox" aria-label="Kategoritë" hidden></div>
+  <div class="weather" id="weather" aria-live="polite">
+    <div class="weather-main">
+      <span class="weather-icon" id="weatherIcon">📍</span>
+      <div>
+        <div class="weather-temp" id="weatherTemp">Moti</div>
+        <div class="weather-place" id="weatherPlace">Prek ↻ për të aktivizuar lokacionin</div>
+      </div>
+    </div>
+    <button class="weather-refresh" id="weatherRefresh" type="button" aria-label="Përditëso motin">↻</button>
   </div>
 
   <button class="install-btn" id="installBtn" type="button">Instalo Gazeta Shqip</button>
@@ -912,40 +924,24 @@ window.addEventListener("resize",function(){
 
 document.getElementById("q").addEventListener("input",function(e){
   term=e.target.value.trim().toLowerCase();
-  render();
+
+  if(filter==="LS"){
+    setFilter("all");
+  }else{
+    render();
+  }
 });
 
 var liveToggle=document.getElementById("liveToggle");
-
-var CATS=[["all","Të gjitha"],["XK","Kosova"],["AL","Shqipëria"],["SB","Showbiz"]];
-var dd=document.getElementById("dd"),
-    ddBtn=document.getElementById("ddBtn"),
-    ddMenu=document.getElementById("ddMenu"),
-    ddText=document.getElementById("ddText");
-
-ddMenu.innerHTML=CATS.map(function(c){
-  var n=c[0]==="all"?S.length:S.filter(function(s){return s[2]===c[0]}).length;
-
-  return '<div class="dd-item" role="option" data-f="'+c[0]+'"><span>'+c[1]+'</span><span class="dd-count">'+n+'</span></div>';
-}).join("");
-
-function setMenu(open){
-  dd.classList.toggle("open",open);
-  ddMenu.hidden=!open;
-  ddBtn.setAttribute("aria-expanded",open?"true":"false");
-}
+var catBtns=[].slice.call(document.querySelectorAll(".cat"));
 
 function markFilter(f){
-  var label="Livescore";
-
-  [].forEach.call(ddMenu.children,function(el){
-    var on=el.dataset.f===f;
-    el.setAttribute("aria-selected",on?"true":"false");
-
-    if(on)label=CATS.filter(function(c){return c[0]===f})[0][1];
+  catBtns.forEach(function(b){
+    var on=b.dataset.f===f;
+    b.classList.toggle("on",on);
+    b.setAttribute("aria-pressed",on?"true":"false");
   });
 
-  ddText.textContent=label;
   liveToggle.classList.toggle("on",f==="LS");
   liveToggle.setAttribute("aria-pressed",f==="LS"?"true":"false");
 }
@@ -953,30 +949,14 @@ function markFilter(f){
 function setFilter(f){
   filter=f;
   markFilter(f);
-  setMenu(false);
   render();
 }
 
-markFilter("all");
-
-ddBtn.addEventListener("click",function(e){
-  e.stopPropagation();
-  setMenu(ddMenu.hidden);
-});
-
-ddMenu.addEventListener("click",function(e){
-  var el=e.target.closest(".dd-item");
-  if(!el)return;
-
-  setFilter(el.dataset.f);
-});
-
-document.addEventListener("click",function(e){
-  if(!dd.contains(e.target))setMenu(false);
-});
-
-document.addEventListener("keydown",function(e){
-  if(e.key==="Escape")setMenu(false);
+/* Shtyp ikonën aktive prapë për t'u kthyer te të gjitha */
+catBtns.forEach(function(b){
+  b.addEventListener("click",function(){
+    setFilter(filter===b.dataset.f?"all":b.dataset.f);
+  });
 });
 
 liveToggle.addEventListener("click",function(){
@@ -1010,6 +990,85 @@ themeToggle.addEventListener("click",function(){
   try{localStorage.setItem(themeKey,next);}catch(e){}
   themeToggle.textContent=next==="dark"?"☀️":"🌙";
 });
+
+/* Weather */
+var weatherIcon=document.getElementById("weatherIcon"),
+    weatherTemp=document.getElementById("weatherTemp"),
+    weatherPlace=document.getElementById("weatherPlace"),
+    weatherRefresh=document.getElementById("weatherRefresh");
+
+var weatherCodes={
+  0:["Clear sky","☀️"],1:["Mainly clear","🌤️"],2:["Partly cloudy","⛅"],3:["Overcast","☁️"],
+  45:["Fog","🌫️"],48:["Rime fog","🌫️"],
+  51:["Light drizzle","🌦️"],53:["Drizzle","🌦️"],55:["Dense drizzle","🌦️"],
+  61:["Light rain","🌧️"],63:["Rain","🌧️"],65:["Heavy rain","🌧️"],
+  71:["Light snow","🌨️"],73:["Snow","🌨️"],75:["Heavy snow","❄️"],77:["Snow grains","🌨️"],
+  80:["Rain showers","🌦️"],81:["Rain showers","🌦️"],82:["Violent showers","⛈️"],
+  85:["Snow showers","🌨️"],86:["Snow showers","❄️"],
+  95:["Thunderstorm","⛈️"],96:["Thunderstorm","⛈️"],99:["Thunderstorm","⛈️"]
+};
+
+function setWeather(text,place,icon){
+  weatherTemp.textContent=text;
+  weatherPlace.textContent=place;
+  weatherIcon.textContent=icon;
+}
+
+function loadWeather(lat,lon){
+  setWeather("Loading…","Current location","⏳");
+
+  var url="https://api.open-meteo.com/v1/forecast"+
+    "?latitude="+lat+
+    "&longitude="+lon+
+    "&current=temperature_2m,weather_code,wind_speed_10m"+
+    "&timezone=auto";
+
+  fetch(url)
+    .then(function(response){return response.json()})
+    .then(function(data){
+      var current=data.current;
+      var info=weatherCodes[current.weather_code]||["Weather","🌡️"];
+
+      setWeather(
+        Math.round(current.temperature_2m)+"°C · "+info[0],
+        "Wind "+Math.round(current.wind_speed_10m)+" km/h",
+        info[1]
+      );
+    })
+    .catch(function(){
+      setWeather("Weather unavailable","Check your connection","⚠️");
+    });
+}
+
+function askLocation(){
+  if(!navigator.geolocation){
+    setWeather("Location unavailable","Geolocation is not supported","📍");
+    return;
+  }
+
+  setWeather("Ask permission…","Allow location access","📍");
+
+  navigator.geolocation.getCurrentPosition(
+    function(position){
+      loadWeather(
+        position.coords.latitude.toFixed(2),
+        position.coords.longitude.toFixed(2)
+      );
+    },
+    function(error){
+      if(error.code===1){
+        setWeather("Location blocked","Allow location in site settings","🚫");
+      }else if(error.code===2){
+        setWeather("Location unavailable","Turn on device location","📡");
+      }else{
+        setWeather("Location timed out","Tap ↻ to try again","⏳");
+      }
+    },
+    {enableHighAccuracy:false,timeout:10000,maximumAge:600000}
+  );
+}
+
+weatherRefresh.addEventListener("click",askLocation);
 
 /* PWA install */
 var installBtn=document.getElementById("installBtn");
