@@ -1,9 +1,12 @@
 /* Service worker i thjeshtë: faqja hapet edhe pa internet. Kërkesat e jashtme (ESPN, moti, ikonat) nuk ruhen. */
-var CACHE="gazeta-shqip-v1";
+var CACHE="gazeta-shqip-v2";
 var SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-180.png"];
 
 self.addEventListener("install",function(e){
-  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL)}));
+  /* Çdo skedar ruhet më vete, që një skedar që mungon të mos e prishë instalimin */
+  e.waitUntil(caches.open(CACHE).then(function(c){
+    return Promise.all(SHELL.map(function(f){return c.add(f).catch(function(){})}));
+  }));
   self.skipWaiting();
 });
 
