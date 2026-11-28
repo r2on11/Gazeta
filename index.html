@@ -61,15 +61,22 @@ iframe,embed,object,video{display:block}
 .install-btn.show{display:block}
 
 .match{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.match.derby{border-color:var(--accent)}
 .match-button{width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;background:transparent;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
 .match-teams{font-weight:600;font-size:15px;line-height:1.3}
 .match-league{font-size:12px;color:var(--muted);margin-top:4px}
-.match-score{font-weight:700;white-space:nowrap;font-size:16px}
+.derby-tag{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;font-weight:700}
+.match-score{font-weight:700;white-space:nowrap;font-size:16px;text-align:right}
 .match-score.live{color:var(--accent)}
+.match-score small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
 .match-details{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .match.open .match-details{display:block}
+.match-details h3{margin:12px 0 4px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .detail-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0}
 .detail-label{color:var(--muted)}
+.stat-row{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;font-size:14px;padding:4px 0;text-align:center}
+.stat-row span:first-child{text-align:left;font-weight:700}
+.stat-row span:last-child{text-align:right;font-weight:700}
 .timeline-item{display:flex;gap:8px;align-items:center;font-size:14px;padding:5px 0}
 .timeline-minute{flex:none;width:38px;font-weight:700;color:var(--accent)}
 .timeline-icon{flex:none;width:22px;text-align:center}
@@ -165,7 +172,7 @@ function isFavorite(domain){
 }
 
 function saveFavorites(){
-  localStorage.setItem(FAV_KEY,JSON.stringify(favorites));
+  try{localStorage.setItem(FAV_KEY,JSON.stringify(favorites));}catch(e){}
 }
 
 function toggleFavorite(domain){
@@ -188,95 +195,135 @@ function logoUrl(domain){
 /* Livescore */
 var SPORTSDB_KEY="123";
 var CACHE_MINUTES=2;
+var CACHE_KEY="livescoreCacheV3";
+var API="https://www.thesportsdb.com/api/v1/json/"+SPORTSDB_KEY+"/";
 
-var liveUrl="https://www.thesportsdb.com/api/v1/json/"+SPORTSDB_KEY+"/livescore.php?s=Soccer";
-var scheduleUrl="https://www.thesportsdb.com/api/v1/json/"+SPORTSDB_KEY+"/eventsday.php?d=";
-var timelineUrl="https://www.thesportsdb.com/api/v1/json/"+SPORTSDB_KEY+"/eventtimeline.php?id=";
+var liveUrl=API+"livescore.php?s=Soccer";
+var scheduleUrl=API+"eventsday.php?s=Soccer&d=";
+var lookupUrl=API+"lookupevent.php?id=";
+var timelineUrl=API+"eventtimeline.php?id=";
+var statsUrl=API+"lookupeventstats.php?id=";
 
+var EV={};
+
+/* Ligat kryesore të parat (priority më i vogël = më lart). Brenda grupit: liga kryesore para kupave. */
 var leagueGroups=[
-  {
-    title:"Evropa & Kombëtaret",
-    priority:1,
-    leagues:[
-      "UEFA Champions League","Champions League",
-      "UEFA Europa League","Europa League",
-      "UEFA Europa Conference League","Conference League",
-      "UEFA Nations League","Nations League",
-      "UEFA Euro Championship","European Championship","Euro",
-      "FIFA World Cup","World Cup",
-      "World Cup Qualification Europe","World Cup Qualification UEFA",
-      "World Cup Qualification South America","World Cup Qualification CONMEBOL",
-      "World Cup Qualification Asia","World Cup Qualification AFC",
-      "World Cup Qualification North America","World Cup Qualification CONCACAF",
-      "World Cup Qualification Africa","World Cup Qualification CAF",
-      "UEFA Euro Qualification","European Championship Qualification",
-      "International Friendly","Friendlies"
-    ]
-  },
-  {
-    title:"Angli",
-    priority:2,
-    leagues:[
-      "English Premier League","Premier League",
-      "English League Championship","EFL Championship",
-      "English FA Cup","FA Cup",
-      "English League Cup","Carabao Cup",
-      "English Community Shield","Community Shield"
-    ]
-  },
-  {
-    title:"Spanjë",
-    priority:3,
-    leagues:[
-      "Spanish La Liga","La Liga",
-      "Spanish La Liga 2","La Liga 2",
-      "Spanish Copa del Rey","Copa del Rey",
-      "Spanish Super Cup","Supercopa de España"
-    ]
-  },
-  {
-    title:"Itali",
-    priority:4,
-    leagues:[
-      "Italian Serie A","Serie A",
-      "Italian Serie B","Serie B",
-      "Italian Coppa Italia","Coppa Italia",
-      "Italian Super Cup","Supercoppa Italiana"
-    ]
-  },
-  {
-    title:"Francë",
-    priority:5,
-    leagues:[
-      "French Ligue 1","Ligue 1",
-      "French Ligue 2","Ligue 2",
-      "French Coupe de France","Coupe de France",
-      "French Trophée des Champions","Trophée des Champions"
-    ]
-  },
-  {
-    title:"Gjermani",
-    priority:6,
-    leagues:[
-      "German Bundesliga","Bundesliga",
-      "German 2. Bundesliga","2. Bundesliga",
-      "German DFB Pokal","DFB Pokal",
-      "German Super Cup","DFL Supercup"
-    ]
-  },
-  {
-    title:"Turqi",
-    priority:7,
-    leagues:[
-      "Turkish Super Lig","Süper Lig","Super Lig",
-      "Turkish Cup","Türkiye Kupası",
-      "Turkish Super Cup","Süper Kupa"
-    ]
-  }
+  {title:"Angli",priority:1,leagues:[
+    "English Premier League","Premier League",
+    "English League Championship","EFL Championship",
+    "English FA Cup","FA Cup",
+    "English League Cup","Carabao Cup",
+    "English Community Shield","Community Shield"
+  ]},
+  {title:"Spanjë",priority:2,leagues:[
+    "Spanish La Liga","La Liga",
+    "Spanish La Liga 2","La Liga 2",
+    "Spanish Copa del Rey","Copa del Rey",
+    "Spanish Super Cup","Supercopa de España"
+  ]},
+  {title:"Itali",priority:3,leagues:[
+    "Italian Serie A","Serie A",
+    "Italian Serie B","Serie B",
+    "Italian Coppa Italia","Coppa Italia",
+    "Italian Super Cup","Supercoppa Italiana"
+  ]},
+  {title:"Gjermani",priority:4,leagues:[
+    "German Bundesliga","Bundesliga",
+    "German 2. Bundesliga","2. Bundesliga",
+    "German DFB Pokal","DFB Pokal",
+    "German Super Cup","DFL Supercup"
+  ]},
+  {title:"Francë",priority:5,leagues:[
+    "French Ligue 1","Ligue 1",
+    "French Ligue 2","Ligue 2",
+    "French Coupe de France","Coupe de France",
+    "French Trophée des Champions","Trophée des Champions"
+  ]},
+  {title:"Evropa & Kombëtaret",priority:6,leagues:[
+    "UEFA Champions League","Champions League",
+    "UEFA Europa League","Europa League",
+    "UEFA Europa Conference League","Conference League",
+    "UEFA Nations League","Nations League",
+    "UEFA Euro Championship","European Championship","Euro",
+    "FIFA World Cup","World Cup",
+    "World Cup Qualification Europe","World Cup Qualification UEFA",
+    "World Cup Qualification South America","World Cup Qualification CONMEBOL",
+    "World Cup Qualification Asia","World Cup Qualification AFC",
+    "World Cup Qualification North America","World Cup Qualification CONCACAF",
+    "World Cup Qualification Africa","World Cup Qualification CAF",
+    "UEFA Euro Qualification","European Championship Qualification",
+    "International Friendly","Friendlies"
+  ]},
+  {title:"Turqi",priority:7,leagues:[
+    "Turkish Super Lig","Süper Lig","Super Lig",
+    "Turkish Cup","Türkiye Kupası",
+    "Turkish Super Cup","Süper Kupa"
+  ]}
 ];
 
+var DERBY_GROUP={title:"🔥 Derbit",priority:0};
+
+/* Derbit: [ekipi A, ekipi B, emri]. Alternativat ndahen me | */
+var derbies=[
+  ["real madrid","barcelona","El Clásico"],
+  ["real madrid","atletico madrid","Derbi Madrileño"],
+  ["barcelona","espanyol","Derbi Barceloní"],
+  ["sevilla","real betis|betis","Derbi Sevillano"],
+  ["athletic","real sociedad","Derbi Vasco"],
+  ["inter milan|internazionale","ac milan","Derby della Madonnina"],
+  ["juventus","inter milan|internazionale","Derby d'Italia"],
+  ["roma","lazio","Derby della Capitale"],
+  ["juventus","torino","Derby della Mole"],
+  ["napoli","juventus","Napoli – Juventus"],
+  ["manchester united|man united","manchester city|man city","Manchester Derby"],
+  ["manchester united|man united","liverpool","North West Derby"],
+  ["liverpool","everton","Merseyside Derby"],
+  ["arsenal","tottenham","North London Derby"],
+  ["arsenal","chelsea","London Derby"],
+  ["chelsea","tottenham","London Derby"],
+  ["liverpool","manchester city|man city","Liverpool – Man City"],
+  ["newcastle","sunderland","Tyne–Wear Derby"],
+  ["bayern","dortmund","Der Klassiker"],
+  ["dortmund","schalke","Revierderby"],
+  ["hamburg","st pauli|st. pauli","Hamburger Derby"],
+  ["paris saint-germain|paris saint germain|psg|paris sg","marseille","Le Classique"],
+  ["lyon","saint-etienne|saint etienne","Derby du Rhône"],
+  ["galatasaray","fenerbahce","Derbi i Stambollit"],
+  ["fenerbahce","besiktas","Derbi i Stambollit"],
+  ["galatasaray","besiktas","Derbi i Stambollit"],
+  ["partizani","tirana","Derbi i Tiranës"]
+];
+
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function norm(s){
+  return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+}
+
+function teamIs(name,keys){
+  var n=norm(name);
+  return keys.split("|").some(function(k){
+    var re=new RegExp("(^|[^a-z])"+k.replace(/[.*+?^${}()\[\]\\]/g,"\\$&")+"([^a-z]|$)");
+    return re.test(n);
+  });
+}
+
+function findDerby(home,away){
+  for(var i=0;i<derbies.length;i++){
+    var d=derbies[i];
+    if((teamIs(home,d[0])&&teamIs(away,d[1]))||(teamIs(home,d[1])&&teamIs(away,d[0]))){
+      return d[2];
+    }
+  }
+  return "";
+}
+
 function normalizeLeague(name){
-  return (name||"").toLowerCase().replace(/\s+/g," ").trim();
+  return norm(name);
 }
 
 function getGroupForLeague(leagueName){
@@ -287,7 +334,7 @@ function getGroupForLeague(leagueName){
 
     for(var j=0;j<group.leagues.length;j++){
       if(league===normalizeLeague(group.leagues[j])){
-        return group;
+        return {group:group,rank:j};
       }
     }
   }
@@ -295,22 +342,50 @@ function getGroupForLeague(leagueName){
   return null;
 }
 
-function isWithin24Hours(dateString){
-  var kickoff=new Date(dateString);
-  var now=new Date();
-  var hoursAhead=(kickoff-now)/1000/60/60;
+/* Koha: TheSportsDB jep UTC, këtu kthehet në orën lokale të pajisjes */
+function kickoffDate(event){
+  var ts=event.strTimestamp;
 
+  if(ts){
+    if(!/(Z|[+-]\d\d:?\d\d)$/i.test(ts))ts+="Z";
+    var d=new Date(ts);
+    if(!isNaN(d))return d;
+  }
+
+  if(event.dateEvent){
+    var t=event.strTime||"00:00:00";
+    if(t.length===5)t+=":00";
+    var d2=new Date(event.dateEvent+"T"+t+"Z");
+    if(!isNaN(d2))return d2;
+  }
+
+  return null;
+}
+
+function formatTime(d){
+  return d.toLocaleTimeString("sq-AL",{hour:"2-digit",minute:"2-digit",hour12:false});
+}
+
+function dayLabel(d){
+  var n=new Date();
+  var s=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  var diff=Math.round((x-s)/86400000);
+
+  if(diff===0)return "Sot";
+  if(diff===1)return "Nesër";
+  if(diff===-1)return "Dje";
+  return d.toLocaleDateString("sq-AL",{weekday:"short",day:"numeric",month:"short"});
+}
+
+function isWithin24Hours(date){
+  if(!date)return false;
+  var hoursAhead=(date-new Date())/1000/60/60;
   return hoursAhead>=-2&&hoursAhead<=24;
 }
 
-function formatKickoff(dateString){
-  var kickoff=new Date(dateString);
-
-  return kickoff.toLocaleString("sq-AL",{
-    weekday:"short",
-    hour:"2-digit",
-    minute:"2-digit"
-  });
+function hasValue(v){
+  return v!==null&&v!==undefined&&v!=="";
 }
 
 function liveMinute(event){
@@ -325,167 +400,260 @@ function liveMinute(event){
   return event.strStatus||"";
 }
 
-function matchHtml(event,isLive){
-  var home=event.strHomeTeam||"Home";
-  var away=event.strAwayTeam||"Away";
-  var league=event.strLeague||"Football";
-  var homeScore=event.intHomeScore;
-  var awayScore=event.intAwayScore;
-  var time=event.strTime||"";
-  var minute=liveMinute(event);
+function matchHtml(item){
+  var event=item.event;
+  var isLive=item.isLive;
+  var home=esc(event.strHomeTeam||"Home");
+  var away=esc(event.strAwayTeam||"Away");
+  var league=esc(event.strLeague||"Football");
+  var date=item.date;
+  var scored=hasValue(event.intHomeScore)||hasValue(event.intAwayScore);
 
-  var score;
+  var score,scoreClass="match-score",sub="";
 
-  if(isLive){
-    score=(homeScore===null||homeScore===""?"0":homeScore)+" - "+
-          (awayScore===null||awayScore===""?"0":awayScore);
+  if(isLive||scored){
+    score=(hasValue(event.intHomeScore)?event.intHomeScore:"0")+" - "+
+          (hasValue(event.intAwayScore)?event.intAwayScore:"0");
+
+    if(isLive){
+      scoreClass+=" live";
+      var minute=liveMinute(event);
+      if(minute)sub="<small>"+esc(minute)+"</small>";
+    }else if(event.strStatus){
+      sub="<small>"+esc(event.strStatus)+"</small>";
+    }
+  }else if(date){
+    score=formatTime(date);
+    sub="<small>"+esc(dayLabel(date))+"</small>";
   }else{
     score="vs";
   }
 
   var details=league;
+  if(date&&!isLive)details+=" · "+esc(dayLabel(date))+" "+formatTime(date);
 
-  if(isLive&&minute){
-    details+=" · "+minute;
-  }else if(time){
-    details+=" · "+time.slice(0,5);
-  }
-
-  return '<div class="match" data-event="'+event.idEvent+'">'+
+  return '<div class="match'+(item.derby?' derby':'')+'" data-event="'+esc(event.idEvent)+'">'+
     '<button class="match-button" type="button" aria-expanded="false">'+
       '<div>'+
         '<div class="match-teams">'+home+' vs '+away+'</div>'+
         '<div class="match-league">'+details+'</div>'+
+        (item.derby?'<span class="derby-tag">🔥 '+esc(item.derby)+'</span>':'')+
       '</div>'+
-      '<div class="match-score'+(isLive?' live':'')+'">'+score+'</div>'+
+      '<div class="'+scoreClass+'">'+score+sub+'</div>'+
     '</button>'+
-    '<div class="match-details"><div class="empty" style="display:block">Duke ngarkuar detajet…</div></div>'+
+    '<div class="match-details"></div>'+
   '</div>';
 }
 
 function addToGroups(groups,event,isLive){
-  var league=event.strLeague||"Të tjera";
-  var group=getGroupForLeague(league);
+  var derby=findDerby(event.strHomeTeam,event.strAwayTeam);
+  var info=getGroupForLeague(event.strLeague||"");
+  var group,rank;
 
-  var groupName=group?group.title:"Të tjera";
-  var priority=group?group.priority:99;
-
-  if(!groups[groupName]){
-    groups[groupName]={
-      title:groupName,
-      priority:priority,
-      matches:[]
-    };
+  if(derby){
+    group=DERBY_GROUP;
+    rank=info?info.group.priority*100+info.rank:9999;
+  }else if(info){
+    group=info.group;
+    rank=info.rank;
+  }else{
+    group={title:"Të tjera",priority:99};
+    rank=999;
   }
 
-  groups[groupName].matches.push({
+  if(!groups[group.title]){
+    groups[group.title]={title:group.title,priority:group.priority,matches:[]};
+  }
+
+  groups[group.title].matches.push({
     event:event,
-    isLive:isLive
+    isLive:isLive,
+    date:kickoffDate(event),
+    derby:derby,
+    rank:rank
   });
+
+  EV[event.idEvent]=event;
 }
 
-function timelineItemHtml(item){
-  var minute=item.strTimeline||"";
-  var type=item.strTimelineType||"";
-  var player=item.strPlayer||"";
-  var team=item.strTeam||"";
-  var icon="•";
-
-  if(type.toLowerCase().indexOf("goal")>-1){
-    icon="⚽";
-  }else if(type.toLowerCase().indexOf("yellow")>-1){
-    icon="🟨";
-  }else if(type.toLowerCase().indexOf("red")>-1){
-    icon="🟥";
-  }else if(type.toLowerCase().indexOf("subst")>-1){
-    icon="🔁";
-  }
-
+/* Detajet */
+function timelineItemHtml(it){
   return '<div class="timeline-item">'+
-    '<span class="timeline-minute">'+minute+'</span>'+
-    '<span class="timeline-icon">'+icon+'</span>'+
-    '<span>'+player+(team?' · '+team:'')+'</span>'+
+    '<span class="timeline-minute">'+esc(it.minute)+'</span>'+
+    '<span class="timeline-icon">'+it.icon+'</span>'+
+    '<span>'+esc(it.text)+'</span>'+
   '</div>';
 }
 
+function iconFor(type,detail){
+  var t=(type+" "+detail).toLowerCase();
+
+  if(t.indexOf("goal")>-1)return "⚽";
+  if(t.indexOf("yellow")>-1)return "🟨";
+  if(t.indexOf("red")>-1)return "🟥";
+  if(t.indexOf("subst")>-1)return "🔁";
+  if(t.indexOf("card")>-1)return "🟨";
+  return "•";
+}
+
+function parseList(str,icon,team){
+  return String(str||"").split(/;|\n/).map(function(s){return s.trim()}).filter(Boolean).map(function(s){
+    var m=s.match(/^(\d+(?:\+\d+)?)'?\s*:?\s*(.*)$/);
+    return {
+      sort:m?parseInt(m[1],10):999,
+      minute:m?m[1]+"'":"",
+      icon:icon,
+      text:(m?m[2]:s)+(team?" · "+team:"")
+    };
+  });
+}
+
+function infoRow(label,value){
+  if(!hasValue(value))return "";
+  return '<div class="detail-row"><span class="detail-label">'+esc(label)+'</span><span>'+esc(value)+'</span></div>';
+}
+
+function basicInfo(e){
+  var d=kickoffDate(e);
+  var html="";
+
+  html+=infoRow("Gara",e.strLeague);
+  if(d){
+    html+=infoRow("Dita",d.toLocaleDateString("sq-AL",{weekday:"long",day:"numeric",month:"long"}));
+    html+=infoRow("Ora e nisjes",formatTime(d));
+  }
+  html+=infoRow("Raundi",e.intRound);
+  html+=infoRow("Stadiumi",e.strVenue);
+  html+=infoRow("Statusi",e.strStatus);
+
+  return html;
+}
+
 function loadMatchDetails(eventId,box){
-  fetch(timelineUrl+eventId)
-    .then(function(r){return r.json()})
-    .then(function(data){
-      var timeline=data.timeline||[];
+  var base=EV[eventId]||{};
 
-      if(!timeline.length){
-        box.innerHTML=
-          '<div class="empty" style="display:block">'+
-          'Detajet e ndeshjes nuk janë të disponueshme për këtë ndeshje.'+
-          '</div>';
-        return;
-      }
+  box.innerHTML=basicInfo(base)+'<div class="empty detail-more" style="display:block;padding:12px 0">Duke ngarkuar më shumë detaje…</div>';
 
-      var html='<h3>Ngjarjet</h3>';
-      html+=timeline.map(timelineItemHtml).join("");
+  function getJson(url){
+    return fetch(url).then(function(r){return r.json()}).catch(function(){return {}});
+  }
 
-      box.innerHTML=html;
-    })
-    .catch(function(){
-      box.innerHTML=
-        '<div class="empty" style="display:block">'+
-        'Detajet nuk mundën të ngarkohen.'+
-        '</div>';
-    });
+  Promise.all([
+    getJson(lookupUrl+eventId),
+    getJson(timelineUrl+eventId),
+    getJson(statsUrl+eventId)
+  ]).then(function(res){
+    var ev=(res[0]&&res[0].events&&res[0].events[0])||{};
+    var timeline=(res[1]&&res[1].timeline)||[];
+    var stats=(res[2]&&res[2].eventstats)||[];
+    var merged={};
+    var k;
+
+    for(k in base)merged[k]=base[k];
+    for(k in ev)if(hasValue(ev[k]))merged[k]=ev[k];
+
+    var html=basicInfo(merged);
+    var items=[];
+
+    if(timeline.length){
+      items=timeline.map(function(t){
+        var type=t.strTimeline||"";
+        var detail=t.strTimelineDetail||"";
+        var minute=hasValue(t.intTime)?t.intTime+"'":"";
+        var text=(t.strPlayer||"")+(t.strAssist?" (asist: "+t.strAssist+")":"")+(t.strTeam?" · "+t.strTeam:"");
+
+        return {sort:parseInt(t.intTime,10)||0,minute:minute,icon:iconFor(type,detail),text:text||type};
+      });
+    }else{
+      items=items
+        .concat(parseList(merged.strHomeGoalDetails,"⚽",merged.strHomeTeam))
+        .concat(parseList(merged.strAwayGoalDetails,"⚽",merged.strAwayTeam))
+        .concat(parseList(merged.strHomeYellowCards,"🟨",merged.strHomeTeam))
+        .concat(parseList(merged.strAwayYellowCards,"🟨",merged.strAwayTeam))
+        .concat(parseList(merged.strHomeRedCards,"🟥",merged.strHomeTeam))
+        .concat(parseList(merged.strAwayRedCards,"🟥",merged.strAwayTeam))
+        .sort(function(a,b){return a.sort-b.sort});
+    }
+
+    if(items.length){
+      html+='<h3>Ngjarjet</h3>'+items.map(timelineItemHtml).join("");
+    }
+
+    if(stats.length){
+      html+='<h3>Statistikat</h3>'+stats.map(function(s){
+        return '<div class="stat-row"><span>'+esc(s.intHome)+'</span><span>'+esc(s.strStat)+'</span><span>'+esc(s.intAway)+'</span></div>';
+      }).join("");
+    }
+
+    if(!items.length&&!stats.length){
+      html+='<div class="detail-label" style="font-size:13px;padding-top:10px">Ngjarjet dhe statistikat shfaqen sapo ndeshja të nisë (varet nga të dhënat që ofron API-ja falas).</div>';
+    }
+
+    box.innerHTML=html;
+  });
+}
+
+function saveLivescoreCache(html){
+  try{
+    localStorage.setItem(CACHE_KEY,JSON.stringify({time:Date.now(),html:html,ev:EV}));
+  }catch(e){}
 }
 
 function renderLivescore(){
   var main=document.getElementById("main");
 
-  var cached=localStorage.getItem("livescoreCache");
-  var cachedTime=localStorage.getItem("livescoreCacheTime");
+  try{
+    var cached=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
 
-  if(
-    cached&&
-    cachedTime&&
-    Date.now()-Number(cachedTime)<CACHE_MINUTES*60*1000
-  ){
-    main.innerHTML=cached;
-    return;
-  }
+    if(cached&&Date.now()-cached.time<CACHE_MINUTES*60*1000){
+      EV=cached.ev||{};
+      main.innerHTML=cached.html;
+      return;
+    }
+  }catch(e){}
 
   main.innerHTML=
     '<div class="empty" style="display:block">Duke ngarkuar ndeshjet…</div>';
 
-  var today=new Date();
-  var tomorrow=new Date();
-  tomorrow.setDate(tomorrow.getDate()+1);
+  function dayText(offset){
+    var d=new Date();
+    d.setUTCDate(d.getUTCDate()+offset);
+    return d.toISOString().slice(0,10);
+  }
 
-  var todayText=today.toISOString().slice(0,10);
-  var tomorrowText=tomorrow.toISOString().slice(0,10);
+  function getJson(url){
+    return fetch(url).then(function(r){return r.json()}).catch(function(){return {}});
+  }
 
   Promise.all([
-    fetch(liveUrl).then(function(r){return r.json()}),
-    fetch(scheduleUrl+todayText).then(function(r){return r.json()}),
-    fetch(scheduleUrl+tomorrowText).then(function(r){return r.json()})
+    getJson(liveUrl),
+    getJson(scheduleUrl+dayText(-1)),
+    getJson(scheduleUrl+dayText(0)),
+    getJson(scheduleUrl+dayText(1))
   ])
   .then(function(results){
-    var live=results[0].livescore||results[0].events||[];
-    var todayEvents=results[1].events||[];
-    var tomorrowEvents=results[2].events||[];
+    var live=(results[0]&&(results[0].livescore||results[0].events))||[];
+    var scheduled=[].concat(
+      (results[1]&&results[1].events)||[],
+      (results[2]&&results[2].events)||[],
+      (results[3]&&results[3].events)||[]
+    );
 
     var groups={};
+    var seen={};
+    EV={};
 
     live.forEach(function(event){
+      if(!event.idEvent||seen[event.idEvent])return;
+      seen[event.idEvent]=true;
       addToGroups(groups,event,true);
     });
 
-    todayEvents.concat(tomorrowEvents).forEach(function(event){
-      var time=event.strTime||"00:00:00";
+    scheduled.forEach(function(event){
+      if(!event.idEvent||seen[event.idEvent])return;
 
-      if(time.length===5){
-        time=time+":00";
-      }
-
-      var kickoff=event.dateEvent+"T"+time;
-
-      if(isWithin24Hours(kickoff)){
+      if(isWithin24Hours(kickoffDate(event))){
+        seen[event.idEvent]=true;
         addToGroups(groups,event,false);
       }
     });
@@ -503,17 +671,15 @@ function renderLivescore(){
         return;
       }
 
+      /* Live së pari, pastaj liga kryesore para kupave, pastaj sipas orës */
       group.matches.sort(function(a,b){
-        var aDate=new Date((a.event.dateEvent||"1970-01-01")+"T"+(a.event.strTime||"00:00:00"));
-        var bDate=new Date((b.event.dateEvent||"1970-01-01")+"T"+(b.event.strTime||"00:00:00"));
-
-        return aDate-bDate;
+        if(a.isLive!==b.isLive)return a.isLive?-1:1;
+        if(a.rank!==b.rank)return a.rank-b.rank;
+        return (a.date?a.date.getTime():0)-(b.date?b.date.getTime():0);
       });
 
-      html+='<h2>'+group.title+'</h2>';
-      html+=group.matches.map(function(item){
-        return matchHtml(item.event,item.isLive);
-      }).join("");
+      html+='<h2>'+esc(group.title)+'</h2>';
+      html+=group.matches.map(matchHtml).join("");
     });
 
     if(!html){
@@ -524,9 +690,7 @@ function renderLivescore(){
     }
 
     main.innerHTML=html;
-
-    localStorage.setItem("livescoreCache",html);
-    localStorage.setItem("livescoreCacheTime",Date.now());
+    saveLivescoreCache(html);
   })
   .catch(function(){
     main.innerHTML=
@@ -657,7 +821,8 @@ document.getElementById("tabs").addEventListener("click",function(e){
 /* Theme */
 var themeToggle=document.getElementById("themeToggle");
 var themeKey="gazetaShqipTheme";
-var savedTheme=localStorage.getItem(themeKey);
+var savedTheme=null;
+try{savedTheme=localStorage.getItem(themeKey);}catch(e){}
 
 if(savedTheme==="dark"||savedTheme==="light"){
   document.documentElement.setAttribute("data-theme",savedTheme);
@@ -677,7 +842,7 @@ themeToggle.addEventListener("click",function(){
   }
 
   document.documentElement.setAttribute("data-theme",next);
-  localStorage.setItem(themeKey,next);
+  try{localStorage.setItem(themeKey,next);}catch(e){}
   themeToggle.textContent=next==="dark"?"☀️":"🌙";
 });
 
