@@ -80,6 +80,17 @@ iframe,embed,object,video{display:block}
 .timeline-item{display:flex;gap:8px;align-items:center;font-size:14px;padding:5px 0}
 .timeline-minute{flex:none;width:38px;font-weight:700;color:var(--accent)}
 .timeline-icon{flex:none;width:22px;text-align:center}
+details.league{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+details.league.derby{border-color:var(--accent)}
+details.league>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;font-weight:700;font-size:16px}
+details.league>summary::-webkit-details-marker{display:none}
+details.league>summary::after{content:"›";flex:none;color:var(--muted);font-size:22px;line-height:1;transition:transform .15s ease}
+details.league[open]>summary::after{transform:rotate(90deg)}
+.league-name{flex:1;min-width:0}
+.league-meta{flex:none;display:flex;align-items:center;gap:8px}
+.league-count{font-size:12px;font-weight:500;color:var(--muted)}
+.live-badge{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#e11d2e;color:#fff;font-size:13px;font-weight:700;display:inline-grid;place-items:center}
+.league-body{padding:0 10px 2px}
 @media (max-width:600px){
   html,body{overflow-x:hidden}
   body{font-size:16px;line-height:1.45}
@@ -194,37 +205,49 @@ function logoUrl(domain){
 
 /* Livescore */
 var CACHE_MINUTES=2;
-var CACHE_KEY="livescoreCacheV5";
+var CACHE_KEY="livescoreCacheV6";
 /* ESPN: API publike, pa çelës dhe pa regjistrim */
 var ESPN="https://site.api.espn.com/apis/site/v2/sports/soccer/";
 var EV={};
 
-/* [slug ESPN, emri, grupi, prioriteti i grupit, rangu brenda grupit] */
+/* [slug ESPN, emri, shteti, tier]. Tier 1 = 5 ligat kryesore, 2 = Evropa, 3 = ligat e dyta/kupat/Shqipëria, 4 = të tjerat.
+   Brenda tier-it 3 dhe 4 renditet sipas numrit të ndeshjeve (më shumë = më lart), tier 1 dhe 2 sipas radhës këtu. */
 var LEAGUES=[
-  ["eng.1","Premier League","Angli",1,0],
-  ["eng.2","Championship","Angli",1,1],
-  ["eng.fa","FA Cup","Angli",1,2],
-  ["eng.league_cup","Carabao Cup","Angli",1,3],
-  ["esp.1","La Liga","Spanjë",2,0],
-  ["esp.copa_del_rey","Copa del Rey","Spanjë",2,2],
-  ["ita.1","Serie A","Itali",3,0],
-  ["ita.coppa_italia","Coppa Italia","Itali",3,2],
-  ["ger.1","Bundesliga","Gjermani",4,0],
-  ["ger.dfb_pokal","DFB Pokal","Gjermani",4,2],
-  ["fra.1","Ligue 1","Francë",5,0],
-  ["fra.coupe_de_france","Coupe de France","Francë",5,2],
-  ["uefa.champions","Champions League","Evropa & Kombëtaret",6,0],
-  ["uefa.europa","Europa League","Evropa & Kombëtaret",6,1],
-  ["uefa.europa.conf","Conference League","Evropa & Kombëtaret",6,2],
-  ["uefa.nations","Nations League","Evropa & Kombëtaret",6,3],
-  ["fifa.friendly","Miqësore","Evropa & Kombëtaret",6,4],
-  ["tur.1","Süper Lig","Turqi",7,0],
-  ["alb.1","Superliga","Shqipëri",8,0]
+  ["eng.1","Premier League","Angli",1],
+  ["esp.1","La Liga","Spanjë",1],
+  ["ita.1","Serie A","Itali",1],
+  ["ger.1","Bundesliga","Gjermani",1],
+  ["fra.1","Ligue 1","Francë",1],
+  ["uefa.champions","Champions League","Evropë",2],
+  ["uefa.europa","Europa League","Evropë",2],
+  ["uefa.europa.conf","Conference League","Evropë",2],
+  ["uefa.nations","Nations League","Evropë",2],
+  ["fifa.friendly","Miqësore","Kombëtare",2],
+  ["eng.2","Championship","Angli",3],
+  ["esp.2","La Liga 2","Spanjë",3],
+  ["ita.2","Serie B","Itali",3],
+  ["ger.2","2. Bundesliga","Gjermani",3],
+  ["fra.2","Ligue 2","Francë",3],
+  ["eng.fa","FA Cup","Angli",3],
+  ["eng.league_cup","Carabao Cup","Angli",3],
+  ["esp.copa_del_rey","Copa del Rey","Spanjë",3],
+  ["ita.coppa_italia","Coppa Italia","Itali",3],
+  ["ger.dfb_pokal","DFB Pokal","Gjermani",3],
+  ["fra.coupe_de_france","Coupe de France","Francë",3],
+  ["alb.1","Superliga","Shqipëri",3],
+  ["ned.1","Eredivisie","Holandë",4],
+  ["bel.1","Pro League","Belgjikë",4],
+  ["por.1","Primeira Liga","Portugali",4],
+  ["tur.1","Süper Lig","Turqi",4],
+  ["sco.1","Premiership","Skoci",4],
+  ["gre.1","Super League","Greqi",4],
+  ["sui.1","Super League","Zvicër",4],
+  ["aut.1","Bundesliga","Austri",4]
 ];
 
 var LEAGUE_BY_SLUG={};
-LEAGUES.forEach(function(l){
-  LEAGUE_BY_SLUG[l[0]]={name:l[1],group:l[2],priority:l[3],rank:l[4]};
+LEAGUES.forEach(function(l,i){
+  LEAGUE_BY_SLUG[l[0]]={name:l[1],country:l[2],tier:l[3],idx:i};
 });
 
 var DERBY_GROUP={title:"🔥 Derbit",priority:0};
@@ -425,7 +448,7 @@ function fromEspn(ev,slug){
     strAwayTeam:(away.team&&away.team.displayName)||"Away",
     intHomeScore:score(home),
     intAwayScore:score(away),
-    strLeague:LEAGUE_BY_SLUG[slug].name,
+    strLeague:LEAGUE_BY_SLUG[slug].country+" – "+LEAGUE_BY_SLUG[slug].name,
     strTimestamp:ev.date,
     strVenue:comp.venue&&comp.venue.fullName,
     strStatus:state==="post"?statusAl(st.shortDetail||"FT"):"",
@@ -436,26 +459,19 @@ function fromEspn(ev,slug){
 function addToGroups(groups,event,isLive){
   var info=LEAGUE_BY_SLUG[event._slug];
   var derby=findDerby(event.strHomeTeam,event.strAwayTeam);
-  var group,rank;
+  var key=derby?"derby":event._slug;
 
-  if(derby){
-    group=DERBY_GROUP;
-    rank=info.priority*100+info.rank;
-  }else{
-    group={title:info.group,priority:info.priority};
-    rank=info.rank;
+  if(!groups[key]){
+    groups[key]=derby
+      ?{key:key,title:DERBY_GROUP.title,tier:0,idx:0,matches:[]}
+      :{key:key,title:info.country+" – "+info.name,tier:info.tier,idx:info.idx,matches:[]};
   }
 
-  if(!groups[group.title]){
-    groups[group.title]={title:group.title,priority:group.priority,matches:[]};
-  }
-
-  groups[group.title].matches.push({
+  groups[key].matches.push({
     event:event,
     isLive:isLive,
     date:kickoffDate(event),
-    derby:derby,
-    rank:rank
+    derby:derby
   });
 
   EV[event.idEvent]=event;
@@ -570,10 +586,10 @@ function albEvent(k){
   return text;
 }
 
-function loadMatchDetails(eventId,box){
+function loadMatchDetails(eventId,box,keep){
   var base=EV[eventId]||{};
 
-  box.innerHTML=basicInfo(base)+'<div class="empty detail-more" style="display:block;padding:12px 0">Duke ngarkuar më shumë detaje…</div>';
+  if(!keep)box.innerHTML=basicInfo(base)+'<div class="empty detail-more" style="display:block;padding:12px 0">Duke ngarkuar më shumë detaje…</div>';
 
   fetch(ESPN+base._slug+"/summary?event="+base._id)
     .then(function(r){return r.json()})
@@ -622,21 +638,54 @@ function saveLivescoreCache(html){
   }catch(e){}
 }
 
-function renderLivescore(){
+var liveTimer=null;
+
+function stopLiveTimer(){
+  if(liveTimer){
+    clearInterval(liveTimer);
+    liveTimer=null;
+  }
+}
+
+function startLiveTimer(){
+  stopLiveTimer();
+  liveTimer=setInterval(function(){
+    if(filter==="LS"&&!document.hidden)renderLivescore(true);
+  },60000);
+}
+
+function leagueHtml(g){
+  var live=g.matches.filter(function(m){return m.isLive}).length;
+
+  return '<details class="league'+(g.key==="derby"?' derby':'')+'" data-key="'+esc(g.key)+'">'+
+    '<summary>'+
+      '<span class="league-name">'+esc(g.title)+'</span>'+
+      '<span class="league-meta">'+
+        (live?'<span class="live-badge" title="'+live+' live">'+live+'</span>':'')+
+        '<span class="league-count">'+g.matches.length+' ndeshje</span>'+
+      '</span>'+
+    '</summary>'+
+    '<div class="league-body">'+g.matches.map(matchHtml).join("")+'</div>'+
+  '</details>';
+}
+
+function renderLivescore(silent){
   var main=document.getElementById("main");
 
-  try{
-    var cached=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
+  if(!silent){
+    try{
+      var cached=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
 
-    if(cached&&Date.now()-cached.time<CACHE_MINUTES*60*1000){
-      EV=cached.ev||{};
-      main.innerHTML=cached.html;
-      return;
-    }
-  }catch(e){}
+      if(cached&&Date.now()-cached.time<CACHE_MINUTES*60*1000){
+        EV=cached.ev||{};
+        main.innerHTML=cached.html;
+        return;
+      }
+    }catch(e){}
 
-  main.innerHTML=
-    '<div class="empty" style="display:block">Duke ngarkuar ndeshjet…</div>';
+    main.innerHTML=
+      '<div class="empty" style="display:block">Duke ngarkuar ndeshjet…</div>';
+  }
 
   function dayText(offset){
     var d=new Date();
@@ -661,10 +710,14 @@ function renderLivescore(){
       .catch(function(){return {slug:j.slug,events:[],failed:true}});
   }))
   .then(function(results){
+    if(filter!=="LS")return;
+
     var groups={};
     var seen={};
     var ok=0;
-    EV={};
+    var newEV={};
+    var oldEV=EV;
+    EV=newEV;
 
     results.forEach(function(r){
       if(!r.failed)ok++;
@@ -682,32 +735,39 @@ function renderLivescore(){
     });
 
     if(!ok){
-      main.innerHTML=
-        '<div class="empty" style="display:block">'+
-        'Nuk u mundën të ngarkohen rezultatet. Provo përsëri pas pak minutash.'+
-        '</div>';
+      EV=oldEV;
+
+      if(!silent){
+        main.innerHTML=
+          '<div class="empty" style="display:block">'+
+          'Nuk u mundën të ngarkohen rezultatet. Provo përsëri pas pak minutash.'+
+          '</div>';
+      }
       return;
     }
 
-    var groupNames=Object.keys(groups).sort(function(a,b){
-      return groups[a].priority-groups[b].priority;
-    });
+    var list=Object.keys(groups).map(function(k){
+      var g=groups[k];
 
-    var html="";
-
-    groupNames.forEach(function(name){
-      var group=groups[name];
-
-      /* Live së pari, pastaj liga kryesore para kupave, pastaj sipas orës */
-      group.matches.sort(function(a,b){
+      /* Live së pari, pastaj sipas orës */
+      g.matches.sort(function(a,b){
         if(a.isLive!==b.isLive)return a.isLive?-1:1;
-        if(a.rank!==b.rank)return a.rank-b.rank;
         return (a.date?a.date.getTime():0)-(b.date?b.date.getTime():0);
       });
 
-      html+='<h2>'+esc(group.title)+'</h2>';
-      html+=group.matches.map(matchHtml).join("");
+      g.live=g.matches.filter(function(m){return m.isLive}).length;
+      return g;
     });
+
+    /* Derbitë, pastaj tier 1..4; brenda tier-it: me live së pari, pastaj (tier 3-4) më shumë ndeshje */
+    list.sort(function(a,b){
+      if(a.tier!==b.tier)return a.tier-b.tier;
+      if((a.live>0)!==(b.live>0))return a.live>0?-1:1;
+      if(a.tier>=3&&a.matches.length!==b.matches.length)return b.matches.length-a.matches.length;
+      return a.idx-b.idx;
+    });
+
+    var html=list.map(leagueHtml).join("");
 
     if(!html){
       html=
@@ -716,8 +776,38 @@ function renderLivescore(){
         '</div>';
     }
 
+    /* Ruaj çfarë ishte e hapur gjatë rifreskimit automatik */
+    var openKeys=[],openMatches={};
+
+    if(silent){
+      [].forEach.call(main.querySelectorAll("details.league[open]"),function(d){
+        openKeys.push(d.dataset.key);
+      });
+
+      [].forEach.call(main.querySelectorAll(".match.open"),function(m){
+        openMatches[m.dataset.event]=m.querySelector(".match-details").innerHTML;
+      });
+    }
+
     main.innerHTML=html;
     saveLivescoreCache(html);
+
+    [].forEach.call(main.querySelectorAll("details.league"),function(d){
+      if(openKeys.indexOf(d.dataset.key)>-1)d.open=true;
+    });
+
+    [].forEach.call(main.querySelectorAll(".match"),function(m){
+      var id=m.dataset.event;
+
+      if(Object.prototype.hasOwnProperty.call(openMatches,id)){
+        var box=m.querySelector(".match-details");
+        m.classList.add("open");
+        m.querySelector(".match-button").setAttribute("aria-expanded","true");
+        box.innerHTML=openMatches[id];
+
+        if(EV[id]&&EV[id]._state==="in")loadMatchDetails(id,box,true);
+      }
+    });
   });
 }
 
@@ -754,7 +844,10 @@ document.getElementById("main").addEventListener("click",function(e){
 });
 
 function render(){
+  stopLiveTimer();
+
   if(filter==="LS"){
+    startLiveTimer();
     document.getElementById("empty").style.display="none";
     renderLivescore();
     return;
