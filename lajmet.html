@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lajmet Kryesore – Gazeta Shqip</title>
-<meta name="description" content="Lajmet kryesore – Kosovë, Shqipëri, Botë dhe Sport.">
+<meta name="description" content="Lajmet kryesore – Kosovë dhe Shqipëri.">
 <link rel="icon" type="image/png" href="IMG_8209.png">
 <link rel="apple-touch-icon" href="IMG_8212.png">
 <meta name="theme-color" content="#c8102e">
@@ -149,7 +149,7 @@ main{
 .tabs{
   display:flex;
   gap:8px;
-  margin-bottom:22px;
+  margin-bottom:12px;
   overflow-x:auto;
   padding-bottom:4px;
   -webkit-overflow-scrolling:touch;
@@ -174,6 +174,38 @@ main{
   background:var(--accent);
   color:#fff;
   border-color:var(--accent);
+}
+.trends-bar{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:20px;
+  overflow-x:auto;
+  padding-bottom:4px;
+  -webkit-overflow-scrolling:touch;
+}
+.trend-chip{
+  flex:none;
+  padding:7px 13px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--muted);
+  font:inherit;
+  font-size:12.5px;
+  font-weight:600;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:all .15s ease;
+}
+.trend-chip:hover{
+  color:var(--text);
+  border-color:color-mix(in srgb,var(--accent) 45%,var(--line));
+}
+.trend-chip.on{
+  background:var(--accent-soft);
+  color:var(--accent);
+  border-color:color-mix(in srgb,var(--accent) 50%,var(--line));
 }
 .news-list{
   display:grid;
@@ -222,6 +254,16 @@ main{
   font-weight:700;
   font-size:11px;
   letter-spacing:.2px;
+}
+.trend-tag{
+  display:inline-block;
+  padding:2px 8px;
+  border-radius:999px;
+  background:var(--bg);
+  border:1px solid var(--line);
+  color:var(--muted);
+  font-weight:600;
+  font-size:11px;
 }
 .news-title{
   font-size:17px;
@@ -380,7 +422,7 @@ main{
 
   <div class="banner">
     <span class="live-dot"></span>
-    <span>Lajmet kryesore · kliko çdo lajm për ta lexuar brenda faqes</span>
+    <span>Kliko çdo lajm për ta lexuar brenda faqes · ndarje sipas temës dhe freskisë</span>
   </div>
 </header>
 
@@ -390,8 +432,14 @@ main{
   <div class="tabs" id="tabs">
     <button class="tab on" data-feed="kosova">🇽🇰 Kosova</button>
     <button class="tab" data-feed="shqiperia">🇦🇱 Shqipëria</button>
-    <button class="tab" data-feed="bote">🌍 Botë</button>
-    <button class="tab" data-feed="sport">⚽ Sport</button>
+  </div>
+
+  <div class="trends-bar" id="trendsBar">
+    <button class="trend-chip on" data-trend="all">Të gjitha</button>
+    <button class="trend-chip" data-trend="fresh">🔥 Të freskëta (≤ 6h)</button>
+    <button class="trend-chip" data-trend="politike">🏛️ Politikë &amp; Institucione</button>
+    <button class="trend-chip" data-trend="ekonomi">💼 Ekonomi &amp; Biznes</button>
+    <button class="trend-chip" data-trend="kronike">🚨 Kronikë &amp; Shoqëri</button>
   </div>
 
   <div id="news" class="loading">Duke ngarkuar lajmet…</div>
@@ -403,6 +451,7 @@ main{
     <div class="modal-header">
       <div class="news-meta" style="margin:0">
         <span class="source-badge" id="modalSource">Burimi</span>
+        <span class="trend-tag" id="modalTrend"></span>
         <span id="modalTime"></span>
       </div>
       <button class="modal-close" id="modalClose" type="button" aria-label="Mbyll">✕</button>
@@ -439,7 +488,7 @@ themeToggle.addEventListener("click", function(){
   themeToggle.textContent = next === "dark" ? "☀️" : "🌙";
 });
 
-/* Burimet RSS të verifikuara për çdo kategori */
+/* Burimet RSS vetëm për Kosovë dhe Shqipëri */
 var FEEDS = {
   kosova: [
     { name: "Telegrafi", url: "https://telegrafi.com/feed/" },
@@ -448,21 +497,29 @@ var FEEDS = {
   shqiperia: [
     { name: "Top Channel", url: "https://top-channel.tv/feed/" },
     { name: "BalkanWeb", url: "https://www.balkanweb.com/feed/" }
-  ],
-  bote: [
-    { name: "Telegrafi Botë", url: "https://telegrafi.com/lajme/bote/feed/" },
-    { name: "Gazeta Express Botë", url: "https://www.gazetaexpress.com/bote/feed/" },
-    { name: "BalkanWeb Botë", url: "https://www.balkanweb.com/category/bota/feed/" }
-  ],
-  sport: [
-    { name: "Telegrafi Sport", url: "https://telegrafi.com/sport/lajme/feed/" },
-    { name: "Gazeta Express Sport", url: "https://www.gazetaexpress.com/sport/feed/" },
-    { name: "BalkanWeb Sport", url: "https://www.balkanweb.com/category/sport/feed/" }
   ]
 };
 
+var TREND_RULES = {
+  politike: {
+    label: "Politikë",
+    words: ["qeveri", "kuvend", "parlament", "kryeminist", "president", "minist", "zgjedhj", "partia", "opozit", "ligj", "dialog", "be", "bruksel", "ambasad", "komision", "vot", "kandidat", "kryetar", "bashki", "diplomac"]
+  },
+  ekonomi: {
+    label: "Ekonomi",
+    words: ["ekonom", "biznes", "euro", "lek", "bank", "çmim", "pag", "taks", "tatim", "buxhet", "investim", "treg", "energji", "import", "eksport", "kompani", "punësim", "inflacion", "financ"]
+  },
+  kronike: {
+    label: "Kronikë & Shoqëri",
+    words: ["polici", "prokuror", "gjykat", "arrest", "aksident", "vdiq", "plagos", "hetim", "krîm", "krim", "burg", "shëndet", "spital", "shkoll", "mot", "temperatur", "komun", "qytet"]
+  }
+};
+
 var newsBox = document.getElementById("news");
-var currentArticles = [];
+var currentFeed = "kosova";
+var currentTrend = "all";
+var allFeedArticles = [];
+var visibleArticles = [];
 
 function escapeHtml(str) {
   return String(str || "")
@@ -515,8 +572,23 @@ function timeAgo(ts) {
   return Math.floor(diff / 86400) + " ditë më parë";
 }
 
+function detectTrend(text) {
+  var lower = (text || "").toLowerCase();
+  var keys = ["politike", "ekonomi", "kronike"];
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    var words = TREND_RULES[k].words;
+    for (var j = 0; j < words.length; j++) {
+      if (lower.indexOf(words[j]) !== -1) {
+        return { key: k, label: TREND_RULES[k].label };
+      }
+    }
+  }
+  return { key: "tjera", label: "Aktualitet" };
+}
+
 function fetchSource(src) {
-  var api = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(src.url);
+  var api = "https://api.rss2json.com/v1/api.json?count=40&rss_url=" + encodeURIComponent(src.url);
   return fetch(api)
     .then(function(r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
@@ -526,14 +598,19 @@ function fetchSource(src) {
       if (data.status !== "ok" || !Array.isArray(data.items)) return [];
       return data.items.map(function(item) {
         var rawBody = item.content || item.description || "";
+        var cleanTitle = stripHtml(item.title || "");
+        var cleanExcerpt = stripHtml(item.description || rawBody);
+        var trend = detectTrend(cleanTitle + " " + cleanExcerpt);
         return {
-          title: stripHtml(item.title || ""),
+          title: cleanTitle,
           link: item.link || "#",
           ts: parseDate(item.pubDate),
           source: src.name,
           image: extractImage(item),
-          excerpt: stripHtml(item.description || rawBody),
-          fullHtml: sanitizeArticleHtml(rawBody)
+          excerpt: cleanExcerpt,
+          fullHtml: sanitizeArticleHtml(rawBody),
+          trendKey: trend.key,
+          trendLabel: trend.label
         };
       });
     })
@@ -542,58 +619,94 @@ function fetchSource(src) {
     });
 }
 
+function applyTrendFilter() {
+  var sixHoursAgo = Date.now() - (6 * 3600 * 1000);
+  var filtered = allFeedArticles.filter(function(item) {
+    if (currentTrend === "all") return true;
+    if (currentTrend === "fresh") return item.ts && item.ts >= sixHoursAgo;
+    return item.trendKey === currentTrend;
+  });
+
+  /* Për tendencat tematike, ruajmë kronologjinë e burimeve (jo vetëm 5 të fundit) dhe shfaqim deri në 40 artikuj */
+  visibleArticles = filtered.slice(0, 40);
+
+  if (!visibleArticles.length) {
+    newsBox.className = "empty";
+    newsBox.innerHTML = "Nuk ka lajme në këtë filtër për momentin. Provo «Të gjitha» ose një filtër tjetër.";
+    return;
+  }
+
+  newsBox.className = "news-list";
+  newsBox.innerHTML = visibleArticles.map(function(item, idx) {
+    var time = timeAgo(item.ts);
+    var thumbHtml = item.image
+      ? '<img class="news-thumb" src="' + escapeHtml(item.image) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
+      : "";
+
+    return '<article class="news-item" data-idx="' + idx + '" tabindex="0" role="button">' +
+      '<div class="news-body">' +
+        '<div class="news-meta">' +
+          '<span class="source-badge">' + escapeHtml(item.source) + '</span>' +
+          '<span class="trend-tag">' + escapeHtml(item.trendLabel) + '</span>' +
+          (time ? '<span>' + escapeHtml(time) + '</span>' : '') +
+        '</div>' +
+        '<div class="news-title">' + escapeHtml(item.title) + '</div>' +
+        (item.excerpt ? '<div class="news-excerpt">' + escapeHtml(item.excerpt) + '</div>' : '') +
+      '</div>' +
+      thumbHtml +
+    '</article>';
+  }).join("");
+}
+
 function loadNews(feedKey) {
+  currentFeed = feedKey;
   newsBox.className = "loading";
   newsBox.innerHTML = "Duke ngarkuar lajmet…";
   var sources = FEEDS[feedKey] || [];
 
   Promise.all(sources.map(fetchSource)).then(function(results) {
-    var all = [].concat.apply([], results)
-      .filter(function(item) { return item.title && item.link; })
-      .sort(function(a, b) { return b.ts - a.ts; });
+    var seenLinks = {};
+    var merged = [].concat.apply([], results)
+      .filter(function(item) {
+        if (!item.title || !item.link || seenLinks[item.link]) return false;
+        seenLinks[item.link] = true;
+        return true;
+      });
 
-    currentArticles = all.slice(0, 35);
-
-    if (!currentArticles.length) {
-      newsBox.className = "empty";
-      newsBox.innerHTML = "Nuk u gjetën lajme për momentin. Provo përsëri pas pak.";
-      return;
+    /* Përzierje e balancuar mes burimeve që të mos mbizotërojë vetëm një portal */
+    var bySource = {};
+    merged.forEach(function(it) {
+      if (!bySource[it.source]) bySource[it.source] = [];
+      bySource[it.source].push(it);
+    });
+    var sourceNames = Object.keys(bySource);
+    var balanced = [];
+    var maxLen = Math.max.apply(null, sourceNames.map(function(s) { return bySource[s].length; }).concat([0]));
+    for (var i = 0; i < maxLen; i++) {
+      for (var s = 0; s < sourceNames.length; s++) {
+        if (bySource[sourceNames[s]][i]) balanced.push(bySource[sourceNames[s]][i]);
+      }
     }
 
-    newsBox.className = "news-list";
-    newsBox.innerHTML = currentArticles.map(function(item, idx) {
-      var time = timeAgo(item.ts);
-      var thumbHtml = item.image
-        ? '<img class="news-thumb" src="' + escapeHtml(item.image) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
-        : "";
-
-      return '<article class="news-item" data-idx="' + idx + '" tabindex="0" role="button">' +
-        '<div class="news-body">' +
-          '<div class="news-meta">' +
-            '<span class="source-badge">' + escapeHtml(item.source) + '</span>' +
-            (time ? '<span>' + escapeHtml(time) + '</span>' : '') +
-          '</div>' +
-          '<div class="news-title">' + escapeHtml(item.title) + '</div>' +
-          (item.excerpt ? '<div class="news-excerpt">' + escapeHtml(item.excerpt) + '</div>' : '') +
-        '</div>' +
-        thumbHtml +
-      '</article>';
-    }).join("");
+    allFeedArticles = balanced;
+    applyTrendFilter();
   });
 }
 
 /* Modal logic */
 var modal = document.getElementById("articleModal");
 var modalSource = document.getElementById("modalSource");
+var modalTrend = document.getElementById("modalTrend");
 var modalTime = document.getElementById("modalTime");
 var modalContent = document.getElementById("modalContent");
 var modalOriginalLink = document.getElementById("modalOriginalLink");
 
 function openArticle(idx) {
-  var item = currentArticles[idx];
+  var item = visibleArticles[idx];
   if (!item) return;
 
   modalSource.textContent = item.source;
+  modalTrend.textContent = item.trendLabel;
   modalTime.textContent = timeAgo(item.ts);
   modalOriginalLink.href = /^https?:\/\//i.test(item.link) ? item.link : "#";
 
@@ -643,7 +756,7 @@ document.addEventListener("keydown", function(e) {
   if (e.key === "Escape" && modal.classList.contains("open")) closeArticle();
 });
 
-/* Tabs */
+/* Tabs (Kosova / Shqipëria) */
 document.getElementById("tabs").addEventListener("click", function(e) {
   var btn = e.target.closest(".tab");
   if (!btn) return;
@@ -653,6 +766,19 @@ document.getElementById("tabs").addEventListener("click", function(e) {
   });
 
   loadNews(btn.dataset.feed);
+});
+
+/* Trend chips */
+document.getElementById("trendsBar").addEventListener("click", function(e) {
+  var chip = e.target.closest(".trend-chip");
+  if (!chip) return;
+
+  document.querySelectorAll(".trend-chip").forEach(function(c) {
+    c.classList.toggle("on", c === chip);
+  });
+
+  currentTrend = chip.dataset.trend;
+  applyTrendFilter();
 });
 
 /* Load first feed */
