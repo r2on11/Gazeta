@@ -100,7 +100,21 @@ var FEEDS = {
   sport: "https://news.google.com/rss/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRFp1ZEdvU0FtVnVLQUFQAQ?hl=sq&gl=XK&ceid=XK:sq"
 };
 
+/* Free CORS proxies me fallback */
+var PROXIES = [
+  function(url) { return "https://corsproxy.io/?" + encodeURIComponent(url); },
+  function(url) { return "https://api.allorigins.win/raw?url=" + encodeURIComponent(url); }
+];
+
 var newsBox = document.getElementById("news");
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
 function timeAgo(dateStr) {
   var d = new Date(dateStr);
@@ -115,6 +129,11 @@ function timeAgo(dateStr) {
 function parseRSS(xmlText) {
   var parser = new DOMParser();
   var doc = parser.parseFromString(xmlText, "text/xml");
+  var parserError = doc.querySelector("parsererror");
+  if (parserError) {
+    throw new Error("XML parse error");
+  }
+
   var items = doc.querySelectorAll("item");
   var result = [];
 
@@ -137,17 +156,35 @@ function parseRSS(xmlText) {
   return result;
 }
 
+function fetchFeedWithFallback(targetUrl, index) {
+  index = index || 0;
+  if (index >= PROXIES.length) {
+    return Promise.reject(new Error("Të gjithë proxy-t falas dështuan."));
+  }
+
+  var url = PROXIES[index](targetUrl);
+
+  return fetch(url)
+    .then(function(r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    })
+    .then(function(xmlText) {
+      if (!xmlText || (!xmlText.includes("<rss") && !xmlText.includes("<item"))) {
+        throw new Error("Përgjigja nuk është RSS i vlefshëm");
+      }
+      return xmlText;
+    })
+    .catch(function(err) {
+      console.warn("Proxy #" + (index + 1) + " dështoi:", err.message);
+      return fetchFeedWithFallback(targetUrl, index + 1);
+    });
+}
+
 function loadNews(feedKey) {
   newsBox.innerHTML = '<div class="loading">Duke ngarkuar lajmet…</div>';
 
-  // Përdorim corsproxy.io
-  var proxyUrl = "https://corsproxy.io/?" + encodeURIComponent(FEEDS[feedKey]);
-
-  fetch(proxyUrl)
-    .then(function(r) {
-      if (!r.ok) throw new Error("Network error");
-      return r.text();
-    })
+  fetchFeedWithFallback(FEEDS[feedKey])
     .then(function(xmlText) {
       var items = parseRSS(xmlText);
 
@@ -158,18 +195,20 @@ function loadNews(feedKey) {
 
       var html = items.slice(0, 30).map(function(item) {
         var time = timeAgo(item.pubDate);
-        return '<a class="news-item" href="' + item.link + '" target="_blank" rel="noopener">' +
-          '<div class="news-title">' + item.title + '</div>' +
+        var safeHref = /^https?:\/\//i.test(item.link) ? escapeHtml(item.link) : "#";
+        return '<a class="news-item" href="' + safeHref + '" target="_blank" rel="noopener noreferrer">' +
+          '<div class="news-title">' + escapeHtml(item.title) + '</div>' +
           '<div class="news-meta">' +
-            '<span>' + item.source + '</span>' +
-            (time ? '<span>· ' + time + '</span>' : '') +
+            '<span>' + escapeHtml(item.source) + '</span>' +
+            (time ? '<span>· ' + escapeHtml(time) + '</span>' : '') +
           '</div>' +
         '</a>';
       }).join("");
 
       newsBox.innerHTML = html;
     })
-    .catch(function() {
+    .catch(function(err) {
+      console.error("Gabim gjatë ngarkimit të lajmeve:", err);
       newsBox.innerHTML = '<div class="empty">Nuk u mund të ngarkohen lajmet. Provo përsëri pas pak.</div>';
     });
 }
