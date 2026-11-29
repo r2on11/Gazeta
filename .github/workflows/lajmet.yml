@@ -1,8 +1,10 @@
 name: Përditëso lajmet (24h)
 
 on:
+  # Nis automatikisht çdo orë (në minutën :23, jo :00 që është e ngarkuar)
   schedule:
-    - cron: "7 * * * *"
+    - cron: "23 * * * *"
+
   # Të lejon ta nisësh manualisht nga skeda Actions kur të duash
   workflow_dispatch:
 
@@ -10,10 +12,10 @@ on:
 permissions:
   contents: write
 
-# Nëse niset një ekzekutim i ri, anulon ndonjë ekzekutim të mëparshëm të mbivendosur
+# Një ekzekutim i ri nuk anulon atë që është duke punuar
 concurrency:
   group: perditeso-lajmet-24h
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   update-news:
@@ -37,14 +39,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
           if [ ! -f lajmet.json ]; then
             echo "Gabim: lajmet.json nuk u gjenerua."
             exit 1
           fi
-
           git add lajmet.json
-
           if git diff --staged --quiet; then
             echo "Nuk ka ndryshime në lajmet.json; nuk nevojitet commit."
           else
