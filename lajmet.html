@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lajmet Kryesore – Gazeta Shqip</title>
-<meta name="description" content="Lajmet kryesore nga Google News – Vendore, Botë dhe Sport.">
+<meta name="description" content="Lajmet kryesore – Kosovë, Shqipëri, Botë dhe Sport.">
 <link rel="icon" type="image/png" href="IMG_8209.png">
 <link rel="apple-touch-icon" href="IMG_8212.png">
 <meta name="theme-color" content="#c8102e">
@@ -92,12 +92,24 @@ themeToggle.addEventListener("click", function(){
   themeToggle.textContent = next === "dark" ? "☀️" : "🌙";
 });
 
-/* Google News RSS feeds */
+/* RSS direkte të gazetave (punojnë me rss2json pa bllokim) */
 var FEEDS = {
-  kosova: "https://news.google.com/rss?hl=sq&gl=XK&ceid=XK:sq",
-  shqiperia: "https://news.google.com/rss?hl=sq&gl=AL&ceid=AL:sq",
-  bote: "https://news.google.com/rss/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRGx1YlY4U0FtVnVLQUFQAQ?hl=sq&gl=XK&ceid=XK:sq",
-  sport: "https://news.google.com/rss/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRFp1ZEdvU0FtVnVLQUFQAQ?hl=sq&gl=XK&ceid=XK:sq"
+  kosova: [
+    { name: "Telegrafi", url: "https://telegrafi.com/feed/" },
+    { name: "Gazeta Express", url: "https://www.gazetaexpress.com/feed/" }
+  ],
+  shqiperia: [
+    { name: "Top Channel", url: "https://top-channel.tv/feed/" },
+    { name: "BalkanWeb", url: "https://www.balkanweb.com/feed/" }
+  ],
+  bote: [
+    { name: "Telegrafi Botë", url: "https://telegrafi.com/bote/feed/" },
+    { name: "Top Channel Botë", url: "https://top-channel.tv/category/bota/feed/" }
+  ],
+  sport: [
+    { name: "Telegrafi Sport", url: "https://telegrafi.com/sport/feed/" },
+    { name: "Top Channel Sport", url: "https://top-channel.tv/category/sport/feed/" }
+  ]
 };
 
 var newsBox = document.getElementById("news");
@@ -110,122 +122,71 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-function timeAgo(dateStr) {
-  if (!dateStr) return "";
-  var d = new Date(dateStr.replace(" ", "T") + (dateStr.includes("GMT") || dateStr.includes("Z") ? "" : "Z"));
+function parseDate(dateStr) {
+  if (!dateStr) return 0;
+  var d = new Date(dateStr.replace(" ", "T") + "Z");
   if (isNaN(d)) d = new Date(dateStr);
-  if (isNaN(d)) return "";
-  var diff = (Date.now() - d.getTime()) / 1000;
+  return isNaN(d) ? 0 : d.getTime();
+}
+
+function timeAgo(ts) {
+  if (!ts) return "";
+  var diff = (Date.now() - ts) / 1000;
   if (diff < 60) return "tani";
   if (diff < 3600) return Math.floor(diff / 60) + " min";
   if (diff < 86400) return Math.floor(diff / 3600) + " orë";
   return Math.floor(diff / 86400) + " ditë";
 }
 
-function parseXML(xmlText) {
-  var parser = new DOMParser();
-  var doc = parser.parseFromString(xmlText, "text/xml");
-  if (doc.querySelector("parsererror")) throw new Error("XML error");
-  var items = doc.querySelectorAll("item");
-  var result = [];
-  items.forEach(function(item) {
-    var title = item.querySelector("title");
-    var link = item.querySelector("link");
-    var pubDate = item.querySelector("pubDate");
-    var source = item.querySelector("source");
-    if (title && link) {
-      result.push({
-        title: title.textContent.trim(),
-        link: link.textContent.trim(),
-        pubDate: pubDate ? pubDate.textContent : "",
-        source: source ? source.textContent.trim() : "Google News"
-      });
-    }
-  });
-  return result;
-}
-
-/* Metoda 1: rss2json (më e shpejta dhe falas) */
-function fetchViaRss2Json(rssUrl) {
-  var apiUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rssUrl);
-  return fetch(apiUrl)
+function fetchSource(src) {
+  var api = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(src.url);
+  return fetch(api)
     .then(function(r) {
-      if (!r.ok) throw new Error("rss2json HTTP " + r.status);
+      if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     })
     .then(function(data) {
-      if (data.status !== "ok" || !Array.isArray(data.items) || !data.items.length) {
-        throw new Error("rss2json bosh");
-      }
+      if (data.status !== "ok" || !Array.isArray(data.items)) return [];
       return data.items.map(function(item) {
-        var rawTitle = item.title || "";
-        var source = item.author || "Google News";
-        // Google News shpesh e vendos burimin në fund: "Titulli - Gazeta"
-        var dashIdx = rawTitle.lastIndexOf(" - ");
-        if (dashIdx > 0 && (!item.author || item.author === "")) {
-          source = rawTitle.slice(dashIdx + 3).trim();
-          rawTitle = rawTitle.slice(0, dashIdx).trim();
-        }
         return {
-          title: rawTitle,
-          link: item.link,
-          pubDate: item.pubDate || "",
-          source: source
+          title: (item.title || "").trim(),
+          link: item.link || "#",
+          ts: parseDate(item.pubDate),
+          source: src.name
         };
       });
-    });
-}
-
-/* Metoda 2: CodeTabs CORS proxy (rezervë) */
-function fetchViaCodeTabs(rssUrl) {
-  var proxyUrl = "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(rssUrl);
-  return fetch(proxyUrl)
-    .then(function(r) {
-      if (!r.ok) throw new Error("codetabs HTTP " + r.status);
-      return r.text();
     })
-    .then(function(xmlText) {
-      var items = parseXML(xmlText);
-      if (!items.length) throw new Error("codetabs bosh");
-      return items;
+    .catch(function() {
+      return [];
     });
-}
-
-function renderItems(items) {
-  var html = items.slice(0, 30).map(function(item) {
-    var time = timeAgo(item.pubDate);
-    var safeHref = /^https?:\/\//i.test(item.link) ? escapeHtml(item.link) : "#";
-    return '<a class="news-item" href="' + safeHref + '" target="_blank" rel="noopener noreferrer">' +
-      '<div class="news-title">' + escapeHtml(item.title) + '</div>' +
-      '<div class="news-meta">' +
-        '<span>' + escapeHtml(item.source) + '</span>' +
-        (time ? '<span>· ' + escapeHtml(time) + '</span>' : '') +
-      '</div>' +
-    '</a>';
-  }).join("");
-
-  newsBox.innerHTML = html;
 }
 
 function loadNews(feedKey) {
   newsBox.innerHTML = '<div class="loading">Duke ngarkuar lajmet…</div>';
-  var rssUrl = FEEDS[feedKey];
+  var sources = FEEDS[feedKey] || [];
 
-  fetchViaRss2Json(rssUrl)
-    .catch(function() {
-      return fetchViaCodeTabs(rssUrl);
-    })
-    .then(function(items) {
-      if (!items || !items.length) {
-        newsBox.innerHTML = '<div class="empty">Nuk u gjetën lajme për momentin.</div>';
-        return;
-      }
-      renderItems(items);
-    })
-    .catch(function(err) {
-      console.error("Gabim:", err);
-      newsBox.innerHTML = '<div class="empty">Nuk u mund të ngarkohen lajmet. Provo përsëri pas pak.</div>';
-    });
+  Promise.all(sources.map(fetchSource)).then(function(results) {
+    var all = [].concat.apply([], results)
+      .filter(function(item) { return item.title && item.link; })
+      .sort(function(a, b) { return b.ts - a.ts; });
+
+    if (!all.length) {
+      newsBox.innerHTML = '<div class="empty">Nuk u gjetën lajme për momentin. Provo përsëri pas pak.</div>';
+      return;
+    }
+
+    newsBox.innerHTML = all.slice(0, 30).map(function(item) {
+      var time = timeAgo(item.ts);
+      var safeHref = /^https?:\/\//i.test(item.link) ? escapeHtml(item.link) : "#";
+      return '<a class="news-item" href="' + safeHref + '" target="_blank" rel="noopener noreferrer">' +
+        '<div class="news-title">' + escapeHtml(item.title) + '</div>' +
+        '<div class="news-meta">' +
+          '<span>' + escapeHtml(item.source) + '</span>' +
+          (time ? '<span>· ' + escapeHtml(time) + '</span>' : '') +
+        '</div>' +
+      '</a>';
+    }).join("");
+  });
 }
 
 /* Tabs */
