@@ -3,7 +3,7 @@ name: Përditëso lajmet (24h)
 on:
   # Nis automatikisht çdo 2 orë (në minutën :00)
   schedule:
-    - cron: "17 * * * *"
+    - cron: "7 * * * *"
 
   # Të lejon ta nisësh manualisht nga skeda Actions kur të duash
   workflow_dispatch:
