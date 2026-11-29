@@ -4,41 +4,15 @@
   "short_name": "Gazeta Shqip",
   "description": "Gazetat dhe revistat shqipe në një vend, me livescore.",
   "lang": "sq",
-  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "categories": [
-    "news",
-    "sports"
-  ],
   "background_color": "#f6f4ef",
   "theme_color": "#c8102e",
-  "prefer_related_applications": false,
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    {"src": "IMG_8209.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "IMG_8211.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "IMG_8209.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "IMG_8211.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
