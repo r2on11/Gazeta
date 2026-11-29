@@ -1,5 +1,5 @@
 /* Service worker i thjeshtë: faqja hapet edhe pa internet. Kërkesat e jashtme (ESPN, moti, ikonat) nuk ruhen. */
-var CACHE="gazeta-shqip-v2";
+var CACHE="gazeta-shqip-v3";
 var SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-180.png"];
 
 self.addEventListener("install",function(e){
@@ -25,9 +25,13 @@ self.addEventListener("fetch",function(e){
   var url=new URL(req.url);
   if(url.origin!==self.location.origin)return;
 
+  /* lajmet.json: gjithmonë i freskët, anashkalo cache-in e shfletuesit */
+  var isNews=url.pathname.endsWith("/lajmet.json");
+  var netReq=isNews?new Request(req,{cache:"no-store"}):req;
+
   /* Rrjeti së pari (që të marrësh versionin e ri), cache si rezervë kur je offline */
   e.respondWith(
-    fetch(req).then(function(res){
+    fetch(netReq).then(function(res){
       var copy=res.clone();
       caches.open(CACHE).then(function(c){c.put(req,copy)});
       return res;
