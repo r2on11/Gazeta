@@ -250,4 +250,628 @@ main{
   padding:3px 9px;
   border-radius:999px;
   background:var(--accent-soft);
-  color
+  color:var(--accent);
+  font-weight:700;
+  font-size:11px;
+  letter-spacing:.2px;
+}
+.trend-tag{
+  display:inline-block;
+  padding:2px 8px;
+  border-radius:999px;
+  background:var(--bg);
+  border:1px solid var(--line);
+  color:var(--muted);
+  font-weight:600;
+  font-size:11px;
+}
+.news-title{
+  font-size:17px;
+  font-weight:700;
+  line-height:1.38;
+  margin-bottom:6px;
+}
+.news-excerpt{
+  font-size:14px;
+  line-height:1.45;
+  color:var(--muted);
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.news-thumb{
+  width:104px;
+  height:82px;
+  border-radius:12px;
+  object-fit:cover;
+  flex:none;
+  background:var(--line);
+}
+.empty,.loading{
+  text-align:center;
+  padding:48px 16px;
+  color:var(--muted);
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+}
+
+/* Modal Reader brenda faqes */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.62);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  z-index:1000;
+}
+.modal-backdrop.open{display:flex}
+.modal-card{
+  width:100%;
+  max-width:720px;
+  max-height:88vh;
+  background:var(--card);
+  color:var(--text);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow-lg);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  animation:modalIn .18s ease;
+}
+@keyframes modalIn{
+  from{opacity:0;transform:translateY(10px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.modal-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:14px 18px;
+  border-bottom:1px solid var(--line);
+}
+.modal-close{
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:var(--bg);
+  color:var(--text);
+  font-size:18px;
+  cursor:pointer;
+}
+.modal-content{
+  padding:20px;
+  overflow-y:auto;
+  line-height:1.65;
+  font-size:16px;
+}
+.modal-img{
+  width:100%;
+  max-height:340px;
+  object-fit:cover;
+  border-radius:14px;
+  margin-bottom:16px;
+}
+.modal-title{
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:24px;
+  line-height:1.3;
+  margin:0 0 14px;
+}
+.modal-article-body p{margin:0 0 14px}
+.modal-article-body img{max-width:100%;height:auto;border-radius:10px}
+.modal-footer{
+  padding:14px 18px;
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  background:var(--bg);
+}
+.btn-original{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:10px 16px;
+  border-radius:12px;
+  background:var(--accent);
+  color:#fff;
+  text-decoration:none;
+  font-size:14px;
+  font-weight:600;
+}
+.btn-secondary{
+  padding:10px 14px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--text);
+  font:inherit;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+@media (max-width:600px){
+  h1{font-size:27px}
+  .news-item{padding:14px;gap:12px}
+  .news-title{font-size:15px}
+  .news-excerpt{font-size:13px;-webkit-line-clamp:2}
+  .news-thumb{width:84px;height:74px}
+  .modal-title{font-size:20px}
+  .modal-content{padding:16px;font-size:15px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1><a href="./">Gazeta <span>Shqip</span></a></h1>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ndrysho temën">🌙</button>
+  </div>
+
+  <div class="banner">
+    <span class="live-dot"></span>
+    <span>Kliko çdo lajm për ta lexuar brenda faqes · ndarje sipas temës dhe freskisë</span>
+  </div>
+</header>
+
+<main>
+  <a class="back" href="./">← Kthehu te gazetat</a>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-feed="kosova">🇽🇰 Kosova</button>
+    <button class="tab" data-feed="shqiperia">🇦🇱 Shqipëria</button>
+  </div>
+
+  <div class="trends-bar" id="trendsBar">
+    <button class="trend-chip on" data-trend="all">Të gjitha</button>
+    <button class="trend-chip" data-trend="fresh">🔥 Të freskëta (≤ 6h)</button>
+    <button class="trend-chip" data-trend="politike">🏛️ Politikë &amp; Institucione</button>
+    <button class="trend-chip" data-trend="ekonomi">💼 Ekonomi &amp; Biznes</button>
+    <button class="trend-chip" data-trend="kronike">🚨 Kronikë &amp; Shoqëri</button>
+  </div>
+
+  <div id="news" class="loading">Duke ngarkuar lajmet…</div>
+</main>
+
+<!-- Modal për lexim të plotë brenda faqes -->
+<div class="modal-backdrop" id="articleModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="news-meta" style="margin:0">
+        <span class="source-badge" id="modalSource">Burimi</span>
+        <span class="trend-tag" id="modalTrend"></span>
+        <span id="modalTime"></span>
+      </div>
+      <button class="modal-close" id="modalClose" type="button" aria-label="Mbyll">✕</button>
+    </div>
+    <div class="modal-content" id="modalContent"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="modalCloseBtn" type="button">Mbyll</button>
+      <a class="btn-original" id="modalOriginalLink" href="#" target="_blank" rel="noopener noreferrer">Lexo në portal ↗</a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Theme */
+var themeToggle = document.getElementById("themeToggle");
+var themeKey = "gazetaShqipTheme";
+var savedTheme = null;
+try { savedTheme = localStorage.getItem(themeKey); } catch(e){}
+
+if (savedTheme === "dark" || savedTheme === "light") {
+  document.documentElement.setAttribute("data-theme", savedTheme);
+  themeToggle.textContent = savedTheme === "dark" ? "☀️" : "🌙";
+}
+
+themeToggle.addEventListener("click", function(){
+  var current = document.documentElement.getAttribute("data-theme");
+  var next;
+  if (current === "dark") next = "light";
+  else if (current === "light") next = "dark";
+  else next = window.matchMedia("(prefers-color-scheme:dark)").matches ? "light" : "dark";
+
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem(themeKey, next); } catch(e){}
+  themeToggle.textContent = next === "dark" ? "☀️" : "🌙";
+});
+
+/* Burimet RSS vetëm për Kosovë dhe Shqipëri */
+var FEEDS = {
+  kosova: [
+    { name: "Telegrafi", url: "https://telegrafi.com/feed/" },
+    { name: "Gazeta Express", url: "https://www.gazetaexpress.com/feed/" }
+  ],
+  shqiperia: [
+    { name: "Top Channel", url: "https://top-channel.tv/feed/" },
+    { name: "BalkanWeb", url: "https://www.balkanweb.com/feed/" }
+  ]
+};
+
+var TREND_RULES = {
+  politike: {
+    label: "Politikë",
+    words: ["qeveri", "kuvend", "parlament", "kryeminist", "president", "minist", "zgjedhj", "partia", "opozit", "ligj", "dialog", "be", "bruksel", "ambasad", "komision", "vot", "kandidat", "kryetar", "bashki", "diplomac"]
+  },
+  ekonomi: {
+    label: "Ekonomi",
+    words: ["ekonom", "biznes", "euro", "lek", "bank", "çmim", "pag", "taks", "tatim", "buxhet", "investim", "treg", "energji", "import", "eksport", "kompani", "punësim", "inflacion", "financ"]
+  },
+  kronike: {
+    label: "Kronikë & Shoqëri",
+    words: ["polici", "prokuror", "gjykat", "arrest", "aksident", "vdiq", "plagos", "hetim", "krîm", "krim", "burg", "shëndet", "spital", "shkoll", "mot", "temperatur", "komun", "qytet"]
+  }
+};
+
+var newsBox = document.getElementById("news");
+var currentFeed = "kosova";
+var currentTrend = "all";
+var allFeedArticles = [];
+var visibleArticles = [];
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function stripHtml(html) {
+  var tmp = document.createElement("div");
+  tmp.innerHTML = html || "";
+  return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
+}
+
+function sanitizeArticleHtml(html) {
+  var tmp = document.createElement("div");
+  tmp.innerHTML = html || "";
+  tmp.querySelectorAll("script,style,iframe,form,object,embed").forEach(function(el) {
+    el.remove();
+  });
+  tmp.querySelectorAll("*").forEach(function(el) {
+    Array.from(el.attributes).forEach(function(attr) {
+      if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+    });
+  });
+  return tmp.innerHTML;
+}
+
+function extractImage(item) {
+  if (item.thumbnail && /^https?:\/\//i.test(item.thumbnail)) return item.thumbnail;
+  if (item.enclosure && item.enclosure.link && /^https?:\/\//i.test(item.enclosure.link)) return item.enclosure.link;
+  var match = (item.content || item.description || "").match(/<img[^>]+src=["']([^"']+)["']/i);
+  return match ? match[1] : "";
+}
+
+function parseDate(dateStr) {
+  if (!dateStr) return 0;
+  var ms = new Date(dateStr).getTime();
+  return isNaN(ms) ? 0 : ms;
+}
+
+function timeAgo(ts) {
+  if (!ts) return "";
+  var diff = (Date.now() - ts) / 1000;
+  if (diff < 60) return "tani";
+  if (diff < 3600) return Math.floor(diff / 60) + " min më parë";
+  if (diff < 86400) return Math.floor(diff / 3600) + " orë më parë";
+  return Math.floor(diff / 86400) + " ditë më parë";
+}
+
+function detectTrend(text) {
+  var lower = (text || "").toLowerCase();
+  var keys = ["politike", "ekonomi", "kronike"];
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    var words = TREND_RULES[k].words;
+    for (var j = 0; j < words.length; j++) {
+      if (lower.indexOf(words[j]) !== -1) {
+        return { key: k, label: TREND_RULES[k].label };
+      }
+    }
+  }
+  return { key: "tjera", label: "Aktualitet" };
+}
+
+function parseXmlFeed(xmlText, sourceName) {
+  var cleanXml = String(xmlText || "").replace(/^\uFEFF/, "").trim();
+  if (!cleanXml) return [];
+
+  var doc = new DOMParser().parseFromString(cleanXml, "application/xml");
+  if (doc.querySelector("parsererror")) {
+    doc = new DOMParser().parseFromString(cleanXml, "text/xml");
+  }
+  if (doc.querySelector("parsererror")) return [];
+
+  var items = Array.from(doc.querySelectorAll("item"));
+  return items.map(function(el) {
+    var titleEl = el.querySelector("title");
+    var linkEl = el.querySelector("link");
+    var pubDateEl = el.querySelector("pubDate");
+    var descEl = el.querySelector("description");
+    var encodedEls = el.getElementsByTagNameNS("*", "encoded");
+    var contentEl = (encodedEls && encodedEls[0]) || descEl;
+
+    var rawBody = contentEl ? contentEl.textContent : "";
+    var rawDesc = descEl ? descEl.textContent : rawBody;
+    var cleanTitle = stripHtml(titleEl ? titleEl.textContent : "");
+    var cleanExcerpt = stripHtml(rawDesc);
+    var trend = detectTrend(cleanTitle + " " + cleanExcerpt);
+
+    var mediaEls = el.getElementsByTagNameNS("*", "content");
+    var mediaEl = (mediaEls && mediaEls[0]) || el.querySelector("enclosure");
+    var img = (mediaEl && (mediaEl.getAttribute("url") || mediaEl.getAttribute("href"))) || "";
+    if (!img) {
+      var m = rawBody.match(/<img[^>]+src=["']([^"']+)["']/i);
+      if (m) img = m[1];
+    }
+
+    var linkText = (linkEl && linkEl.textContent && linkEl.textContent.trim()) || "";
+    if (!linkText) {
+      var guidEl = el.querySelector("guid");
+      linkText = (guidEl && guidEl.textContent && guidEl.textContent.trim()) || "#";
+    }
+
+    return {
+      title: cleanTitle,
+      link: linkText,
+      ts: parseDate(pubDateEl ? pubDateEl.textContent : ""),
+      source: sourceName,
+      image: img,
+      excerpt: cleanExcerpt,
+      fullHtml: sanitizeArticleHtml(rawBody),
+      trendKey: trend.key,
+      trendLabel: trend.label
+    };
+  });
+}
+
+function fetchViaRss2Json(src) {
+  var api = "https://api.rss2json.com/v1/api.json?count=40&rss_url=" + encodeURIComponent(src.url);
+  return fetch(api, { cache: "no-store" })
+    .then(function(r) {
+      if (!r.ok) throw new Error("rss2json HTTP " + r.status);
+      return r.json();
+    })
+    .then(function(data) {
+      if (data.status !== "ok" || !Array.isArray(data.items)) return [];
+      return data.items.map(function(item) {
+        var rawBody = item.content || item.description || "";
+        var cleanTitle = stripHtml(item.title || "");
+        var cleanExcerpt = stripHtml(item.description || rawBody);
+        var trend = detectTrend(cleanTitle + " " + cleanExcerpt);
+        return {
+          title: cleanTitle,
+          link: item.link || "#",
+          ts: parseDate(item.pubDate),
+          source: src.name,
+          image: extractImage(item),
+          excerpt: cleanExcerpt,
+          fullHtml: sanitizeArticleHtml(rawBody),
+          trendKey: trend.key,
+          trendLabel: trend.label
+        };
+      });
+    })
+    .catch(function() { return []; });
+}
+
+function fetchSource(src) {
+  var proxyUrl = "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(src.url);
+  return fetch(proxyUrl, { cache: "no-store" })
+    .then(function(r) {
+      if (!r.ok) throw new Error("Proxy HTTP " + r.status);
+      return r.text();
+    })
+    .then(function(xml) {
+      var parsed = parseXmlFeed(xml, src.name);
+      if (!parsed.length) throw new Error("Empty or non-XML response");
+      return parsed;
+    })
+    .catch(function() {
+      return fetchViaRss2Json(src);
+    });
+}
+
+function saveFeedCache(feedKey, list) {
+  try {
+    localStorage.setItem("gazetaShqipFeed_" + feedKey, JSON.stringify({
+      savedAt: Date.now(),
+      items: list
+    }));
+  } catch(e){}
+}
+
+function getFeedCache(feedKey) {
+  try {
+    var raw = localStorage.getItem("gazetaShqipFeed_" + feedKey);
+    if (!raw) return null;
+    var parsed = JSON.parse(raw);
+    return Array.isArray(parsed && parsed.items) ? parsed.items : null;
+  } catch(e){
+    return null;
+  }
+}
+
+function applyTrendFilter() {
+  var sixHoursAgo = Date.now() - (6 * 3600 * 1000);
+  var filtered = allFeedArticles.filter(function(item) {
+    if (currentTrend === "all") return true;
+    if (currentTrend === "fresh") return item.ts && item.ts >= sixHoursAgo;
+    return item.trendKey === currentTrend;
+  });
+
+  visibleArticles = filtered.slice(0, 40);
+
+  if (!visibleArticles.length) {
+    newsBox.className = "empty";
+    newsBox.innerHTML = "Nuk ka lajme në këtë filtër për momentin. Provo «Të gjitha» ose një filtër tjetër.";
+    return;
+  }
+
+  newsBox.className = "news-list";
+  newsBox.innerHTML = visibleArticles.map(function(item, idx) {
+    var time = timeAgo(item.ts);
+    var thumbHtml = item.image
+      ? '<img class="news-thumb" src="' + escapeHtml(item.image) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
+      : "";
+
+    return '<article class="news-item" data-idx="' + idx + '" tabindex="0" role="button">' +
+      '<div class="news-body">' +
+        '<div class="news-meta">' +
+          '<span class="source-badge">' + escapeHtml(item.source) + '</span>' +
+          '<span class="trend-tag">' + escapeHtml(item.trendLabel) + '</span>' +
+          (time ? '<span>' + escapeHtml(time) + '</span>' : '') +
+        '</div>' +
+        '<div class="news-title">' + escapeHtml(item.title) + '</div>' +
+        (item.excerpt ? '<div class="news-excerpt">' + escapeHtml(item.excerpt) + '</div>' : '') +
+      '</div>' +
+      thumbHtml +
+    '</article>';
+  }).join("");
+}
+
+function loadNews(feedKey) {
+  currentFeed = feedKey;
+  var cached = getFeedCache(feedKey);
+  if (cached && cached.length) {
+    allFeedArticles = cached;
+    applyTrendFilter();
+  } else {
+    newsBox.className = "loading";
+    newsBox.innerHTML = "Duke ngarkuar lajmet…";
+  }
+
+  var sources = FEEDS[feedKey] || [];
+
+  Promise.all(sources.map(fetchSource)).then(function(results) {
+    if (currentFeed !== feedKey) return;
+
+    var seenLinks = {};
+    var freshList = [].concat.apply([], results)
+      .filter(function(item) {
+        if (!item.title || !item.link || seenLinks[item.link]) return false;
+        seenLinks[item.link] = true;
+        return true;
+      })
+      .sort(function(a, b) {
+        return b.ts - a.ts;
+      });
+
+    if (freshList.length) {
+      allFeedArticles = freshList;
+      saveFeedCache(feedKey, freshList);
+    } else if (!allFeedArticles.length) {
+      allFeedArticles = [];
+    }
+
+    applyTrendFilter();
+  });
+}
+
+/* Modal logic */
+var modal = document.getElementById("articleModal");
+var modalSource = document.getElementById("modalSource");
+var modalTrend = document.getElementById("modalTrend");
+var modalTime = document.getElementById("modalTime");
+var modalContent = document.getElementById("modalContent");
+var modalOriginalLink = document.getElementById("modalOriginalLink");
+
+function openArticle(idx) {
+  var item = visibleArticles[idx];
+  if (!item) return;
+
+  modalSource.textContent = item.source;
+  modalTrend.textContent = item.trendLabel;
+  modalTime.textContent = timeAgo(item.ts);
+  modalOriginalLink.href = /^https?:\/\//i.test(item.link) ? item.link : "#";
+
+  var imgHtml = (item.image && !item.fullHtml.includes(item.image))
+    ? '<img class="modal-img" src="' + escapeHtml(item.image) + '" alt="" onerror="this.style.display=\'none\'">'
+    : "";
+
+  var bodyContent = item.fullHtml || ("<p>" + escapeHtml(item.excerpt || "Nuk ka përmbajtje të plotë në RSS për këtë lajm.") + "</p>");
+
+  modalContent.innerHTML =
+    imgHtml +
+    '<h2 class="modal-title">' + escapeHtml(item.title) + '</h2>' +
+    '<div class="modal-article-body">' + bodyContent + '</div>';
+
+  modalContent.scrollTop = 0;
+  modal.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeArticle() {
+  modal.classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+newsBox.addEventListener("click", function(e) {
+  var card = e.target.closest(".news-item");
+  if (!card) return;
+  openArticle(Number(card.dataset.idx));
+});
+
+newsBox.addEventListener("keydown", function(e) {
+  if (e.key === "Enter" || e.key === " ") {
+    var card = e.target.closest(".news-item");
+    if (card) {
+      e.preventDefault();
+      openArticle(Number(card.dataset.idx));
+    }
+  }
+});
+
+document.getElementById("modalClose").addEventListener("click", closeArticle);
+document.getElementById("modalCloseBtn").addEventListener("click", closeArticle);
+modal.addEventListener("click", function(e) {
+  if (e.target === modal) closeArticle();
+});
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape" && modal.classList.contains("open")) closeArticle();
+});
+
+/* Tabs (Kosova / Shqipëria) */
+document.getElementById("tabs").addEventListener("click", function(e) {
+  var btn = e.target.closest(".tab");
+  if (!btn) return;
+
+  document.querySelectorAll(".tab").forEach(function(t) {
+    t.classList.toggle("on", t === btn);
+  });
+
+  loadNews(btn.dataset.feed);
+});
+
+/* Trend chips */
+document.getElementById("trendsBar").addEventListener("click", function(e) {
+  var chip = e.target.closest(".trend-chip");
+  if (!chip) return;
+
+  document.querySelectorAll(".trend-chip").forEach(function(c) {
+    c.classList.toggle("on", c === chip);
+  });
+
+  currentTrend = chip.dataset.trend;
+  applyTrendFilter();
+});
+
+/* Load first feed */
+loadNews("kosova");
+</script>
+</body>
+</html>
