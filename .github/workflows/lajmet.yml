@@ -1,0 +1,56 @@
+name: Përditëso lajmet (24h)
+
+on:
+  # Nis automatikisht çdo 2 orë (në minutën :00)
+  schedule:
+    - cron: "0 */2 * * *"
+
+  # Të lejon ta nisësh manualisht nga skeda Actions kur të duash
+  workflow_dispatch:
+
+# Jep leje që workflow të shkruajë dhe të bëjë push skedarë në repo
+permissions:
+  contents: write
+
+# Nëse niset një ekzekutim i ri, anulon ndonjë ekzekutim të mëparshëm të mbivendosur
+concurrency:
+  group: perditeso-lajmet-24h
+  cancel-in-progress: true
+
+jobs:
+  update-news:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Merr kodin nga repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Konfiguro Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Gjenero lajmet.json (vetëm lajmet ≤ 24h)
+        run: node update-news.mjs
+
+      - name: Kontrollo dhe publiko lajmet.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ ! -f lajmet.json ]; then
+            echo "Gabim: lajmet.json nuk u gjenerua."
+            exit 1
+          fi
+
+          git add lajmet.json
+
+          if git diff --staged --quiet; then
+            echo "Nuk ka ndryshime në lajmet.json; nuk nevojitet commit."
+          else
+            git commit -m "chore: update news (last 24h)"
+            git push
+            echo "U publikua lajmet.json i ri në repo."
+          fi
