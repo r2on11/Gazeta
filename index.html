@@ -215,8 +215,16 @@ function toggleFavorite(domain){
 function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
 function ini(n){var w=n.split(" ");return (w.length>1?w[0][0]+w[1][0]:n.slice(0,2)).toUpperCase()}
 
+var LOGO_OVERRIDES = {
+  "klankosova.tv": "https://www.klankosova.tv/favicon.ico"
+};
+
 function logoUrl(domain){
-  return "https://www.google.com/s2/favicons?domain="+domain+"&sz=128";
+  if (LOGO_OVERRIDES[domain]) {
+    return LOGO_OVERRIDES[domain];
+  }
+
+  return "https://www.google.com/s2/favicons?domain=" + domain + "&sz=128";
 }
 
 /* Livescore */
