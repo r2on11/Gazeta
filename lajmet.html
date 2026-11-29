@@ -558,9 +558,8 @@ function extractImage(item) {
 
 function parseDate(dateStr) {
   if (!dateStr) return 0;
-  var d = new Date(dateStr.replace(" ", "T") + "Z");
-  if (isNaN(d)) d = new Date(dateStr);
-  return isNaN(d) ? 0 : d.getTime();
+  var ms = new Date(dateStr).getTime();
+  return isNaN(ms) ? 0 : ms;
 }
 
 function timeAgo(ts) {
@@ -587,35 +586,83 @@ function detectTrend(text) {
   return { key: "tjera", label: "Aktualitet" };
 }
 
+function parseXmlFeed(xmlText, sourceName) {
+  var doc = new DOMParser().parseFromString(xmlText, "text/xml");
+  if (doc.querySelector("parsererror")) return [];
+
+  var items = Array.from(doc.querySelectorAll("item"));
+  return items.map(function(el) {
+    var titleEl = el.querySelector("title");
+    var linkEl = el.querySelector("link");
+    var pubDateEl = el.querySelector("pubDate");
+    var descEl = el.querySelector("description");
+    var contentEl = el.getElementsByTagNameNS("*", "encoded")[0] || descEl;
+
+    var rawBody = contentEl ? contentEl.textContent : "";
+    var rawDesc = descEl ? descEl.textContent : rawBody;
+    var cleanTitle = stripHtml(titleEl ? titleEl.textContent : "");
+    var cleanExcerpt = stripHtml(rawDesc);
+    var trend = detectTrend(cleanTitle + " " + cleanExcerpt);
+
+    var mediaEl = el.getElementsByTagNameNS("*", "content")[0] || el.querySelector("enclosure");
+    var img = (mediaEl && mediaEl.getAttribute("url")) || "";
+    if (!img) {
+      var m = rawBody.match(/<img[^>]+src=["']([^"']+)["']/i);
+      if (m) img = m[1];
+    }
+
+    return {
+      title: cleanTitle,
+      link: linkEl ? linkEl.textContent.trim() : "#",
+      ts: parseDate(pubDateEl ? pubDateEl.textContent : ""),
+      source: sourceName,
+      image: img,
+      excerpt: cleanExcerpt,
+      fullHtml: sanitizeArticleHtml(rawBody),
+      trendKey: trend.key,
+      trendLabel: trend.label
+    };
+  });
+}
+
 function fetchSource(src) {
-  var api = "https://api.rss2json.com/v1/api.json?count=40&rss_url=" + encodeURIComponent(src.url);
-  return fetch(api)
+  var bust = (src.url.indexOf("?") === -1 ? "?" : "&") + "_t=" + Math.floor(Date.now() / 60000);
+  var target = src.url + bust;
+
+  return fetch("https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(target))
     .then(function(r) {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
+      if (!r.ok) throw new Error("Proxy error");
+      return r.text();
     })
-    .then(function(data) {
-      if (data.status !== "ok" || !Array.isArray(data.items)) return [];
-      return data.items.map(function(item) {
-        var rawBody = item.content || item.description || "";
-        var cleanTitle = stripHtml(item.title || "");
-        var cleanExcerpt = stripHtml(item.description || rawBody);
-        var trend = detectTrend(cleanTitle + " " + cleanExcerpt);
-        return {
-          title: cleanTitle,
-          link: item.link || "#",
-          ts: parseDate(item.pubDate),
-          source: src.name,
-          image: extractImage(item),
-          excerpt: cleanExcerpt,
-          fullHtml: sanitizeArticleHtml(rawBody),
-          trendKey: trend.key,
-          trendLabel: trend.label
-        };
-      });
+    .then(function(xml) {
+      var parsed = parseXmlFeed(xml, src.name);
+      if (!parsed.length) throw new Error("Empty XML");
+      return parsed;
     })
     .catch(function() {
-      return [];
+      return fetch("https://api.rss2json.com/v1/api.json?count=40&rss_url=" + encodeURIComponent(src.url))
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.status !== "ok" || !Array.isArray(data.items)) return [];
+          return data.items.map(function(item) {
+            var rawBody = item.content || item.description || "";
+            var cleanTitle = stripHtml(item.title || "");
+            var cleanExcerpt = stripHtml(item.description || rawBody);
+            var trend = detectTrend(cleanTitle + " " + cleanExcerpt);
+            return {
+              title: cleanTitle,
+              link: item.link || "#",
+              ts: parseDate(item.pubDate),
+              source: src.name,
+              image: extractImage(item),
+              excerpt: cleanExcerpt,
+              fullHtml: sanitizeArticleHtml(rawBody),
+              trendKey: trend.key,
+              trendLabel: trend.label
+            };
+          });
+        })
+        .catch(function() { return []; });
     });
 }
 
@@ -627,7 +674,6 @@ function applyTrendFilter() {
     return item.trendKey === currentTrend;
   });
 
-  /* Për tendencat tematike, ruajmë kronologjinë e burimeve (jo vetëm 5 të fundit) dhe shfaqim deri në 40 artikuj */
   visibleArticles = filtered.slice(0, 40);
 
   if (!visibleArticles.length) {
@@ -666,29 +712,16 @@ function loadNews(feedKey) {
 
   Promise.all(sources.map(fetchSource)).then(function(results) {
     var seenLinks = {};
-    var merged = [].concat.apply([], results)
+    allFeedArticles = [].concat.apply([], results)
       .filter(function(item) {
         if (!item.title || !item.link || seenLinks[item.link]) return false;
         seenLinks[item.link] = true;
         return true;
+      })
+      .sort(function(a, b) {
+        return b.ts - a.ts;
       });
 
-    /* Përzierje e balancuar mes burimeve që të mos mbizotërojë vetëm një portal */
-    var bySource = {};
-    merged.forEach(function(it) {
-      if (!bySource[it.source]) bySource[it.source] = [];
-      bySource[it.source].push(it);
-    });
-    var sourceNames = Object.keys(bySource);
-    var balanced = [];
-    var maxLen = Math.max.apply(null, sourceNames.map(function(s) { return bySource[s].length; }).concat([0]));
-    for (var i = 0; i < maxLen; i++) {
-      for (var s = 0; s < sourceNames.length; s++) {
-        if (bySource[sourceNames[s]][i]) balanced.push(bySource[sourceNames[s]][i]);
-      }
-    }
-
-    allFeedArticles = balanced;
     applyTrendFilter();
   });
 }
