@@ -100,12 +100,6 @@ var FEEDS = {
   sport: "https://news.google.com/rss/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRFp1ZEdvU0FtVnVLQUFQAQ?hl=sq&gl=XK&ceid=XK:sq"
 };
 
-/* Free CORS proxies me fallback */
-var PROXIES = [
-  function(url) { return "https://corsproxy.io/?" + encodeURIComponent(url); },
-  function(url) { return "https://api.allorigins.win/raw?url=" + encodeURIComponent(url); }
-];
-
 var newsBox = document.getElementById("news");
 
 function escapeHtml(str) {
@@ -117,7 +111,9 @@ function escapeHtml(str) {
 }
 
 function timeAgo(dateStr) {
-  var d = new Date(dateStr);
+  if (!dateStr) return "";
+  var d = new Date(dateStr.replace(" ", "T") + (dateStr.includes("GMT") || dateStr.includes("Z") ? "" : "Z"));
+  if (isNaN(d)) d = new Date(dateStr);
   if (isNaN(d)) return "";
   var diff = (Date.now() - d.getTime()) / 1000;
   if (diff < 60) return "tani";
@@ -126,23 +122,17 @@ function timeAgo(dateStr) {
   return Math.floor(diff / 86400) + " ditë";
 }
 
-function parseRSS(xmlText) {
+function parseXML(xmlText) {
   var parser = new DOMParser();
   var doc = parser.parseFromString(xmlText, "text/xml");
-  var parserError = doc.querySelector("parsererror");
-  if (parserError) {
-    throw new Error("XML parse error");
-  }
-
+  if (doc.querySelector("parsererror")) throw new Error("XML error");
   var items = doc.querySelectorAll("item");
   var result = [];
-
   items.forEach(function(item) {
     var title = item.querySelector("title");
     var link = item.querySelector("link");
     var pubDate = item.querySelector("pubDate");
     var source = item.querySelector("source");
-
     if (title && link) {
       result.push({
         title: title.textContent.trim(),
@@ -152,63 +142,88 @@ function parseRSS(xmlText) {
       });
     }
   });
-
   return result;
 }
 
-function fetchFeedWithFallback(targetUrl, index) {
-  index = index || 0;
-  if (index >= PROXIES.length) {
-    return Promise.reject(new Error("Të gjithë proxy-t falas dështuan."));
-  }
-
-  var url = PROXIES[index](targetUrl);
-
-  return fetch(url)
+/* Metoda 1: rss2json (më e shpejta dhe falas) */
+function fetchViaRss2Json(rssUrl) {
+  var apiUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rssUrl);
+  return fetch(apiUrl)
     .then(function(r) {
-      if (!r.ok) throw new Error("HTTP " + r.status);
+      if (!r.ok) throw new Error("rss2json HTTP " + r.status);
+      return r.json();
+    })
+    .then(function(data) {
+      if (data.status !== "ok" || !Array.isArray(data.items) || !data.items.length) {
+        throw new Error("rss2json bosh");
+      }
+      return data.items.map(function(item) {
+        var rawTitle = item.title || "";
+        var source = item.author || "Google News";
+        // Google News shpesh e vendos burimin në fund: "Titulli - Gazeta"
+        var dashIdx = rawTitle.lastIndexOf(" - ");
+        if (dashIdx > 0 && (!item.author || item.author === "")) {
+          source = rawTitle.slice(dashIdx + 3).trim();
+          rawTitle = rawTitle.slice(0, dashIdx).trim();
+        }
+        return {
+          title: rawTitle,
+          link: item.link,
+          pubDate: item.pubDate || "",
+          source: source
+        };
+      });
+    });
+}
+
+/* Metoda 2: CodeTabs CORS proxy (rezervë) */
+function fetchViaCodeTabs(rssUrl) {
+  var proxyUrl = "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(rssUrl);
+  return fetch(proxyUrl)
+    .then(function(r) {
+      if (!r.ok) throw new Error("codetabs HTTP " + r.status);
       return r.text();
     })
     .then(function(xmlText) {
-      if (!xmlText || (!xmlText.includes("<rss") && !xmlText.includes("<item"))) {
-        throw new Error("Përgjigja nuk është RSS i vlefshëm");
-      }
-      return xmlText;
-    })
-    .catch(function(err) {
-      console.warn("Proxy #" + (index + 1) + " dështoi:", err.message);
-      return fetchFeedWithFallback(targetUrl, index + 1);
+      var items = parseXML(xmlText);
+      if (!items.length) throw new Error("codetabs bosh");
+      return items;
     });
+}
+
+function renderItems(items) {
+  var html = items.slice(0, 30).map(function(item) {
+    var time = timeAgo(item.pubDate);
+    var safeHref = /^https?:\/\//i.test(item.link) ? escapeHtml(item.link) : "#";
+    return '<a class="news-item" href="' + safeHref + '" target="_blank" rel="noopener noreferrer">' +
+      '<div class="news-title">' + escapeHtml(item.title) + '</div>' +
+      '<div class="news-meta">' +
+        '<span>' + escapeHtml(item.source) + '</span>' +
+        (time ? '<span>· ' + escapeHtml(time) + '</span>' : '') +
+      '</div>' +
+    '</a>';
+  }).join("");
+
+  newsBox.innerHTML = html;
 }
 
 function loadNews(feedKey) {
   newsBox.innerHTML = '<div class="loading">Duke ngarkuar lajmet…</div>';
+  var rssUrl = FEEDS[feedKey];
 
-  fetchFeedWithFallback(FEEDS[feedKey])
-    .then(function(xmlText) {
-      var items = parseRSS(xmlText);
-
-      if (!items.length) {
+  fetchViaRss2Json(rssUrl)
+    .catch(function() {
+      return fetchViaCodeTabs(rssUrl);
+    })
+    .then(function(items) {
+      if (!items || !items.length) {
         newsBox.innerHTML = '<div class="empty">Nuk u gjetën lajme për momentin.</div>';
         return;
       }
-
-      var html = items.slice(0, 30).map(function(item) {
-        var time = timeAgo(item.pubDate);
-        var safeHref = /^https?:\/\//i.test(item.link) ? escapeHtml(item.link) : "#";
-        return '<a class="news-item" href="' + safeHref + '" target="_blank" rel="noopener noreferrer">' +
-          '<div class="news-title">' + escapeHtml(item.title) + '</div>' +
-          '<div class="news-meta">' +
-            '<span>' + escapeHtml(item.source) + '</span>' +
-            (time ? '<span>· ' + escapeHtml(time) + '</span>' : '') +
-          '</div>' +
-        '</a>';
-      }).join("");
-
-      newsBox.innerHTML = html;
+      renderItems(items);
     })
     .catch(function(err) {
-      console.error("Gabim gjatë ngarkimit të lajmeve:", err);
+      console.error("Gabim:", err);
       newsBox.innerHTML = '<div class="empty">Nuk u mund të ngarkohen lajmet. Provo përsëri pas pak.</div>';
     });
 }
