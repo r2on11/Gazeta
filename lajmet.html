@@ -139,14 +139,26 @@ main{
 .back{
   display:inline-flex;
   align-items:center;
-  gap:6px;
+  gap:8px;
   margin-bottom:16px;
+  padding:9px 15px;
+  border-radius:12px;
+  background:var(--card);
+  border:1.5px solid color-mix(in srgb,var(--accent) 32%,var(--line));
   font-size:14px;
-  font-weight:500;
-  color:var(--muted);
+  font-weight:600;
+  color:var(--text);
   text-decoration:none;
+  box-shadow:var(--shadow);
+  transition:all .16s ease;
 }
-.back:hover{color:var(--accent)}
+.back:hover{
+  background:var(--accent-soft);
+  border-color:var(--accent);
+  color:var(--accent);
+  transform:translateY(-1px);
+}
+.back:active{transform:scale(.97)}
 .tabs{
   display:flex;
   gap:8px;
