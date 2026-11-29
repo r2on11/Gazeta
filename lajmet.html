@@ -426,7 +426,7 @@ main{
 
   <div class="banner">
     <span class="live-dot"></span>
-    <span>Kliko çdo lajm për ta lexuar brenda faqes · ndarje sipas temës dhe freskisë</span>
+    <span id="statusBanner">Kliko çdo lajm për ta lexuar brenda faqes · vetëpërditësim (≤ 24h)</span>
   </div>
 </header>
 
@@ -492,34 +492,8 @@ themeToggle.addEventListener("click", function(){
   themeToggle.textContent = next === "dark" ? "☀️" : "🌙";
 });
 
-/* Burimet RSS vetëm për Kosovë dhe Shqipëri */
-var FEEDS = {
-  kosova: [
-    { name: "Telegrafi", url: "https://telegrafi.com/feed/" },
-    { name: "Gazeta Express", url: "https://www.gazetaexpress.com/feed/" }
-  ],
-  shqiperia: [
-    { name: "Top Channel", url: "https://top-channel.tv/feed/" },
-    { name: "BalkanWeb", url: "https://www.balkanweb.com/feed/" }
-  ]
-};
-
-var TREND_RULES = {
-  politike: {
-    label: "Politikë",
-    words: ["qeveri", "kuvend", "parlament", "kryeminist", "president", "minist", "zgjedhj", "partia", "opozit", "ligj", "dialog", "be", "bruksel", "ambasad", "komision", "vot", "kandidat", "kryetar", "bashki", "diplomac"]
-  },
-  ekonomi: {
-    label: "Ekonomi",
-    words: ["ekonom", "biznes", "euro", "lek", "bank", "çmim", "pag", "taks", "tatim", "buxhet", "investim", "treg", "energji", "import", "eksport", "kompani", "punësim", "inflacion", "financ"]
-  },
-  kronike: {
-    label: "Kronikë & Shoqëri",
-    words: ["polici", "prokuror", "gjykat", "arrest", "aksident", "vdiq", "plagos", "hetim", "krim", "burg", "shëndet", "spital", "shkoll", "mot", "temperatur", "komun", "qytet"]
-  }
-};
-
 var newsBox = document.getElementById("news");
+var statusBanner = document.getElementById("statusBanner");
 var currentFeed = "kosova";
 var currentTrend = "all";
 var allFeedArticles = [];
@@ -531,12 +505,6 @@ function escapeHtml(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-}
-
-function stripHtml(html) {
-  var tmp = document.createElement("div");
-  tmp.innerHTML = html || "";
-  return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
 }
 
 function sanitizeArticleHtml(html) {
@@ -553,19 +521,6 @@ function sanitizeArticleHtml(html) {
   return tmp.innerHTML;
 }
 
-function extractImage(item) {
-  if (item.thumbnail && /^https?:\/\//i.test(item.thumbnail)) return item.thumbnail;
-  if (item.enclosure && item.enclosure.link && /^https?:\/\//i.test(item.enclosure.link)) return item.enclosure.link;
-  var match = (item.content || item.description || "").match(/<img[^>]+src=["']([^"']+)["']/i);
-  return match ? match[1] : "";
-}
-
-function parseDate(dateStr) {
-  if (!dateStr) return 0;
-  var ms = new Date(dateStr).getTime();
-  return isNaN(ms) ? 0 : ms;
-}
-
 function timeAgo(ts) {
   if (!ts) return "";
   var diff = (Date.now() - ts) / 1000;
@@ -573,132 +528,6 @@ function timeAgo(ts) {
   if (diff < 3600) return Math.floor(diff / 60) + " min më parë";
   if (diff < 86400) return Math.floor(diff / 3600) + " orë më parë";
   return Math.floor(diff / 86400) + " ditë më parë";
-}
-
-function detectTrend(text) {
-  var lower = (text || "").toLowerCase();
-  var keys = ["politike", "ekonomi", "kronike"];
-  for (var i = 0; i < keys.length; i++) {
-    var k = keys[i];
-    var words = TREND_RULES[k].words;
-    for (var j = 0; j < words.length; j++) {
-      if (lower.indexOf(words[j]) !== -1) {
-        return { key: k, label: TREND_RULES[k].label };
-      }
-    }
-  }
-  return { key: "tjera", label: "Aktualitet" };
-}
-
-function mapRss2JsonItems(items, sourceName) {
-  return (items || []).map(function(item) {
-    var rawBody = item.content || item.description || "";
-    var cleanTitle = stripHtml(item.title || "");
-    var cleanExcerpt = stripHtml(item.description || rawBody);
-    var trend = detectTrend(cleanTitle + " " + cleanExcerpt);
-    return {
-      title: cleanTitle,
-      link: item.link || "#",
-      ts: parseDate(item.pubDate),
-      source: sourceName,
-      image: extractImage(item),
-      excerpt: cleanExcerpt,
-      fullHtml: sanitizeArticleHtml(rawBody),
-      trendKey: trend.key,
-      trendLabel: trend.label
-    };
-  });
-}
-
-function parseXmlItems(xmlText, sourceName) {
-  var cleanXml = String(xmlText || "").replace(/^\uFEFF/, "").trim();
-  if (!cleanXml) return [];
-  var doc = new DOMParser().parseFromString(cleanXml, "application/xml");
-  if (doc.querySelector("parsererror")) doc = new DOMParser().parseFromString(cleanXml, "text/xml");
-  if (doc.querySelector("parsererror")) return [];
-
-  return Array.from(doc.querySelectorAll("item")).map(function(el) {
-    var titleEl = el.querySelector("title");
-    var linkEl = el.querySelector("link");
-    var pubDateEl = el.querySelector("pubDate");
-    var descEl = el.querySelector("description");
-    var encodedEls = el.getElementsByTagNameNS("*", "encoded");
-    var contentEl = (encodedEls && encodedEls[0]) || descEl;
-
-    var rawBody = contentEl ? contentEl.textContent : "";
-    var rawDesc = descEl ? descEl.textContent : rawBody;
-    var cleanTitle = stripHtml(titleEl ? titleEl.textContent : "");
-    var cleanExcerpt = stripHtml(rawDesc);
-    var trend = detectTrend(cleanTitle + " " + cleanExcerpt);
-
-    var mediaEls = el.getElementsByTagNameNS("*", "content");
-    var mediaEl = (mediaEls && mediaEls[0]) || el.querySelector("enclosure");
-    var img = (mediaEl && (mediaEl.getAttribute("url") || mediaEl.getAttribute("href"))) || "";
-    if (!img) {
-      var m = rawBody.match(/<img[^>]+src=["']([^"']+)["']/i);
-      if (m) img = m[1];
-    }
-
-    var linkText = (linkEl && linkEl.textContent && linkEl.textContent.trim()) || "";
-    if (!linkText) {
-      var guidEl = el.querySelector("guid");
-      linkText = (guidEl && guidEl.textContent && guidEl.textContent.trim()) || "#";
-    }
-
-    return {
-      title: cleanTitle,
-      link: linkText,
-      ts: parseDate(pubDateEl ? pubDateEl.textContent : ""),
-      source: sourceName,
-      image: img,
-      excerpt: cleanExcerpt,
-      fullHtml: sanitizeArticleHtml(rawBody),
-      trendKey: trend.key,
-      trendLabel: trend.label
-    };
-  });
-}
-
-function fetchSource(src) {
-  /* 1. rss2json */
-  return fetch("https://api.rss2json.com/v1/api.json?count=40&rss_url=" + encodeURIComponent(src.url))
-    .then(function(r) {
-      if (!r.ok) throw new Error("rss2json");
-      return r.json();
-    })
-    .then(function(data) {
-      if (data && data.status === "ok" && Array.isArray(data.items) && data.items.length) {
-        return mapRss2JsonItems(data.items, src.name);
-      }
-      throw new Error("rss2json empty");
-    })
-    /* 2. allorigins raw XML */
-    .catch(function() {
-      return fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(src.url))
-        .then(function(r) {
-          if (!r.ok) throw new Error("allorigins");
-          return r.text();
-        })
-        .then(function(xml) {
-          var parsed = parseXmlItems(xml, src.name);
-          if (!parsed.length) throw new Error("allorigins empty");
-          return parsed;
-        });
-    })
-    /* 3. corsproxy.io XML */
-    .catch(function() {
-      return fetch("https://corsproxy.io/?" + encodeURIComponent(src.url))
-        .then(function(r) {
-          if (!r.ok) throw new Error("corsproxy");
-          return r.text();
-        })
-        .then(function(xml) {
-          return parseXmlItems(xml, src.name);
-        });
-    })
-    .catch(function() {
-      return [];
-    });
 }
 
 function applyTrendFilter() {
@@ -720,6 +549,7 @@ function applyTrendFilter() {
   newsBox.className = "news-list";
   newsBox.innerHTML = visibleArticles.map(function(item, idx) {
     var time = timeAgo(item.ts);
+    var trendLabel = item.trendLabel || "Aktualitet";
     var thumbHtml = item.image
       ? '<img class="news-thumb" src="' + escapeHtml(item.image) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
       : "";
@@ -728,7 +558,7 @@ function applyTrendFilter() {
       '<div class="news-body">' +
         '<div class="news-meta">' +
           '<span class="source-badge">' + escapeHtml(item.source) + '</span>' +
-          '<span class="trend-tag">' + escapeHtml(item.trendLabel) + '</span>' +
+          '<span class="trend-tag">' + escapeHtml(trendLabel) + '</span>' +
           (time ? '<span>' + escapeHtml(time) + '</span>' : '') +
         '</div>' +
         '<div class="news-title">' + escapeHtml(item.title) + '</div>' +
@@ -743,24 +573,39 @@ function loadNews(feedKey) {
   currentFeed = feedKey;
   newsBox.className = "loading";
   newsBox.innerHTML = "Duke ngarkuar lajmet…";
-  var sources = FEEDS[feedKey] || [];
 
-  Promise.all(sources.map(fetchSource)).then(function(results) {
-    if (currentFeed !== feedKey) return;
+  fetch("./lajmet.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function(r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    })
+    .then(function(data) {
+      if (currentFeed !== feedKey) return;
 
-    var seenLinks = {};
-    allFeedArticles = [].concat.apply([], results)
-      .filter(function(item) {
-        if (!item.title || !item.link || seenLinks[item.link]) return false;
-        seenLinks[item.link] = true;
-        return true;
-      })
-      .sort(function(a, b) {
-        return b.ts - a.ts;
-      });
+      var cutoff = Date.now() - (24 * 60 * 60 * 1000);
+      var list = (data && Array.isArray(data[feedKey])) ? data[feedKey] : [];
 
-    applyTrendFilter();
-  });
+      allFeedArticles = list
+        .filter(function(item) {
+          return item && item.title && item.link && item.ts && item.ts >= cutoff;
+        })
+        .sort(function(a, b) {
+          return b.ts - a.ts;
+        });
+
+      if (data && data.updatedAt) {
+        var upd = new Date(data.updatedAt);
+        if (!isNaN(upd)) {
+          statusBanner.textContent = "Përditësuar: " + upd.toLocaleTimeString("sq-AL", { hour: "2-digit", minute: "2-digit" }) + " · vetëm lajmet ≤ 24h";
+        }
+      }
+
+      applyTrendFilter();
+    })
+    .catch(function() {
+      newsBox.className = "empty";
+      newsBox.innerHTML = "Skedari lajmet.json nuk u gjet ende. Nise workflow-n te GitHub Actions që të krijohet.";
+    });
 }
 
 /* Modal logic */
@@ -775,16 +620,17 @@ function openArticle(idx) {
   var item = visibleArticles[idx];
   if (!item) return;
 
+  var safeHtml = sanitizeArticleHtml(item.fullHtml || "");
   modalSource.textContent = item.source;
-  modalTrend.textContent = item.trendLabel;
+  modalTrend.textContent = item.trendLabel || "Aktualitet";
   modalTime.textContent = timeAgo(item.ts);
   modalOriginalLink.href = /^https?:\/\//i.test(item.link) ? item.link : "#";
 
-  var imgHtml = (item.image && !item.fullHtml.includes(item.image))
+  var imgHtml = (item.image && !safeHtml.includes(item.image))
     ? '<img class="modal-img" src="' + escapeHtml(item.image) + '" alt="" onerror="this.style.display=\'none\'">'
     : "";
 
-  var bodyContent = item.fullHtml || ("<p>" + escapeHtml(item.excerpt || "Nuk ka përmbajtje të plotë në RSS për këtë lajm.") + "</p>");
+  var bodyContent = safeHtml || ("<p>" + escapeHtml(item.excerpt || "Nuk ka përmbajtje të plotë në RSS për këtë lajm.") + "</p>");
 
   modalContent.innerHTML =
     imgHtml +
