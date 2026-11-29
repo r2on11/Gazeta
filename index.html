@@ -176,7 +176,7 @@ details.league[open]>summary::after{transform:rotate(90deg)}
       <span class="weather-icon" id="weatherIcon">📍</span>
       <div>
         <div class="weather-temp" id="weatherTemp">Moti</div>
-        <div class="weather-place" id="weatherPlace">Prek ↻ për të aktivizuar lokacionin</div>
+        <div class="weather-place" id="weatherPlace">Duke kërkuar lokacionin…</div>
       </div>
     </div>
     <button class="weather-refresh" id="weatherRefresh" type="button" aria-label="Përditëso motin">↻</button>
@@ -1107,7 +1107,7 @@ function setWeather(text,place,icon){
 }
 
 function loadWeather(lat,lon){
-  setWeather("Loading…","Current location","⏳");
+  setWeather("Duke ngarkuar…","Lokacioni aktual","⏳");
 
   var url="https://api.open-meteo.com/v1/forecast"+
     "?latitude="+lat+
@@ -1123,22 +1123,22 @@ function loadWeather(lat,lon){
 
       setWeather(
         Math.round(current.temperature_2m)+"°C · "+info[0],
-        "Wind "+Math.round(current.wind_speed_10m)+" km/h",
+        "Era "+Math.round(current.wind_speed_10m)+" km/h",
         info[1]
       );
     })
     .catch(function(){
-      setWeather("Weather unavailable","Check your connection","⚠️");
+      setWeather("Moti i padisponueshëm","Kontrollo lidhjen","⚠️");
     });
 }
 
 function askLocation(){
   if(!navigator.geolocation){
-    setWeather("Location unavailable","Geolocation is not supported","📍");
+    setWeather("Lokacioni i padisponueshëm","Geolocation nuk mbështetet","📍");
     return;
   }
 
-  setWeather("Ask permission…","Allow location access","📍");
+  setWeather("Duke kërkuar leje…","Lejo qasjen në lokacion","📍");
 
   navigator.geolocation.getCurrentPosition(
     function(position){
@@ -1149,11 +1149,11 @@ function askLocation(){
     },
     function(error){
       if(error.code===1){
-        setWeather("Location blocked","Allow location in site settings","🚫");
+        setWeather("Lokacioni i bllokuar","Lejo lokacionin te settings","🚫");
       }else if(error.code===2){
-        setWeather("Location unavailable","Turn on device location","📡");
+        setWeather("Lokacioni i padisponueshëm","Aktivizo lokacionin e telefonit","📡");
       }else{
-        setWeather("Location timed out","Tap ↻ to try again","⏳");
+        setWeather("Koha skadoi","Prek ↻ për të provuar sërish","⏳");
       }
     },
     {enableHighAccuracy:false,timeout:10000,maximumAge:600000}
@@ -1161,6 +1161,9 @@ function askLocation(){
 }
 
 weatherRefresh.addEventListener("click",askLocation);
+
+/* Moti ngarkohet automatikisht sapo hapet faqja */
+askLocation();
 
 /* PWA install */
 var installBar=document.getElementById("installBar"),
