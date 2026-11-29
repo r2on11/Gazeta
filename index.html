@@ -216,7 +216,7 @@ function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;
 function ini(n){var w=n.split(" ");return (w.length>1?w[0][0]+w[1][0]:n.slice(0,2)).toUpperCase()}
 
 var LOGO_OVERRIDES = {
-  "klankosova.tv": "https://www.klankosova.tv/favicon.ico"
+  "klankosova.tv": "https://commons.wikimedia.org/wiki/Special:FilePath/Klan_Kosova_logo_2017.svg"
 };
 
 function logoUrl(domain){
@@ -226,6 +226,7 @@ function logoUrl(domain){
 
   return "https://www.google.com/s2/favicons?domain=" + domain + "&sz=128";
 }
+
 
 /* Livescore */
 var CACHE_MINUTES=2;
