@@ -29,7 +29,6 @@ h1 a{color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-col
 .header-actions{display:flex;gap:8px;flex:none}
 .theme-toggle.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}
 .banner{display:flex;align-items:center;gap:10px;margin:10px 0 16px;padding:12px 16px;border-radius:12px;background:var(--card);background:color-mix(in srgb,var(--accent) 9%,var(--card));border-left:4px solid var(--accent);font-size:15px;font-weight:500;font-style:italic;color:var(--text)}
-.banner .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}
 input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:16px}
 main{max-width:900px;margin:0 auto;padding:8px 16px 32px}
 h2{display:flex;align-items:center;gap:10px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:24px 0 12px}
@@ -71,6 +70,23 @@ iframe,embed,object,video{display:block}
 .weather-temp{font-weight:700;font-size:18px;line-height:1.2}
 .weather-place{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .weather-refresh{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;cursor:pointer}
+.rec{flex:none;position:relative;width:28px;height:28px;margin:-6px -4px -6px -8px;padding:0;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.rec::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent);animation:recPulse 2.8s ease-in-out infinite}
+.rec::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;border:2px solid var(--accent);opacity:0;animation:recRing 2.8s ease-out infinite}
+.rec:active::before{transform:scale(1.5)}
+.rec .burst{position:absolute;width:10px;height:10px;border-radius:50%;border:2px solid var(--accent);pointer-events:none;animation:recBurst .7s ease-out forwards}
+@keyframes recPulse{0%,100%{opacity:.3;transform:scale(.75);box-shadow:0 0 0 0 transparent}50%{opacity:1;transform:scale(1);box-shadow:0 0 12px 4px color-mix(in srgb,var(--accent) 55%,transparent)}}
+@keyframes recRing{0%,20%{opacity:0;transform:scale(1)}40%{opacity:.55}100%{opacity:0;transform:scale(3)}}
+@keyframes recBurst{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(4)}}
+.festive-only{display:none}
+html.festive .festive-only{display:inline}
+h1 .festive-only{font-size:.65em;vertical-align:.15em}
+.spark{position:fixed;z-index:60;pointer-events:none;font-size:16px;transform:translate(-50%,-50%);animation:spark .8s ease-out forwards}
+@keyframes spark{to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .rec::before{animation:none;opacity:1}
+  .rec::after{display:none}
+}
 .install-btn{display:none;width:100%;min-height:44px;margin:12px 0 0;border:1px solid var(--accent);border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .install-btn.show{display:block}
 
@@ -125,7 +141,7 @@ details.league[open]>summary::after{transform:rotate(90deg)}
 
 <header>
   <div class="header-top">
-    <h1><a href="./" id="home" aria-label="Gazeta Shqip, faqja kryesore">Gazeta <span>Shqip</span></a></h1>
+    <h1><a href="./" id="home" aria-label="Gazeta Shqip, faqja kryesore">Gazeta <span>Shqip</span> <span class="festive-only">🎄</span></a></h1>
     <div class="header-actions">
       <button class="theme-toggle" id="liveToggle" type="button" aria-label="Livescore" aria-pressed="false" title="Livescore">⚽</button>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ndrysho temën">🌙</button>
@@ -133,8 +149,8 @@ details.league[open]>summary::after{transform:rotate(90deg)}
   </div>
 
   <div class="banner">
-    <span class="dot" aria-hidden="true"></span>
-    Me Rronin, ju qendroni te informuar.
+    <button class="rec" id="recDot" type="button" tabindex="-1" aria-hidden="true"></button>
+    <span>Me Rronin, ju qendroni te informuar. <span class="festive-only">🎄</span></span>
   </div>
 
   <div class="cat-row">
@@ -972,6 +988,44 @@ document.getElementById("home").addEventListener("click",function(e){
   setFilter("all");
   window.scrollTo({top:0,behavior:"smooth"});
 });
+
+/* Pika "REC" interaktive + atmosfera festive (fundvit) */
+var FESTIVE_ALWAYS=false;
+
+function sparkle(from){
+  var r=from.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  var icons=["✨","🎉","❄️","🎁"];
+
+  for(var i=0;i<10;i++){
+    var sp=document.createElement("span");
+    var a=Math.random()*Math.PI*2,dist=40+Math.random()*50;
+    sp.className="spark";
+    sp.textContent=icons[i%icons.length];
+    sp.style.cssText="left:"+cx+"px;top:"+cy+"px;--x:"+(Math.cos(a)*dist)+"px;--y:"+(Math.sin(a)*dist-20)+"px";
+    sp.addEventListener("animationend",function(){this.remove()});
+    document.body.appendChild(sp);
+  }
+}
+
+document.getElementById("recDot").addEventListener("click",function(){
+  var rec=this;
+  var b=document.createElement("span");
+  b.className="burst";
+  b.addEventListener("animationend",function(){b.remove()});
+  rec.appendChild(b);
+
+  try{if(navigator.vibrate)navigator.vibrate(15)}catch(e){}
+
+  if(document.documentElement.classList.contains("festive"))sparkle(rec);
+});
+
+(function(){
+  var now=new Date(),m=now.getMonth(),d=now.getDate();
+  var on=FESTIVE_ALWAYS||m===11||(m===0&&d<=10)||(m===10&&d>=25);
+  if(!on)return;
+
+  document.documentElement.classList.add("festive");
+})();
 
 /* Theme */
 var themeToggle=document.getElementById("themeToggle");
