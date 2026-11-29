@@ -271,7 +271,7 @@ var ESPN="https://site.api.espn.com/apis/site/v2/sports/soccer/";
 var EV={};
 
 /* [slug ESPN, emri, shteti, tier]. Tier 1 = 5 ligat kryesore, 2 = Evropa, 3 = ligat e dyta/kupat/Shqipëria, 4 = të tjerat.
-   Brenda tier-it 3 dhe 4 renditet sipas numrit të ndeshjeve (më shumë = më lart), tier 1 dhe 2 sipas radhës këtu. */
+   Brenda tier-it 3 dhe 4 renditet sipas numrit të ndeshjeve ( 1 dhe 2 sipas radhës këtu. */
 var LEAGUES=[
   ["eng.1","Premier League","Angli",1],
   ["esp.1","La Liga","Spanjë",1],
@@ -1090,14 +1090,30 @@ var weatherIcon=document.getElementById("weatherIcon"),
     weatherRefresh=document.getElementById("weatherRefresh");
 
 var weatherCodes={
-  0:["Clear sky","☀️"],1:["Mainly clear","🌤️"],2:["Partly cloudy","⛅"],3:["Overcast","☁️"],
-  45:["Fog","🌫️"],48:["Rime fog","🌫️"],
-  51:["Light drizzle","🌦️"],53:["Drizzle","🌦️"],55:["Dense drizzle","🌦️"],
-  61:["Light rain","🌧️"],63:["Rain","🌧️"],65:["Heavy rain","🌧️"],
-  71:["Light snow","🌨️"],73:["Snow","🌨️"],75:["Heavy snow","❄️"],77:["Snow grains","🌨️"],
-  80:["Rain showers","🌦️"],81:["Rain showers","🌦️"],82:["Violent showers","⛈️"],
-  85:["Snow showers","🌨️"],86:["Snow showers","❄️"],
-  95:["Thunderstorm","⛈️"],96:["Thunderstorm","⛈️"],99:["Thunderstorm","⛈️"]
+  0:["Qiell i pastër","☀️"],
+  1:["Kryesisht i pastër","🌤️"],
+  2:["Pjesërisht i vranët","⛅"],
+  3:["I vranët","☁️"],
+  45:["Mjegull","🌫️"],
+  48:["Mjegull me brymë","🌫️"],
+  51:["Shi i lehtë","🌦️"],
+  53:["Shi","🌦️"],
+  55:["Shi i dendur","🌦️"],
+  61:["Shi i lehtë","🌧️"],
+  63:["Shi","🌧️"],
+  65:["Shi i fortë","🌧️"],
+  71:["Borë e lehtë","🌨️"],
+  73:["Borë","🌨️"],
+  75:["Borë e fortë","❄️"],
+  77:["Grimca bore","🌨️"],
+  80:["Shira","🌦️"],
+  81:["Shira","🌦️"],
+  82:["Shira të forta","⛈️"],
+  85:["Borë","🌨️"],
+  86:["Borë e fortë","❄️"],
+  95:["Stuhi","⛈️"],
+  96:["Stuhi","⛈️"],
+  99:["Stuhi","⛈️"]
 };
 
 function setWeather(text,place,icon){
@@ -1106,35 +1122,50 @@ function setWeather(text,place,icon){
   weatherIcon.textContent=icon;
 }
 
-function loadWeather(lat,lon){
-  setWeather("Duke ngarkuar…","Lokacioni aktual","⏳");
+function getCityName(lat,lon){
+  return fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+lat+"&longitude="+lon+"&localityLanguage=sq")
+    .then(function(r){return r.json()})
+    .then(function(data){
+      return data.city || data.locality || data.principalSubdivision || "Lokacioni juaj";
+    })
+    .catch(function(){
+      return "Lokacioni juaj";
+    });
+}
 
-  var url="https://api.open-meteo.com/v1/forecast"+
+function loadWeather(lat,lon){
+  setWeather("Duke ngarkuar…","Po gjej qytetin…","⏳");
+
+  var weatherPromise = fetch("https://api.open-meteo.com/v1/forecast"+
     "?latitude="+lat+
     "&longitude="+lon+
     "&current=temperature_2m,weather_code,wind_speed_10m"+
-    "&timezone=auto";
+    "&timezone=auto")
+    .then(function(r){return r.json()});
 
-  fetch(url)
-    .then(function(response){return response.json()})
-    .then(function(data){
-      var current=data.current;
-      var info=weatherCodes[current.weather_code]||["Weather","🌡️"];
+  var cityPromise = getCityName(lat,lon);
+
+  Promise.all([weatherPromise, cityPromise])
+    .then(function(results){
+      var data = results[0];
+      var city = results[1];
+      var current = data.current;
+      var info = weatherCodes[current.weather_code] || ["Moti","🌡️"];
 
       setWeather(
-        Math.round(current.temperature_2m)+"°C · "+info[0],
-        "Era "+Math.round(current.wind_speed_10m)+" km/h",
+        Math.round(current.temperature_2m) + "°C · " + info[0],
+        city + " · Era " + Math.round(current.wind_speed_10m) + " km/h",
         info[1]
       );
     })
     .catch(function(){
-      setWeather("Moti i padisponueshëm","Kontrollo lidhjen","⚠️");
+      setWeather("Moti i padisponueshëm","Kontrollo lidhjen me internet","⚠️");
     });
 }
 
 function askLocation(){
   if(!navigator.geolocation){
-    setWeather("Lokacioni i padisponueshëm","Geolocation nuk mbështetet","📍");
+    setWeather("Lokacioni i padisponueshëm","Pajisja nuk e mbështet lokacionin","📍");
     return;
   }
 
@@ -1149,14 +1180,14 @@ function askLocation(){
     },
     function(error){
       if(error.code===1){
-        setWeather("Lokacioni i bllokuar","Lejo lokacionin te settings","🚫");
+        setWeather("Lokacioni i bllokuar","Lejo lokacionin te cilësimet e shfletuesit","🚫");
       }else if(error.code===2){
         setWeather("Lokacioni i padisponueshëm","Aktivizo lokacionin e telefonit","📡");
       }else{
         setWeather("Koha skadoi","Prek ↻ për të provuar sërish","⏳");
       }
     },
-    {enableHighAccuracy:false,timeout:10000,maximumAge:600000}
+    {enableHighAccuracy:false, timeout:10000, maximumAge:600000}
   );
 }
 
