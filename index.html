@@ -6,8 +6,8 @@
 <title>Gazeta Shqip</title>
 <meta name="description" content="Një launcher i thjeshtë për gazetat dhe revista më të njohura shqipe.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="IMG_8209.png">
+<link rel="apple-touch-icon" href="IMG_8212.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gazeta Shqip">
@@ -166,8 +166,8 @@ details.league[open]>summary::after{transform:rotate(90deg)}
 
 <script>
 var S=[
-["Telegrafi","telegrafi.com","XK",1],["Bota Sot","botasot.info","XK",1],["Nacionale","nacionale.com","XK",1],
-["Klan Kosova","klankosova.tv","XK",1],["Vox Kosova","voxkosova.com","XK",1],["Insajderi","insajderi.org","XK",1],
+["Telegrafi","telegrafi.com","XK",1],["Bota Sot","botasot.info","XK",1],["Nacionale","nacionale.com","XK",1],["Joq Albania","joq-albania.com","XK",1],
+["Klan Kosova","klankosova.tv","XK",1],["Vox Kosova","voxkosova.com","XK",1],["Insajderi","insajderi.com","XK",1],
 ["Kallxo","kallxo.com","XK",1],["Sateliti","sateliti.media","XK"],["Sinjali","sinjali.com","XK"],
 ["Koha Ditore","koha.net","XK"],["Gazeta Express","gazetaexpress.com","XK"],["Zëri","zeri.info","XK"],
 ["Kosova Press","kosovapress.com","XK"],["Lajmi","lajmi.net","XK"],["Indeksonline","indeksonline.net","XK"],
@@ -215,18 +215,9 @@ function toggleFavorite(domain){
 function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
 function ini(n){var w=n.split(" ");return (w.length>1?w[0][0]+w[1][0]:n.slice(0,2)).toUpperCase()}
 
-var LOGO_OVERRIDES = {
-  "klankosova.tv": "https://commons.wikimedia.org/wiki/Special:FilePath/Klan_Kosova_logo_2017.svg"
-};
-
 function logoUrl(domain){
-  if (LOGO_OVERRIDES[domain]) {
-    return LOGO_OVERRIDES[domain];
-  }
-
-  return "https://www.google.com/s2/favicons?domain=" + domain + "&sz=128";
+  return "https://www.google.com/s2/favicons?domain="+domain+"&sz=128";
 }
-
 
 /* Livescore */
 var CACHE_MINUTES=2;
