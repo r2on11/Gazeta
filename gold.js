@@ -1,10 +1,11 @@
 /* Ari: çmimi në EUR, grafiku (24 orë / 7 / 30 ditë), llogaritësi dhe lira */
 (function(){
 var OZ=31.1034768,CK="goldPriceV2",HK="goldHistV2",PRICE_TTL=60*1000,HIST_TTL=6*3600*1000;
-var range=30,unit="oz",data=null,timer=null;
+var range=30,unit="oz",data=null,timer=null,active=false,target=null,run=0;
 
 var css=
 ".gold-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}"+
+".gold-box:last-child{margin-bottom:0}"+
 ".gold-big{font-size:30px;font-weight:700;line-height:1.1}"+
 ".gold-sub{font-size:13px;color:var(--muted);margin-top:4px}"+
 ".gold-up{color:#12a150}.gold-down{color:#e11d2e}"+
@@ -207,8 +208,8 @@ function paint(box){
 
 /* Rivizato pa humbur vlerat e llogaritësit */
 function repaint(){
-  var box=document.getElementById("goldBox");
-  if(!box||!data)return;
+  var box=target;
+  if(!box||!data||!active)return;
   var wEl=document.getElementById("gW"),kEl=document.getElementById("gK");
   var w=wEl?wEl.value:null,k=kEl?kEl.value:null;
   paint(box);
@@ -219,29 +220,47 @@ function repaint(){
   }
 }
 
-window.renderGold=function(){
-  var main=document.getElementById("main");
-  main.innerHTML='<h2>Ari</h2><div id="goldBox"><div class="empty" style="display:block">Duke ngarkuar çmimin e arit…</div></div>';
-  if(timer)clearInterval(timer);
+/* Ndalon rifreskimin kur mbyllet dritarja e arit */
+window.stopGold=function(){
+  active=false;
+  run++;
+  target=null;
+  if(timer){clearInterval(timer);timer=null;}
+};
+
+/* Vizaton arin brenda një elementi (dritarja modale) */
+window.renderGold=function(el){
+  if(!el)return;
+  if(timer){clearInterval(timer);timer=null;}
+  active=true;
+  target=el;
+  var my=++run;
+
+  if(data){
+    paint(el); /* shfaq menjëherë të dhënat e fundit, pastaj rifresko */
+  }else{
+    el.innerHTML='<div class="empty" style="display:block">Duke ngarkuar çmimin e arit…</div>';
+  }
 
   loadData().then(function(d){
-    if(filter!=="GD")return;
+    if(!active||my!==run)return;
     data=d;
-    paint(document.getElementById("goldBox"));
+    if(data&&document.getElementById("gW"))repaint();
+    else paint(el);
   }).catch(function(){
-    if(filter!=="GD")return;
-    document.getElementById("goldBox").innerHTML='<div class="empty" style="display:block">Nuk u ngarkua çmimi i arit. Provo përsëri pas pak.</div>';
+    if(!active||my!==run||data)return;
+    el.innerHTML='<div class="empty" style="display:block">Nuk u ngarkua çmimi i arit. Provo përsëri pas pak.</div>';
   });
 
-  /* Rifreskim automatik çdo minutë sa kohë je te Ari */
+  /* Rifreskim automatik çdo minutë sa kohë është e hapur dritarja */
   timer=setInterval(function(){
-    if(filter!=="GD"){clearInterval(timer);timer=null;return;}
+    if(!active||my!==run){clearInterval(timer);timer=null;return;}
     if(document.hidden||!data)return;
     var ae=document.activeElement;
     if(ae&&(ae.id==='gW'||ae.id==='gK'))return;
     try{localStorage.removeItem(CK);}catch(e){}
     loadData().then(function(d){
-      if(filter!=="GD")return;
+      if(!active||my!==run)return;
       data=d;
       repaint();
     }).catch(function(){});
