@@ -1,0 +1,62 @@
+name: Përditëso lajmet (24h)
+
+on:
+  # Nis automatikisht çdo orë (në minutën :23, jo :00 që është e ngarkuar)
+  schedule:
+    - cron: "23 * * * *"
+
+  # Të lejon ta nisësh manualisht nga skeda Actions kur të duash
+  workflow_dispatch:
+
+# Jep leje që workflow të shkruajë dhe të bëjë push skedarë në repo
+permissions:
+  contents: write
+
+# Një ekzekutim i ri nuk anulon atë që është duke punuar
+concurrency:
+  group: perditeso-lajmet-24h
+  cancel-in-progress: false
+
+jobs:
+  update-news:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Merr kodin nga repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Konfiguro Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Gjenero lajmet.json (vetëm lajmet ≤ 24h)
+        run: node update-news.mjs
+
+      - name: Kontrollo dhe publiko lajmet.json
+        run: |
+          if [ ! -f lajmet.json ]; then
+            echo "Gabim: lajmet.json nuk u gjenerua."
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Ruaj lajmet e reja, merr versionin më të fundit të main, pastaj vendos lajmet sipër
+          cp lajmet.json /tmp/lajmet.json
+          git fetch origin main
+          git reset --hard origin/main
+          cp /tmp/lajmet.json lajmet.json
+
+          git add lajmet.json
+
+          if git diff --staged --quiet; then
+            echo "Nuk ka ndryshime në lajmet.json; nuk nevojitet commit."
+          else
+            git commit -m "chore: update news (last 24h)"
+            git push origin HEAD:main
+            echo "U publikua lajmet.json i ri në repo."
+          fi
