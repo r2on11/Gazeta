@@ -10,7 +10,7 @@ var css=
 ".gold-sub{font-size:13px;color:var(--muted);margin-top:4px}"+
 ".gold-up{color:#12a150}.gold-down{color:#e11d2e}"+
 ".gold-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;padding:6px 0}"+
-".gold-row b{font-size:17px}"+
+".gold-row b{font-size:22px;line-height:1}"+
 ".gold-tabs{display:flex;gap:8px;margin:10px 0 4px}"+
 ".gold-tab{flex:1;min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:14px;cursor:pointer}"+
 ".gold-tab.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}"+
