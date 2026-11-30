@@ -1,7 +1,7 @@
 /* Ari: çmimi në EUR, grafiku (24 orë / 7 / 30 ditë), llogaritësi dhe lira */
 (function(){
 var OZ=31.1034768,CK="goldPriceV2",HK="goldHistV2",PRICE_TTL=60*1000,HIST_TTL=6*3600*1000;
-var range=30,data=null,timer=null;
+var range=30,unit="oz",data=null,timer=null;
 
 var css=
 ".gold-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}"+
@@ -84,10 +84,11 @@ function loadData(){
 
 function chartSvg(pts){
   var W=600,H=220,pl=8,pr=8,pt=14,pb=26;
-  var vs=pts.map(function(p){return p.v/OZ;});
+  var vs=pts.map(function(p){return p.v/(unit==="g"?OZ:1);});
   var mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs);
   if(mx-mn<0.01){mx+=0.5;mn-=0.5;}
   var pad=(mx-mn)*0.1;mn-=pad;mx+=pad;
+  var dec=(unit==="g"||(mx-mn)<20)?1:0;
   function x(i){return pl+(W-pl-pr)*(pts.length>1?i/(pts.length-1):0);}
   function y(v){return pt+(H-pt-pb)*(1-(v-mn)/(mx-mn));}
   var line=vs.map(function(v,i){return (i?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1);}).join(" ");
@@ -97,7 +98,7 @@ function chartSvg(pts){
   for(var g=0;g<4;g++){
     var gy=pt+(H-pt-pb)*g/3,gv=mx-(mx-mn)*g/3;
     s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--line)" stroke-width="1"/>';
-    s+='<text x="'+(W-pr)+'" y="'+(gy-3)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+fmt(gv,1)+'</text>';
+    s+='<text x="'+(W-pr)+'" y="'+(gy-3)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+fmt(gv,dec)+'</text>';
   }
   s+='<path d="'+area+'" fill="'+col+'" opacity=".12"/>';
   s+='<path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
@@ -137,7 +138,7 @@ function paint(box){
   }else{
     var chg=(pts[pts.length-1].v-pts[0].v)/pts[0].v*100;
     chartHtml='<div class="gold-chart">'+chartSvg(pts)+'</div>';
-    chgHtml='<div class="gold-sub">Gram 24K, '+label+': <b class="'+(chg>=0?'gold-up':'gold-down')+'">'+(chg>=0?'+':'')+fmt(chg,2)+'%</b></div>';
+    chgHtml='<div class="gold-sub">'+(unit==="g"?'Gram 24K':'Ons')+', '+label+': <b class="'+(chg>=0?'gold-up':'gold-down')+'">'+(chg>=0?'+':'')+fmt(chg,2)+'%</b></div>';
   }
 
   var lira=7.2*21/24*g24;
@@ -152,11 +153,17 @@ function paint(box){
         return '<button class="gold-tab'+(range===t[0]?' on':'')+'" data-r="'+t[0]+'" type="button">'+t[1]+'</button>';
       }).join("")+
     '</div>'+
+    '<div class="gold-tabs" style="margin-top:6px">'+
+      [["oz","Ons"],["g","Gram 24K"]].map(function(t){
+        return '<button class="gold-tab'+(unit===t[0]?' on':'')+'" data-u="'+t[0]+'" type="button">'+t[1]+'</button>';
+      }).join("")+
+    '</div>'+
     chartHtml+chgHtml+
   '</div>'+
 
   '<div class="gold-box">'+
     '<div class="gold-row"><span>🪙 Çmimi i lirës<br><small class="gold-sub">7.2 g × 21K</small></span><b>'+eur(lira)+'</b></div>'+
+    '<div class="gold-sub">Formula: gram 24K × 7.2 × 21/24</div>'+
   '</div>'+
 
   '<div class="gold-box">'+
@@ -187,7 +194,8 @@ function paint(box){
   });
   [].forEach.call(box.querySelectorAll(".gold-tab"),function(b){
     b.addEventListener("click",function(){
-      range=parseInt(b.dataset.r,10);
+      if(b.dataset.u)unit=b.dataset.u;
+      else range=parseInt(b.dataset.r,10);
       repaint();
     });
   });
