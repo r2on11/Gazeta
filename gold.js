@@ -1,4 +1,3 @@
-
 /* Ari: çmimi në EUR, grafiku (24 orë / 7 / 30 ditë), llogaritësi dhe lira */
 (function(){
 var OZ=31.1034768,CK="goldPriceV2",HK="goldHistV2",PRICE_TTL=60*1000,HIST_TTL=6*3600*1000;
@@ -248,3 +247,4 @@ window.renderGold=function(){
     }).catch(function(){});
   },PRICE_TTL);
 };
+})();
