@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Lajmet Kryesore – Gazeta Shqip</title>
-<meta name="description" content="Lajmet kryesore – Kosovë dhe Shqipëri.">
+<meta name="description" content="Lajmet kryesore – Kosovë, Shqipëri, Rajon dhe Sport.">
 <link rel="icon" type="image/png" href="IMG_8209.png">
 <link rel="apple-touch-icon" href="IMG_8212.png">
 <meta name="theme-color" content="#c8102e">
@@ -496,7 +496,7 @@ main{
 
   <div class="banner">
     <span class="live-dot"></span>
-    <span id="statusBanner">Kliko çdo lajm për ta lexuar brenda faqes · vetëpërditësim (≤ 24h)</span>
+    <span id="statusBanner">Kliko çdo lajm për ta lexuar brenda faqes · vetëpërditësim (≤ 6h)</span>
   </div>
 </header>
 
@@ -506,14 +506,18 @@ main{
   <div class="tabs" id="tabs">
     <button class="tab on" data-feed="kosova">🇽🇰 Kosova</button>
     <button class="tab" data-feed="shqiperia">🇦🇱 Shqipëria</button>
+    <button class="tab" data-feed="rajon">🌍 Rajoni</button>
+    <button class="tab" data-feed="sport">⚽ Sport</button>
   </div>
 
   <div class="trends-bar" id="trendsBar">
     <button class="trend-chip on" data-trend="all">Të gjitha</button>
-    <button class="trend-chip" data-trend="fresh">🔥 Të freskëta (≤ 6h)</button>
-    <button class="trend-chip" data-trend="politike">🏛️ Politikë &amp; Institucione</button>
-    <button class="trend-chip" data-trend="ekonomi">💼 Ekonomi &amp; Biznes</button>
+    <button class="trend-chip" data-trend="fresh">🔥 Të fundit (≤ 1h)</button>
+    <button class="trend-chip" data-trend="politike">🏛️ Politikë</button>
+    <button class="trend-chip" data-trend="ekonomi">💼 Ekonomi</button>
     <button class="trend-chip" data-trend="kronike">🚨 Kronikë &amp; Shoqëri</button>
+    <button class="trend-chip" data-trend="sport">⚽ Sport</button>
+    <button class="trend-chip" data-trend="rajon">🌍 Rajon</button>
   </div>
 
   <div id="news" class="loading">Duke ngarkuar lajmet…</div>
@@ -600,15 +604,22 @@ function timeAgo(ts) {
   return Math.floor(diff / 86400) + " ditë më parë";
 }
 
+function resetTrendToAll() {
+  currentTrend = "all";
+  document.querySelectorAll(".trend-chip").forEach(function(c) {
+    c.classList.toggle("on", c.dataset.trend === "all");
+  });
+}
+
 function applyTrendFilter() {
-  var sixHoursAgo = Date.now() - (6 * 3600 * 1000);
+  var oneHourAgo = Date.now() - (60 * 60 * 1000);
   var filtered = allFeedArticles.filter(function(item) {
     if (currentTrend === "all") return true;
-    if (currentTrend === "fresh") return item.ts && item.ts >= sixHoursAgo;
+    if (currentTrend === "fresh") return item.ts && item.ts >= oneHourAgo;
     return item.trendKey === currentTrend;
   });
 
-  visibleArticles = filtered.slice(0, 40);
+  visibleArticles = filtered.slice(0, 60);
 
   if (!visibleArticles.length) {
     newsBox.className = "empty";
@@ -652,7 +663,7 @@ function loadNews(feedKey) {
     .then(function(data) {
       if (currentFeed !== feedKey) return;
 
-      var cutoff = Date.now() - (24 * 60 * 60 * 1000);
+      var cutoff = Date.now() - (6 * 60 * 60 * 1000);
       var list = (data && Array.isArray(data[feedKey])) ? data[feedKey] : [];
 
       allFeedArticles = list
@@ -666,7 +677,7 @@ function loadNews(feedKey) {
       if (data && data.updatedAt) {
         var upd = new Date(data.updatedAt);
         if (!isNaN(upd)) {
-          statusBanner.textContent = "Përditësuar: " + upd.toLocaleTimeString("sq-AL", { hour: "2-digit", minute: "2-digit" }) + " · vetëm lajmet ≤ 24h";
+          statusBanner.textContent = "Përditësuar: " + upd.toLocaleTimeString("sq-AL", { hour: "2-digit", minute: "2-digit" }) + " · vetëm lajmet ≤ 6h";
         }
       }
 
@@ -742,7 +753,7 @@ document.addEventListener("keydown", function(e) {
   if (e.key === "Escape" && modal.classList.contains("open")) closeArticle();
 });
 
-/* Tabs (Kosova / Shqipëria) */
+/* Tabs (Kosova / Shqipëria / Rajoni / Sport) */
 document.getElementById("tabs").addEventListener("click", function(e) {
   var btn = e.target.closest(".tab");
   if (!btn) return;
@@ -751,6 +762,7 @@ document.getElementById("tabs").addEventListener("click", function(e) {
     t.classList.toggle("on", t === btn);
   });
 
+  resetTrendToAll();
   loadNews(btn.dataset.feed);
 });
 
