@@ -74,6 +74,8 @@ iframe,embed,object,video{display:block}
 .search{flex:2.4 1 0;min-width:0;position:relative;display:flex;align-items:center}
 .search span{position:absolute;left:12px;font-size:16px;pointer-events:none;opacity:.7}
 .search input{height:var(--hh);padding:0 12px 0 36px}
+/* Kërkimi i fshehur për momentin: hiq këtë rresht që ta kthesh */
+.search{display:none}
 .weather{max-width:900px;margin:12px auto 0;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .weather-main{display:flex;align-items:center;gap:10px;min-width:0}
 .weather-icon{font-size:26px;line-height:1}
@@ -174,6 +176,7 @@ details.league[open]>summary::after{transform:rotate(90deg)}
     <button class="cat" data-f="XK" type="button" aria-label="Kosova" aria-pressed="false" title="Kosova">🇽🇰</button>
     <button class="cat" data-f="AL" type="button" aria-label="Shqipëria" aria-pressed="false" title="Shqipëria">🇦🇱</button>
     <button class="cat" data-f="SB" type="button" aria-label="Showbiz" aria-pressed="false" title="Showbiz">💃</button>
+    <button class="cat" data-f="GD" type="button" aria-label="Ari" aria-pressed="false" title="Ari">🥇</button>
     <label class="search">
       <span aria-hidden="true">🔍</span>
       <input id="q" type="search" placeholder="Kërko…" aria-label="Kërko gazetën" autocomplete="off">
@@ -215,6 +218,7 @@ details.league[open]>summary::after{transform:rotate(90deg)}
   <button class="install-close" id="installClose" type="button" aria-label="Mbyll">✕</button>
 </div>
 
+<script src="gold.js"></script>
 <script>
 var S=[
 ["Telegrafi","telegrafi.com","XK",1],["Bota Sot","botasot.info","XK",1],["Nacionale","nacionale.com","XK",1],
@@ -235,7 +239,7 @@ var S=[
 ["Class Lifestyle","classlifestyle.com","SB"]
 ];
 
-var G={FV:"Të preferuarat",XK:"Kosova",AL:"Shqipëria",SB:"Showbiz",LS:"Livescore"},filter="all",term="";
+var G={FV:"Të preferuarat",XK:"Kosova",AL:"Shqipëria",SB:"Showbiz",LS:"Livescore",GD:"Ari"},filter="all",term="";
 
 var FAV_KEY="gazetaShqipFavorites";
 var favorites=[];
@@ -915,6 +919,12 @@ function render(){
     return;
   }
 
+  if(filter==="GD"){
+    document.getElementById("empty").style.display="none";
+    renderGold();
+    return;
+  }
+
   var main=document.getElementById("main"),html="",shown=0;
 
   ["FV","XK","AL","SB"].forEach(function(g){
@@ -972,7 +982,7 @@ window.addEventListener("resize",function(){
 document.getElementById("q").addEventListener("input",function(e){
   term=e.target.value.trim().toLowerCase();
 
-  if(filter==="LS"){
+  if(filter==="LS"||filter==="GD"){
     setFilter("all");
   }else{
     render();
