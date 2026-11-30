@@ -496,7 +496,7 @@ main{
 
   <div class="banner">
     <span class="live-dot"></span>
-    <span id="statusBanner">Kliko çdo lajm për ta lexuar brenda faqes · vetëpërditësim (≤ 12ore)</span>
+    <span id="statusBanner">Kliko çdo lajm për ta lexuar brenda faqes · vetëpërditësim (≤ 24h)</span>
   </div>
 </header>
 
@@ -512,7 +512,7 @@ main{
 
   <div class="trends-bar" id="trendsBar">
     <button class="trend-chip on" data-trend="all">Të gjitha</button>
-    <button class="trend-chip" data-trend="fresh">🔥 Të fundit (≤ 1h)</button>
+    <button class="trend-chip" data-trend="fresh">🔥 Të freskëta (≤ 2h)</button>
     <button class="trend-chip" data-trend="politike">🏛️ Politikë</button>
     <button class="trend-chip" data-trend="ekonomi">💼 Ekonomi</button>
     <button class="trend-chip" data-trend="kronike">🚨 Kronikë &amp; Shoqëri</button>
@@ -568,6 +568,7 @@ themeToggle.addEventListener("click", function(){
 
 var newsBox = document.getElementById("news");
 var statusBanner = document.getElementById("statusBanner");
+var trendsBar = document.getElementById("trendsBar");
 var currentFeed = "kosova";
 var currentTrend = "all";
 var allFeedArticles = [];
@@ -604,33 +605,47 @@ function timeAgo(ts) {
   return Math.floor(diff / 86400) + " ditë më parë";
 }
 
-function resetTrendToAll() {
+function updateTrendChipsForFeed() {
   currentTrend = "all";
   document.querySelectorAll(".trend-chip").forEach(function(c) {
     c.classList.toggle("on", c.dataset.trend === "all");
+    var t = c.dataset.trend;
+    if (currentFeed === "sport") {
+      c.style.display = (t === "all" || t === "fresh") ? "" : "none";
+    } else if (currentFeed === "rajon") {
+      c.style.display = (t === "sport" || t === "rajon") ? "none" : "";
+    } else {
+      c.style.display = "";
+    }
   });
 }
 
 function applyTrendFilter() {
-  var oneHourAgo = Date.now() - (60 * 60 * 1000);
+  var twoHoursAgo = Date.now() - (2 * 60 * 60 * 1000);
   var filtered = allFeedArticles.filter(function(item) {
     if (currentTrend === "all") return true;
-    if (currentTrend === "fresh") return item.ts && item.ts >= oneHourAgo;
+    if (currentTrend === "fresh") return item.ts && item.ts >= twoHoursAgo;
     return item.trendKey === currentTrend;
   });
 
-  visibleArticles = filtered.slice(0, 60);
+  visibleArticles = filtered.slice(0, 150);
+
+  if (!allFeedArticles.length) {
+    newsBox.className = "empty";
+    newsBox.innerHTML = "Nuk ka lajme në <b>lajmet.json</b> për këtë kategori brenda 24 orëve të fundit. Kontrollo ose ekzekuto workflow-n në GitHub Actions.";
+    return;
+  }
 
   if (!visibleArticles.length) {
     newsBox.className = "empty";
-    newsBox.innerHTML = "Nuk ka lajme në këtë filtër për momentin. Provo «Të gjitha» ose një filtër tjetër.";
+    newsBox.innerHTML = "Nuk ka lajme në këtë nën-filtër për momentin. Kliko <b>«Të gjitha»</b> për të parë " + allFeedArticles.length + " lajmet.";
     return;
   }
 
   newsBox.className = "news-list";
   newsBox.innerHTML = visibleArticles.map(function(item, idx) {
     var time = timeAgo(item.ts);
-    var trendLabel = item.trendLabel || "Aktualitet";
+    var trendLabel = currentFeed === "sport" ? "Sport" : (item.trendLabel || "Aktualitet");
     var thumbHtml = item.image
       ? '<img class="news-thumb" src="' + escapeHtml(item.image) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
       : "";
@@ -652,6 +667,7 @@ function applyTrendFilter() {
 
 function loadNews(feedKey) {
   currentFeed = feedKey;
+  updateTrendChipsForFeed();
   newsBox.className = "loading";
   newsBox.innerHTML = "Duke ngarkuar lajmet…";
 
@@ -663,7 +679,7 @@ function loadNews(feedKey) {
     .then(function(data) {
       if (currentFeed !== feedKey) return;
 
-      var cutoff = Date.now() - (6 * 60 * 60 * 1000);
+      var cutoff = Date.now() - (24 * 60 * 60 * 1000);
       var list = (data && Array.isArray(data[feedKey])) ? data[feedKey] : [];
 
       allFeedArticles = list
@@ -677,7 +693,7 @@ function loadNews(feedKey) {
       if (data && data.updatedAt) {
         var upd = new Date(data.updatedAt);
         if (!isNaN(upd)) {
-          statusBanner.textContent = "Përditësuar: " + upd.toLocaleTimeString("sq-AL", { hour: "2-digit", minute: "2-digit" }) + " · vetëm lajmet ≤ 6h";
+          statusBanner.textContent = "Përditësuar: " + upd.toLocaleTimeString("sq-AL", { hour: "2-digit", minute: "2-digit" }) + " · " + allFeedArticles.length + " lajme (≤ 24h)";
         }
       }
 
@@ -703,7 +719,7 @@ function openArticle(idx) {
 
   var safeHtml = sanitizeArticleHtml(item.fullHtml || "");
   modalSource.textContent = item.source;
-  modalTrend.textContent = item.trendLabel || "Aktualitet";
+  modalTrend.textContent = currentFeed === "sport" ? "Sport" : (item.trendLabel || "Aktualitet");
   modalTime.textContent = timeAgo(item.ts);
   modalOriginalLink.href = /^https?:\/\//i.test(item.link) ? item.link : "#";
 
@@ -762,12 +778,11 @@ document.getElementById("tabs").addEventListener("click", function(e) {
     t.classList.toggle("on", t === btn);
   });
 
-  resetTrendToAll();
   loadNews(btn.dataset.feed);
 });
 
 /* Trend chips */
-document.getElementById("trendsBar").addEventListener("click", function(e) {
+trendsBar.addEventListener("click", function(e) {
   var chip = e.target.closest(".trend-chip");
   if (!chip) return;
 
