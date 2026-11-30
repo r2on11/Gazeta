@@ -66,8 +66,8 @@ img,video,canvas,svg,iframe,embed,object{max-width:100%;height:auto}
 iframe,embed,object,video{display:block}
 
 
-.cat-row{--hh:clamp(46px,13vw,60px);display:flex;align-items:stretch;gap:clamp(6px,2vw,10px);margin:12px 0 0}
-.cat{flex:1 1 0;min-width:0;max-width:72px;height:var(--hh);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;display:grid;place-items:center;font-size:clamp(22px,7.5vw,32px);line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s ease,transform .1s ease}
+.cat-row{--hh:clamp(48px,12vw,56px);display:flex;align-items:stretch;gap:8px;margin:12px 0 0;width:100%}
+.cat{flex:1 1 0;min-width:0;height:var(--hh);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;display:grid;place-items:center;font-size:clamp(24px,7vw,30px);line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s ease,transform .1s ease}
 .cat:active{transform:scale(.95)}
 .cat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cat.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card));box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
@@ -76,32 +76,32 @@ iframe,embed,object,video{display:block}
 .search input{height:var(--hh);padding:0 12px 0 36px}
 /* Kërkimi i fshehur për momentin: hiq këtë rresht që ta kthesh */
 .search{display:none}
-.weather{max-width:900px;margin:12px auto 0;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.weather-main{display:flex;align-items:center;gap:10px;min-width:0}
-.weather-icon{font-size:26px;line-height:1}
-.weather-temp{font-weight:700;font-size:18px;line-height:1.2}
-.weather-place{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.weather-refresh{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;cursor:pointer}
-.weather{align-items:stretch;gap:12px;padding:12px 14px}
-.weather-main{flex:1 1 0;align-items:flex-start}
-.weather-main>div{min-width:0;flex:1}
-.weather-temp{font-size:16px;line-height:1.25}
-.weather-refresh{width:30px;height:30px;font-size:14px;margin-left:auto}
-.fuel-mini{flex:none;width:min(48%,200px);padding-left:12px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:3px}
-.fuel-head{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
-.fuel-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;line-height:1.35}
-.fuel-line span{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.fuel-line b{font-weight:700;white-space:nowrap}
-.fuel-line.main{font-size:15px}
-.fuel-src{font-size:10.5px;color:var(--muted);margin-top:2px}
-@media (max-width:360px){.weather{flex-direction:column}.fuel-mini{width:auto;border-left:0;border-top:1px solid var(--line);padding:8px 0 0}}
+.header-actions{align-items:center}
+.weather-pill{flex:none;height:34px;min-width:52px;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.weather-pill:active{transform:scale(.96)}
+.fuel-card{max-width:900px;margin:12px auto 0;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.fuel-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fuel-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:10px 6px;border-radius:12px;background:color-mix(in srgb,var(--tc) 10%,var(--card));text-align:center}
+.fuel-ico{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:color-mix(in srgb,var(--tc) 18%,var(--card))}
+.fuel-txt{min-width:0;width:100%}
+.fuel-lbl{font-size:11px;color:var(--muted);line-height:1.15;margin-bottom:1px}
+.fuel-val{font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap}
+.fuel-val.two{font-size:12px;line-height:1.25}
+.fuel-val small{font-size:9px;font-weight:600;color:var(--muted);margin-right:1px}
+.fuel-foot{font-size:10px;color:var(--muted);text-align:center;margin:6px 0 0}
+@media (max-width:600px){
+  .fuel-card{margin:12px 16px 0}
+  .fuel-grid{grid-template-columns:repeat(2,1fr);gap:6px}
+  .fuel-tile{padding:8px 6px}
+  .fuel-val{font-size:14px}
+}
+@media (max-width:380px){h1{font-size:26px}}
 .news-link{max-width:900px;margin:10px auto 0;padding:12px 14px;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;text-decoration:none;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.04);-webkit-tap-highlight-color:transparent}
 .news-link:active{transform:scale(.98)}
 .news-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.news-link-icon{flex:none;font-size:24px;line-height:1}
-.news-link-text{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
-.news-link-text b{font-size:16px}
-.news-link-text small{font-size:13px;color:var(--muted)}
+.news-link-icon{flex:none;font-size:22px;line-height:1}
+.news-link-text{flex:1;min-width:0;display:flex;align-items:center;line-height:1.3}
+.news-link-text b{font-size:15px;font-weight:600}
 .news-link-arrow{flex:none;color:var(--muted);font-size:22px;line-height:1}
 .rec{flex:none;position:relative;width:28px;height:28px;margin:-6px -4px -6px -8px;padding:0;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .rec::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent);animation:recPulse 2.8s ease-in-out infinite}
@@ -111,11 +111,6 @@ iframe,embed,object,video{display:block}
 @keyframes recPulse{0%,100%{opacity:.3;transform:scale(.75);box-shadow:0 0 0 0 transparent}50%{opacity:1;transform:scale(1);box-shadow:0 0 12px 4px color-mix(in srgb,var(--accent) 55%,transparent)}}
 @keyframes recRing{0%,20%{opacity:0;transform:scale(1)}40%{opacity:.55}100%{opacity:0;transform:scale(3)}}
 @keyframes recBurst{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(4)}}
-.festive-only{display:none}
-html.festive .festive-only{display:inline}
-h1 .festive-only{font-size:.65em;vertical-align:.15em}
-.spark{position:fixed;z-index:60;pointer-events:none;font-size:16px;transform:translate(-50%,-50%);animation:spark .8s ease-out forwards}
-@keyframes spark{to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){
   .rec::before{animation:none;opacity:1}
   .rec::after{display:none}
@@ -161,9 +156,7 @@ details.league[open]>summary::after{transform:rotate(90deg)}
   .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}
   .name{font-size:16px}
   .name.long{font-size:14px}
-  .weather{margin:12px 16px 0}
   .news-link{margin:10px 16px 0}
-  .weather-temp{font-size:17px}
   .match-teams{font-size:16px}
   .match-score{font-size:17px}
 }
@@ -173,16 +166,12 @@ details.league[open]>summary::after{transform:rotate(90deg)}
 
 <header>
   <div class="header-top">
-    <h1><a href="./" id="home" aria-label="Gazeta Shqip, faqja kryesore">Gazeta <span>Shqip</span> <span class="festive-only">🎄</span></a></h1>
+    <h1><a href="./" id="home" aria-label="Gazeta Shqip, faqja kryesore">Gazeta <span>Shqip</span></a></h1>
     <div class="header-actions">
+      <button class="weather-pill" id="weatherRefresh" type="button" aria-label="Moti, prek për ta përditësuar"><span id="weatherTemp">–°C</span></button>
       <button class="theme-toggle" id="liveToggle" type="button" aria-label="Livescore" aria-pressed="false" title="Livescore">⚽</button>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ndrysho temën">🌙</button>
     </div>
-  </div>
-
-  <div class="banner">
-    <button class="rec" id="recDot" type="button" tabindex="-1" aria-hidden="true"></button>
-    <span>Me Rronin, ju qendroni te informuar. <span class="festive-only">🎄</span></span>
   </div>
 
   <div class="cat-row">
@@ -196,26 +185,12 @@ details.league[open]>summary::after{transform:rotate(90deg)}
     </label>
   </div>
 
-  <div class="weather" id="weather" aria-live="polite">
-    <div class="weather-main">
-      <span class="weather-icon" id="weatherIcon">📍</span>
-      <div>
-        <div class="weather-temp" id="weatherTemp">Moti</div>
-        <div class="weather-place" id="weatherPlace">Duke kërkuar lokacionin…</div>
-      </div>
-      <button class="weather-refresh" id="weatherRefresh" type="button" aria-label="Përditëso motin dhe çmimet">↻</button>
-    </div>
-    <div class="fuel-mini" id="fuelMini" aria-live="polite">
-      <div class="fuel-head">⛽ Karburantet</div>
-      <div class="fuel-src">Duke ngarkuar…</div>
-    </div>
-  </div>
+  <div class="fuel-card" id="fuelMini" aria-live="polite"></div>
 
   <a class="news-link" href="lajmet.html">
     <span class="news-link-icon" aria-hidden="true">📰</span>
     <span class="news-link-text">
-      <b>Lajmet kryesore</b>
-      <small>Kosova dhe Shqipëria, 24 orët e fundit</small>
+      <b>Qendroni të informuar</b>
     </span>
     <span class="news-link-arrow" aria-hidden="true">›</span>
   </a>
@@ -1044,43 +1019,6 @@ document.getElementById("home").addEventListener("click",function(e){
   window.scrollTo({top:0,behavior:"smooth"});
 });
 
-var FESTIVE_ALWAYS=false;
-
-function sparkle(from){
-  var r=from.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  var icons=["✨","🎉","❄️","🎁"];
-
-  for(var i=0;i<10;i++){
-    var sp=document.createElement("span");
-    var a=Math.random()*Math.PI*2,dist=40+Math.random()*50;
-    sp.className="spark";
-    sp.textContent=icons[i%icons.length];
-    sp.style.cssText="left:"+cx+"px;top:"+cy+"px;--x:"+(Math.cos(a)*dist)+"px;--y:"+(Math.sin(a)*dist-20)+"px";
-    sp.addEventListener("animationend",function(){this.remove()});
-    document.body.appendChild(sp);
-  }
-}
-
-document.getElementById("recDot").addEventListener("click",function(){
-  var rec=this;
-  var b=document.createElement("span");
-  b.className="burst";
-  b.addEventListener("animationend",function(){b.remove()});
-  rec.appendChild(b);
-
-  try{if(navigator.vibrate)navigator.vibrate(15)}catch(e){}
-
-  if(document.documentElement.classList.contains("festive"))sparkle(rec);
-});
-
-(function(){
-  var now=new Date(),m=now.getMonth(),d=now.getDate();
-  var on=FESTIVE_ALWAYS||m===11||(m===0&&d<=10)||(m===10&&d>=25);
-  if(!on)return;
-
-  document.documentElement.classList.add("festive");
-})();
-
 /* Theme */
 var themeToggle=document.getElementById("themeToggle");
 var themeKey="gazetaShqipTheme";
@@ -1110,9 +1048,7 @@ themeToggle.addEventListener("click",function(){
 });
 
 /* Weather */
-var weatherIcon=document.getElementById("weatherIcon"),
-    weatherTemp=document.getElementById("weatherTemp"),
-    weatherPlace=document.getElementById("weatherPlace"),
+var weatherTemp=document.getElementById("weatherTemp"),
     weatherRefresh=document.getElementById("weatherRefresh");
 
 var LOC_CACHE_KEY="gazetaShqipLastLocation";
@@ -1144,10 +1080,10 @@ var weatherCodes={
   99:["Stuhi","⛈️"]
 };
 
+/* Tregon vetëm temperaturën; në rast gabimi tregon një ikonë të vogël (detajet te title) */
 function setWeather(text,place,icon){
-  weatherTemp.textContent=text;
-  weatherPlace.textContent=place;
-  weatherIcon.textContent=icon;
+  weatherTemp.textContent=/°C$/.test(text)?text:icon;
+  weatherRefresh.title=text+" · "+place;
 }
 
 function getSavedLocation(){
@@ -1205,7 +1141,7 @@ function loadWeather(lat,lon,cachedCity){
 
       saveLocation(lat,lon,city);
       setWeather(
-        Math.round(current.temperature_2m)+"°C · "+info[0],
+        Math.round(current.temperature_2m)+"°C",
         city+" · Era "+Math.round(current.wind_speed_10m)+" km/h",
         info[1]
       );
@@ -1307,26 +1243,27 @@ function loadFuelMini(){
   fetch("derivatet.json?t="+Date.now())
     .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
     .then(function(d){
-      var rows=[
-        ["Nafta",d.nafta,true],
-        ["Benzina",d.benzina,true],
-        ["Gazi",d.gazi],
-        ["Nafta Premium",d.dizelPremium],
-        ["Benzina Premium",d.benzinePremium]
-      ].filter(function(r){return typeof r[1]==="number";});
-
-      if(!rows.length)throw new Error("empty");
+      function one(label,ico,color,v){
+        return '<div class="fuel-tile" style="--tc:'+color+'"><span class="fuel-ico">'+ico+'</span><div class="fuel-txt"><div class="fuel-lbl">'+label+'</div><div class="fuel-val">'+(typeof v==="number"?fnum(v):"–")+'</div></div></div>';
+      }
+      function pair(a,b){
+        function f(x){return typeof x==="number"?x.toLocaleString("sq-AL",{minimumFractionDigits:2,maximumFractionDigits:2}):"–";}
+        return '<div class="fuel-tile" style="--tc:#9333ea"><span class="fuel-ico">⭐</span><div class="fuel-txt"><div class="fuel-lbl">Premium</div><div class="fuel-val two"><small>N</small>'+f(a)+' <small>B</small>'+f(b)+'</div></div></div>';
+      }
+      if(typeof d.nafta!=="number"&&typeof d.benzina!=="number")throw new Error("empty");
 
       var when=new Date(d.updated).toLocaleTimeString("sq-AL",{hour:"2-digit",minute:"2-digit",hour12:false});
       fuelMini.innerHTML=
-        '<div class="fuel-head">⛽ Karburantet · €/litër</div>'+
-        rows.map(function(r){
-          return '<div class="fuel-line'+(r[2]?' main':'')+'"><span>'+r[0]+'</span><b>'+fnum(r[1])+'</b></div>';
-        }).join("")+
-        '<div class="fuel-src">NaftaSot · '+when+'</div>';
+        '<div class="fuel-grid">'+
+          one("Nafta","🚛","#d97706",d.nafta)+
+          one("Benzina","⛽","#16a34a",d.benzina)+
+          one("Gazi","🔥","#2563eb",d.gazi)+
+          pair(d.dizelPremium,d.benzinePremium)+
+        '</div>'+
+        '<div class="fuel-foot">€/litër · NaftaSot · '+when+'</div>';
     })
     .catch(function(){
-      fuelMini.innerHTML='<div class="fuel-head">⛽ Karburantet</div><div class="fuel-src">Çmimet nuk u ngarkuan</div>';
+      fuelMini.innerHTML='<div class="fuel-foot" style="text-align:center;margin:4px">Çmimet e karburanteve nuk u ngarkuan</div>';
     });
 }
 
