@@ -12,12 +12,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gazeta Shqip">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#c8102e">
+<meta name="theme-color" content="#d93848">
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--text:#1b1b1f;--muted:#6b6b73;--line:#e4e0d8;--accent:#c8102e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141417;--card:#1f1f24;--text:#f1f1f3;--muted:#9a9aa3;--line:#2e2e35;--accent:#ff4d63}}
-:root[data-theme="dark"]{--bg:#141417;--card:#1f1f24;--text:#f1f1f3;--muted:#9a9aa3;--line:#2e2e35;--accent:#ff4d63}
-:root[data-theme="light"]{--bg:#f6f4ef;--card:#fff;--text:#1b1b1f;--muted:#6b6b73;--line:#e4e0d8;--accent:#c8102e}
+:root{--bg:#f6f4ef;--card:#fff;--text:#1b1b1f;--muted:#6b6b73;--line:#e4e0d8;--accent:#d93848;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141417;--card:#1f1f24;--text:#f1f1f3;--muted:#9a9aa3;--line:#2e2e35;--accent:#ff6b7c}}
+:root[data-theme="dark"]{--bg:#141417;--card:#1f1f24;--text:#f1f1f3;--muted:#9a9aa3;--line:#2e2e35;--accent:#ff6b7c}
+:root[data-theme="light"]{--bg:#f6f4ef;--card:#fff;--text:#1b1b1f;--muted:#6b6b73;--line:#e4e0d8;--accent:#d93848}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{padding:20px 16px 8px;max-width:900px;margin:0 auto}
@@ -37,8 +37,8 @@ h1 a{color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-col
 .install-close{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
 body.has-install{padding-bottom:96px}
 .header-actions{display:flex;gap:8px;flex:none;align-items:center}
-.theme-toggle.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}
-.banner{display:flex;align-items:center;gap:10px;margin:10px 0 16px;padding:12px 16px;border-radius:12px;background:var(--card);background:color-mix(in srgb,var(--accent) 9%,var(--card));border-left:4px solid var(--accent);font-size:15px;font-weight:500;font-style:italic;color:var(--text)}
+.theme-toggle.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--card))}
+.banner{display:flex;align-items:center;gap:10px;margin:10px 0 16px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--accent) 7%,var(--card));border-left:3px solid color-mix(in srgb,var(--accent) 70%,transparent);font-size:15px;font-weight:500;font-style:italic;color:var(--text)}
 input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:16px}
 main{max-width:900px;margin:0 auto;padding:8px 16px 32px}
 h2{display:flex;align-items:center;gap:10px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:20px 0 12px}
@@ -47,15 +47,15 @@ h2::after{content:"";flex:1;height:1px;background:var(--line)}
 /* Shiriti i kategorive direkt mbi gazetat */
 .cat-bar{display:flex;align-items:center;gap:10px;margin:16px 0 12px}
 .cat-bar::after{content:"";flex:1;height:1px;background:var(--line)}
-.cat-tabs{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
-.cat-tab{position:relative;border:0;background:transparent;padding:4px 2px;font-family:inherit;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text);opacity:.38;cursor:pointer;transition:opacity .16s ease,color .16s ease;-webkit-tap-highlight-color:transparent}
+.cat-tabs{display:flex;align-items:center;gap:6px;flex:0 1 auto}
+.cat-tab{position:relative;border:0;background:transparent;padding:4px 2px;font-family:inherit;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text);opacity:.38;cursor:pointer;white-space:nowrap;transition:opacity .16s ease,color .16s ease;-webkit-tap-highlight-color:transparent}
 .cat-tab:hover{opacity:.75}
 .cat-tab:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 .cat-tab.on{opacity:1;color:var(--text)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cat-tab.on{color:#fff}}
 :root[data-theme="dark"] .cat-tab.on{color:#fff}
 .cat-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--accent)}
-.cat-sep{font-size:12px;color:var(--muted);opacity:.35;user-select:none}
+.cat-sep{flex:0 0 18px;height:1px;background:var(--line);opacity:.9;user-select:none}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 a.card{--h:0;--bd:hsl(var(--h) 55% 84%);position:relative;display:flex;align-items:center;gap:10px;height:68px;min-width:0;padding:12px 40px 12px 12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;text-decoration:none;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
@@ -99,7 +99,7 @@ iframe,embed,object,video{display:block}
 @keyframes wFadeIn{from{opacity:0}to{opacity:1}}
 .w-modal{width:100%;max-width:410px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.28);overflow:hidden;animation:wPopIn .22s cubic-bezier(.2,.9,.3,1)}
 @keyframes wPopIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
-.w-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 11%,var(--card)),var(--card) 70%)}
+.w-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 8%,var(--card)),var(--card) 70%)}
 .w-place-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .w-place{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:700;line-height:1.2}
 .w-coords{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -107,7 +107,7 @@ iframe,embed,object,video{display:block}
 .w-close{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;cursor:pointer;display:grid;place-items:center}
 .w-close:active{transform:scale(.95)}
 .w-body{padding:16px 18px 18px}
-.w-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--accent) 7%,var(--bg));border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line))}
+.w-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--accent) 5%,var(--bg));border:1px solid var(--line)}
 .w-hero-left{display:flex;align-items:center;gap:12px}
 .w-hero-ico{font-size:42px;line-height:1}
 .w-hero-temp{font-size:36px;font-weight:800;line-height:1.05;letter-spacing:-1px}
@@ -166,20 +166,19 @@ body.modal-open{overflow:hidden}
   .fuel-ico{display:none}
 }
 
-/* Butoni "Lajmet kryesore" me stil gazete (newspaper action button) */
-.news-link{position:relative;max-width:900px;margin:10px auto 0;padding:11px 14px;display:flex;align-items:center;gap:12px;background:linear-gradient(to right,color-mix(in srgb,var(--accent) 8%,var(--card)),var(--card) 32%);border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line));border-left:4px solid var(--accent);border-radius:14px;text-decoration:none;color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.05);cursor:pointer;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease,background .14s ease;-webkit-tap-highlight-color:transparent}
+/* Butoni "Lajmet kryesore" i thjeshtë, pa ngjyra të ndezura dhe pa vijë të kuqe majtas */
+.news-link{position:relative;max-width:900px;margin:10px auto 0;padding:10px 14px;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:pointer;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease;-webkit-tap-highlight-color:transparent}
 @media (hover:hover){
-  .news-link:hover{transform:translateY(-1px);border-color:var(--accent);box-shadow:0 4px 12px rgba(0,0,0,.08);background:linear-gradient(to right,color-mix(in srgb,var(--accent) 13%,var(--card)),var(--card) 38%)}
+  .news-link:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--text) 24%,var(--line));box-shadow:0 3px 8px rgba(0,0,0,.06)}
 }
-.news-link:active{transform:scale(.985);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.news-link:active{transform:scale(.988)}
 .news-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.news-link-badge{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 24%,transparent)}
-.news-link-badge svg{width:19px;height:19px;display:block}
+.news-link-badge{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.news-link-badge svg{width:18px;height:18px;display:block}
 .news-link-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.2}
-.news-link-kicker{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
-.news-link-text b{font-family:Georgia,"Times New Roman",serif;font-size:16px;font-weight:700;letter-spacing:-.2px}
-.news-link-cta{flex:none;display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.news-link-arrow{font-size:14px;line-height:1}
+.news-link-kicker{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.news-link-text b{font-family:Georgia,"Times New Roman",serif;font-size:15.5px;font-weight:700;letter-spacing:-.2px;color:var(--text)}
+.news-link-arrow{flex:none;font-size:18px;line-height:1;color:var(--muted);padding-right:2px}
 
 @media (max-width:600px){
   header{padding:18px 8px 4px}
@@ -196,7 +195,6 @@ body.modal-open{overflow:hidden}
 @media (max-width:380px){
   h1{font-size:26px}
   .news-link-text b{font-size:15px}
-  .news-link-cta{padding:6px 8px;font-size:11.5px}
 }
 @media (max-width:340px){
   h1{font-size:22px}
@@ -207,8 +205,8 @@ body.modal-open{overflow:hidden}
 .rec::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;border:2px solid var(--accent);opacity:0;animation:recRing 2.8s ease-out infinite}
 .rec:active::before{transform:scale(1.5)}
 .rec .burst{position:absolute;width:10px;height:10px;border-radius:50%;border:2px solid var(--accent);pointer-events:none;animation:recBurst .7s ease-out forwards}
-@keyframes recPulse{0%,100%{opacity:.3;transform:scale(.75);box-shadow:0 0 0 0 transparent}50%{opacity:1;transform:scale(1);box-shadow:0 0 12px 4px color-mix(in srgb,var(--accent) 55%,transparent)}}
-@keyframes recRing{0%,20%{opacity:0;transform:scale(1)}40%{opacity:.55}100%{opacity:0;transform:scale(3)}}
+@keyframes recPulse{0%,100%{opacity:.3;transform:scale(.75);box-shadow:0 0 0 0 transparent}50%{opacity:1;transform:scale(1);box-shadow:0 0 12px 4px color-mix(in srgb,var(--accent) 45%,transparent)}}
+@keyframes recRing{0%,20%{opacity:0;transform:scale(1)}40%{opacity:.5}100%{opacity:0;transform:scale(3)}}
 @keyframes recBurst{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(4)}}
 @media (prefers-reduced-motion:reduce){
   .rec::before{animation:none;opacity:1}
@@ -216,7 +214,7 @@ body.modal-open{overflow:hidden}
 }
 
 .match{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.match.top{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.match.top{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
 .match-button{width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;background:transparent;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
 .match-teams{font-weight:600;font-size:15px;line-height:1.3}
 .match-league{font-size:12px;color:var(--muted);margin-top:4px}
@@ -235,7 +233,7 @@ body.modal-open{overflow:hidden}
 .timeline-minute{flex:none;width:38px;font-weight:700;color:var(--accent)}
 .timeline-icon{flex:none;width:22px;text-align:center}
 details.league{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-details.league.top{border-color:var(--accent)}
+details.league.top{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
 details.league>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;font-weight:700;font-size:16px}
 details.league>summary::-webkit-details-marker{display:none}
 details.league>summary::after{content:"›";flex:none;color:var(--muted);font-size:22px;line-height:1;transition:transform .15s ease}
@@ -243,7 +241,7 @@ details.league[open]>summary::after{transform:rotate(90deg)}
 .league-name{flex:1;min-width:0}
 .league-meta{flex:none;display:flex;align-items:center;gap:8px}
 .league-count{font-size:12px;font-weight:500;color:var(--muted)}
-.live-badge{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#e11d2e;color:#fff;font-size:13px;font-weight:700;display:inline-grid;place-items:center}
+.live-badge{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#e63946;color:#fff;font-size:13px;font-weight:700;display:inline-grid;place-items:center}
 .league-body{padding:0 10px 2px}
 @media (max-width:600px){
   html,body{overflow-x:hidden}
@@ -293,10 +291,7 @@ details.league[open]>summary::after{transform:rotate(90deg)}
       <span class="news-link-kicker">Edicioni i ditës</span>
       <b>Lajmet kryesore</b>
     </span>
-    <span class="news-link-cta" aria-hidden="true">
-      <span>Lexo</span>
-      <span class="news-link-arrow">›</span>
-    </span>
+    <span class="news-link-arrow" aria-hidden="true">›</span>
   </a>
 
   <label class="search">
@@ -1155,7 +1150,7 @@ function categoryTabsHtml(activeCat){
     '<div class="cat-tabs">'+
       cats.map(function(c,idx){
         var isOn=activeCat===c[0];
-        return (idx>0?'<span class="cat-sep" aria-hidden="true">·</span>':'')+
+        return (idx>0?'<span class="cat-sep" aria-hidden="true"></span>':'')+
           '<button class="cat-tab'+(isOn?' on':'')+'" type="button" data-f="'+c[0]+'" role="tab" aria-selected="'+isOn+'">'+c[1]+'</button>';
       }).join("")+
     '</div>'+
@@ -1179,7 +1174,6 @@ function render(){
     });
 
     if(!items.length){
-      /* Nëse një kategori e selektuar nuk ka rezultate (p.sh. nga kërkimi), prapë shfaq shiritin e kategorive që përdoruesi të mund ta ndërrojë */
       if(filter===g&&!tabsAdded){
         html+=categoryTabsHtml(filter);
         tabsAdded=true;
