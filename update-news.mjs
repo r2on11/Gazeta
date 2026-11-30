@@ -3,26 +3,67 @@ import fs from "node:fs";
 const FEEDS = {
   kosova: [
     { name: "Telegrafi", url: "https://telegrafi.com/feed/" },
-    { name: "Gazeta Express", url: "https://www.gazetaexpress.com/feed/" }
+    { name: "Gazeta Express", url: "https://www.gazetaexpress.com/feed/" },
+    { name: "Insajderi", url: "https://insajderi.org/feed/" },
+    { name: "Radio Evropa e Lirë", url: "https://www.evropaelire.org/rssfeeds" },
+    { name: "Nacionale", url: "https://nacionale.com/rss" },
+    { name: "KOHA", url: "https://www.koha.net/rss" },
+    { name: "Periskopi", url: "https://periskopi.com/feed/" },
+    { name: "Kallxo", url: "https://kallxo.com/feed/" },
+    { name: "KosovaPress", url: "https://kosovapress.com/feed/" },
+    { name: "Ekonomia Online", url: "https://ekonomiaonline.com/feed/" },
+    { name: "Zëri", url: "https://zeri.info/feed/" },
+    { name: "Kosova Sot", url: "https://kosovasot.info/feed/" },
+    { name: "IndeksOnline", url: "https://indeksonline.net/feed/" },
+    { name: "Lajmi.net", url: "https://lajmi.net/feed/" },
+    { name: "Klan Kosova", url: "https://klankosova.tv/feed/" },
+    { name: "RTK Live", url: "https://rtklive.com/feed/" }
   ],
+
   shqiperia: [
     { name: "Top Channel", url: "https://top-channel.tv/feed/" },
-    { name: "BalkanWeb", url: "https://www.balkanweb.com/feed/" }
+    { name: "BalkanWeb", url: "https://www.balkanweb.com/feed/" },
+    { name: "Panorama", url: "https://www.panorama.com.al/feed/" },
+    { name: "Gazeta Shqiptare", url: "https://www.gazeta-shqiptare.com/feed/" },
+    { name: "News24", url: "https://www.news24.al/feed/" },
+    { name: "Ora News", url: "https://www.oranews.tv/feed/" },
+    { name: "Euronews Albania", url: "https://euronews.al/feed/" },
+    { name: "Report TV", url: "https://www.report-tv.al/feed/" },
+    { name: "ABC News", url: "https://www.abcnews.al/feed/" },
+    { name: "FaxNews", url: "https://faxnews.al/feed/" },
+    { name: "Kohavision", url: "https://kohavision.al/feed/" },
+    { name: "Scan TV", url: "https://www.scantv.al/feed/" },
+    { name: "A2 CNN", url: "https://www.a2news.com/feed/" },
+    { name: "Shqiptarja.com", url: "https://shqiptarja.com/feed/" },
+    { name: "Gazeta TemA", url: "https://gazetatema.net/feed/" },
+    { name: "Politiko", url: "https://politiko.al/feed/" }
   ]
 };
 
 const TREND_RULES = {
   politike: {
     label: "Politikë",
-    words: ["qeveri", "kuvend", "parlament", "kryeminist", "president", "minist", "zgjedhj", "partia", "opozit", "ligj", "dialog", "be", "bruksel", "ambasad", "komision", "vot", "kandidat", "kryetar", "bashki", "diplomac"]
+    words: [
+      "qeveri", "kuvend", "parlament", "kryeminist", "president", "minist",
+      "zgjedhj", "partia", "opozit", "ligj", "dialog", "be", "bruksel",
+      "ambasad", "komision", "vot", "kandidat", "kryetar", "bashki", "diplomac"
+    ]
   },
   ekonomi: {
     label: "Ekonomi",
-    words: ["ekonom", "biznes", "euro", "lek", "bank", "çmim", "pag", "taks", "tatim", "buxhet", "investim", "treg", "energji", "import", "eksport", "kompani", "punësim", "inflacion", "financ"]
+    words: [
+      "ekonom", "biznes", "euro", "lek", "bank", "çmim", "pag", "taks",
+      "tatim", "buxhet", "investim", "treg", "energji", "import", "eksport",
+      "kompani", "punësim", "inflacion", "financ"
+    ]
   },
   kronike: {
     label: "Kronikë & Shoqëri",
-    words: ["polici", "prokuror", "gjykat", "arrest", "aksident", "vdiq", "plagos", "hetim", "krim", "burg", "shëndet", "spital", "shkoll", "mot", "temperatur", "komun", "qytet"]
+    words: [
+      "polici", "prokuror", "gjykat", "arrest", "aksident", "vdiq", "plagos",
+      "hetim", "krim", "burg", "shëndet", "spital", "shkoll", "mot",
+      "temperatur", "komun", "qytet"
+    ]
   }
 };
 
@@ -58,7 +99,9 @@ function extractTag(block, tagName) {
 }
 
 function extractImage(block, bodyHtml) {
-  const mediaMatch = block.match(/<(?:media:content|media:thumbnail|enclosure)[^>]+url=["']([^"']+)["']/i);
+  const mediaMatch = block.match(
+    /<(?:media:content|media:thumbnail|enclosure)[^>]+url=["']([^"']+)["']/i
+  );
   if (mediaMatch && /^https?:\/\//i.test(mediaMatch[1])) return mediaMatch[1];
 
   const imgMatch = String(bodyHtml || "").match(/<img[^>]+src=["']([^"']+)["']/i);
@@ -69,19 +112,25 @@ function extractImage(block, bodyHtml) {
 
 function detectTrend(text) {
   const lower = String(text || "").toLowerCase();
+
   for (const [key, rule] of Object.entries(TREND_RULES)) {
-    if (rule.words.some((w) => lower.includes(w))) {
+    if (rule.words.some((word) => lower.includes(word))) {
       return { key, label: rule.label };
     }
   }
+
   return { key: "tjera", label: "Aktualitet" };
 }
 
 function parseRssItems(xml, sourceName) {
   const blocks = String(xml || "").match(/<item\b[\s\S]*?<\/item>/gi) || [];
+
   return blocks.map((block) => {
     const rawTitle = extractTag(block, "title");
-    const rawLink = stripTags(extractTag(block, "link")) || stripTags(extractTag(block, "guid"));
+    const rawLink =
+      stripTags(extractTag(block, "link")) ||
+      stripTags(extractTag(block, "guid"));
+
     const rawPubDate = stripTags(extractTag(block, "pubDate"));
     const rawDesc = extractTag(block, "description");
     const rawEncoded = extractTag(block, "content:encoded");
@@ -112,11 +161,13 @@ async function fetchSource(src) {
     const res = await fetch(src.url, {
       headers: {
         "User-Agent": "Mozilla/5.0 (compatible; GazetaShqipBot/1.0)",
-        "Accept": "application/rss+xml, application/xml, text/xml, */*"
+        Accept: "application/rss+xml, application/xml, text/xml, */*"
       },
       signal: AbortSignal.timeout(12000)
     });
+
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
     const xml = await res.text();
     return parseRssItems(xml, src.name);
   } catch (err) {
@@ -126,7 +177,7 @@ async function fetchSource(src) {
 }
 
 const now = Date.now();
-const maxAgeMs = 24 * 60 * 60 * 1000; // 24 orë max
+const maxAgeMs = 24 * 60 * 60 * 1000;
 const cutoff = now - maxAgeMs;
 
 const result = {
@@ -142,15 +193,25 @@ for (const [category, sources] of Object.entries(FEEDS)) {
   result[category] = lists
     .flat()
     .filter((item) => {
-      if (!item.title || !item.link || seen.has(item.link)) return false;
-      // Mbaj vetëm lajmet brenda 24 orëve të fundit (dhe jo me datë në të ardhmen larg)
-      if (!item.ts || item.ts < cutoff || item.ts > now + 5 * 60 * 1000) return false;
+      if (!item.title || !item.link) return false;
+      if (seen.has(item.link)) return false;
+
+      if (!item.ts) return false;
+      if (item.ts < cutoff) return false;
+      if (item.ts > now + 5 * 60 * 1000) return false;
+
       seen.add(item.link);
       return true;
     })
     .sort((a, b) => b.ts - a.ts)
-    .slice(0, 60);
+    .slice(0, 100);
 }
 
 fs.writeFileSync("lajmet.json", JSON.stringify(result, null, 2), "utf8");
-console.log("U përditësua lajmet.json. Kosova:", result.kosova.length, "| Shqipëria:", result.shqiperia.length);
+
+console.log(
+  "U përditësua lajmet.json. Kosova:",
+  result.kosova.length,
+  "| Shqipëria:",
+  result.shqiperia.length
+);
