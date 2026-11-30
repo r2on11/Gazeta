@@ -55,8 +55,10 @@ const FEEDS = {
     { name: "Balkan Insight Kosova", url: "https://balkaninsight.com/category/bi/kosovo/feed/" },
     { name: "Balkan Insight Maqedonia", url: "https://balkaninsight.com/category/bi/macedonia/feed/" },
     { name: "VOA Ballkani", url: "https://www.zeriamerikes.com/rssfeeds" },
-    { name: "Newsmax Balkans", url: "https://newsmaxbalkans.al/rajon/lajme" },
-    { name: "Vox Albania Rajon", url: "https://vox-al.com/category/rajon/" }
+    { name: "Newsmax Balkans", url: "https://newsmaxbalkans.al/feed/" },
+    { name: "Vox Albania Rajon", url: "https://vox-al.com/category/rajon/feed/" },
+    { name: "Telegrafi Rajoni", url: "https://telegrafi.com/lajme/rajoni/feed/" },
+    { name: "Koha Rajoni", url: "https://www.koha.net/arberi/rss" }
   ]
 };
 
@@ -91,7 +93,7 @@ const TREND_RULES = {
       "futboll", "basketboll", "tenis", "golf", "voleyboll", "handboll",
       "olimpiad", "kupa", "ligë", "ligës", "ndeshje", "gol", "gola",
       "fitore", "humbje", "barazim", "kampionat", "transferim", "transferimet",
-      "lojtar", " trajner", "stadium", "golashënues", "superligë", "champions",
+      "lojtar", "trajner", "stadium", "golashënues", "superligë", "champions",
       "europa league", "world cup", "fifa", "uefa", "nba", "nfl", "f1"
     ]
   },
@@ -215,9 +217,7 @@ async function fetchSource(src) {
 }
 
 const now = Date.now();
-
-// 12 orë
-const maxAgeMs = 12 * 60 * 60 * 1000;
+const maxAgeMs = 24 * 60 * 60 * 1000; // 24 orë
 const cutoff = now - maxAgeMs;
 
 const result = {
