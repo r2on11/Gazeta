@@ -41,8 +41,22 @@ body.has-install{padding-bottom:96px}
 .banner{display:flex;align-items:center;gap:10px;margin:10px 0 16px;padding:12px 16px;border-radius:12px;background:var(--card);background:color-mix(in srgb,var(--accent) 9%,var(--card));border-left:4px solid var(--accent);font-size:15px;font-weight:500;font-style:italic;color:var(--text)}
 input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:16px}
 main{max-width:900px;margin:0 auto;padding:8px 16px 32px}
-h2{display:flex;align-items:center;gap:10px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:24px 0 12px}
+h2{display:flex;align-items:center;gap:10px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:20px 0 12px}
 h2::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* Shiriti i kategorive direkt mbi gazetat */
+.cat-bar{display:flex;align-items:center;gap:10px;margin:16px 0 12px}
+.cat-bar::after{content:"";flex:1;height:1px;background:var(--line)}
+.cat-tabs{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cat-tab{position:relative;border:0;background:transparent;padding:4px 2px;font-family:inherit;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text);opacity:.38;cursor:pointer;transition:opacity .16s ease,color .16s ease;-webkit-tap-highlight-color:transparent}
+.cat-tab:hover{opacity:.75}
+.cat-tab:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.cat-tab.on{opacity:1;color:var(--text)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cat-tab.on{color:#fff}}
+:root[data-theme="dark"] .cat-tab.on{color:#fff}
+.cat-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--accent)}
+.cat-sep{font-size:12px;color:var(--muted);opacity:.35;user-select:none}
+
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 a.card{--h:0;--bd:hsl(var(--h) 55% 84%);position:relative;display:flex;align-items:center;gap:10px;height:68px;min-width:0;padding:12px 40px 12px 12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;text-decoration:none;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) a.card{--bd:hsl(var(--h) 30% 30%)}}
@@ -65,18 +79,10 @@ body{overflow-wrap:break-word}
 img,video,canvas,svg,iframe,embed,object{max-width:100%;height:auto}
 iframe,embed,object,video{display:block}
 
-.cat-row{--hh:clamp(48px,12vw,56px);display:flex;align-items:stretch;gap:8px;margin:10px 0 0;width:100%}
-.cat{flex:1 1 0;min-width:0;height:var(--hh);padding:0 6px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden;line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s ease,transform .1s ease,background .15s ease;-webkit-tap-highlight-color:transparent}
-.cat-ico{flex:none;font-size:clamp(22px,6.4vw,28px);line-height:1}
-.cat-lbl{min-width:0;font-size:clamp(13px,3.7vw,15px);font-weight:700;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cat:active{transform:scale(.95)}
-.cat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.cat.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card));box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
-.search{flex:2.4 1 0;min-width:0;position:relative;display:flex;align-items:center}
+/* Kërkimi i fshehur për momentin: hiq display:none që ta kthesh */
+.search{display:none;position:relative;align-items:center;margin-top:10px}
 .search span{position:absolute;left:12px;font-size:16px;pointer-events:none;opacity:.7}
-.search input{height:var(--hh);padding:0 12px 0 36px}
-/* Kërkimi i fshehur për momentin: hiq këtë rresht që ta kthesh */
-.search{display:none}
+.search input{height:46px;padding:0 12px 0 36px}
 
 /* Butoni i motit: identik në përmasa me topin dhe diellin/hënën */
 .weather-pill{flex:none;width:42px;height:42px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;cursor:pointer;display:grid;place-items:center;position:relative;-webkit-tap-highlight-color:transparent;transition:border-color .15s ease,transform .12s ease,background .15s ease}
@@ -176,8 +182,8 @@ body.modal-open{overflow:hidden}
 .news-link-arrow{font-size:14px;line-height:1}
 
 @media (max-width:600px){
-  header{padding:18px 8px 8px}
-  main{padding:8px 8px 32px}
+  header{padding:18px 8px 4px}
+  main{padding:4px 8px 32px}
   .fuel-card{margin:10px 0 0}
   .news-link{margin:10px 0 0;padding:10px 12px}
 }
@@ -243,7 +249,8 @@ details.league[open]>summary::after{transform:rotate(90deg)}
   html,body{overflow-x:hidden}
   body{font-size:16px;line-height:1.45}
   .banner,.empty{font-size:16px}
-  h2{font-size:16px}
+  h2{font-size:14px}
+  .cat-tab{font-size:14px}
   input{min-height:44px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}
   .name{font-size:16px}
@@ -292,15 +299,10 @@ details.league[open]>summary::after{transform:rotate(90deg)}
     </span>
   </a>
 
-  <div class="cat-row">
-    <button class="cat" data-f="XK" type="button" aria-label="Kosova" aria-pressed="false" title="Kosova"><span class="cat-ico" aria-hidden="true">🇽🇰</span><span class="cat-lbl">Kosova</span></button>
-    <button class="cat" data-f="AL" type="button" aria-label="Shqipëria" aria-pressed="false" title="Shqipëria"><span class="cat-ico" aria-hidden="true">🇦🇱</span><span class="cat-lbl">Shqipëria</span></button>
-    <button class="cat" data-f="SB" type="button" aria-label="Showbiz" aria-pressed="false" title="Showbiz"><span class="cat-ico" aria-hidden="true">💃</span><span class="cat-lbl">Showbiz</span></button>
-    <label class="search">
-      <span aria-hidden="true">🔍</span>
-      <input id="q" type="search" placeholder="Kërko…" aria-label="Kërko gazetën" autocomplete="off">
-    </label>
-  </div>
+  <label class="search">
+    <span aria-hidden="true">🔍</span>
+    <input id="q" type="search" placeholder="Kërko…" aria-label="Kërko gazetën" autocomplete="off">
+  </label>
 
 </header>
 
@@ -475,13 +477,9 @@ function logoUrl(domain){
 /* Livescore */
 var CACHE_MINUTES=2;
 var CACHE_KEY="livescoreCacheV7";
-/* ESPN: API publike, pa çelës dhe pa regjistrim */
 var ESPN="https://site.api.espn.com/apis/site/v2/sports/soccer/";
 var EV={};
 
-/* [slug ESPN, emri, shteti, tier]. Tier 1 = kombëtaret (Kupa e Botës, kualifikueset, Euro, Nations League...), 2 = 5 ligat kryesore + kupat evropiane,
-   3 = ligat e dyta/kupat/Shqipëria, 4 = të tjerat. Brenda tier-it 3 dhe 4 renditet sipas numrit të ndeshjeve (më shumë = më lart),
-   tier 1 dhe 2 sipas radhës këtu. Nëse një slug nuk ekziston në ESPN, thjesht anashkalohet. */
 var LEAGUES=[
   ["fifa.world","Kupa e Botës","",1],
   ["fifa.worldq.uefa","Kualifikueset e Botërorit","Evropë",1],
@@ -541,15 +539,11 @@ function leagueTitle(info){
 
 var TOP_GROUP={title:"⭐ TOP Ndeshje"};
 
-/* TOP Ndeshje: çdo ndeshje ku luan një nga këta ekipe (klube evropiane + kombëtare).
-   Alternativat ndahen me | . Shto ose hiq emra lirisht. */
 var TOP_TEAMS=[
-  /* klube */
   "real madrid","barcelona","atletico madrid","ac milan","inter milan|internazionale","juventus","napoli","roma|as roma","atalanta",
   "manchester city|man city","manchester united|man united","liverpool","chelsea","arsenal","newcastle","tottenham","aston villa",
   "bayern","dortmund","leverkusen","rb leipzig|leipzig","paris saint-germain|paris saint germain|psg|paris sg","marseille",
   "benfica","porto|fc porto","sporting cp|sporting lisbon","ajax","galatasaray","fenerbahce",
-  /* kombëtare */
   "argentina","brazil","france","england","spain","portugal","germany","netherlands","italy","belgium","croatia","uruguay",
   "colombia","morocco","senegal","japan","united states|usa","mexico","switzerland","denmark","albania","kosovo"
 ];
@@ -562,7 +556,6 @@ var TOP_RE=TOP_TEAMS.map(function(k){
   return new RegExp("(^|[^a-z])("+k.split("|").map(escRe).join("|")+")([^a-z]|$)");
 });
 
-/* Anashkalo ekipet rezervë, të rinjtë dhe femrat */
 var TOP_EXCLUDE=/(^|[^a-z0-9])(u-?\s?\d{2}|women|womens|w)([^a-z0-9]|$)|\(w\)|reserves|castilla|youth|( ii| b)$/;
 
 function esc(s){
@@ -964,7 +957,6 @@ function renderLivescore(silent){
     });
   });
 
-  /* Një kërkesë me afat kohor dhe një provë të dytë; ruan shkakun e dështimit */
   function getJob(j,tries){
     var ctl=("AbortController" in window)?new AbortController():null;
     var to=setTimeout(function(){if(ctl)ctl.abort();},12000);
@@ -982,7 +974,6 @@ function renderLivescore(silent){
       });
   }
 
-  /* Maksimumi 6 kërkesa njëkohësisht që ESPN të mos i bllokojë */
   function runPool(list,limit){
     var out=new Array(list.length),next=0;
     function worker(){
@@ -1028,7 +1019,6 @@ function renderLivescore(silent){
       EV=oldEV;
 
       if(!silent){
-        var why=(results.filter(function(r){return r.reason})[0]||{}).reason||"";
         main.innerHTML=
           '<div class="empty" style="display:block">'+
           'Nuk u mundën të ngarkohen rezultatet. Provo përsëri pas pak minutash.'+
@@ -1037,7 +1027,6 @@ function renderLivescore(silent){
       return;
     }
 
-    /* Nëse nuk ka asgjë brenda 24 orëve, shfaq ndeshjet e radhës nga të dhënat e marra */
     if(!Object.keys(groups).length&&upcoming.length){
       fallback=true;
       upcoming.forEach(function(e){addToGroups(groups,e,false);});
@@ -1117,8 +1106,14 @@ function renderLivescore(silent){
 }
 
 document.getElementById("main").addEventListener("click",function(e){
-  var favButton=e.target.closest(".fav-btn");
+  var catTab=e.target.closest(".cat-tab");
+  if(catTab){
+    var f=catTab.dataset.f;
+    setFilter(filter===f?"all":f);
+    return;
+  }
 
+  var favButton=e.target.closest(".fav-btn");
   if(favButton){
     e.preventDefault();
     e.stopPropagation();
@@ -1126,7 +1121,6 @@ document.getElementById("main").addEventListener("click",function(e){
   }
 });
 
-/* Hap/mbyll detajet e ndeshjes brenda dritares së livescore */
 document.getElementById("lsBody").addEventListener("click",function(e){
   var matchButton=e.target.closest(".match-button");
 
@@ -1150,8 +1144,26 @@ document.getElementById("lsBody").addEventListener("click",function(e){
   loadMatchDetails(match.dataset.event,details);
 });
 
+function categoryTabsHtml(activeCat){
+  var cats=[
+    ["XK","Kosova"],
+    ["AL","Shqipëria"],
+    ["SB","Showbiz"]
+  ];
+
+  return '<div class="cat-bar" role="tablist" aria-label="Kategoritë e gazetave">'+
+    '<div class="cat-tabs">'+
+      cats.map(function(c,idx){
+        var isOn=activeCat===c[0];
+        return (idx>0?'<span class="cat-sep" aria-hidden="true">·</span>':'')+
+          '<button class="cat-tab'+(isOn?' on':'')+'" type="button" data-f="'+c[0]+'" role="tab" aria-selected="'+isOn+'">'+c[1]+'</button>';
+      }).join("")+
+    '</div>'+
+  '</div>';
+}
+
 function render(){
-  var main=document.getElementById("main"),html="",shown=0;
+  var main=document.getElementById("main"),html="",shown=0,tabsAdded=false;
 
   ["FV","XK","AL","SB"].forEach(function(g){
     if(filter!=="all"&&filter!==g&&!(g==="FV"&&filter==="XK"))return;
@@ -1166,10 +1178,27 @@ function render(){
       return s[2]===g&&matchesSearch;
     });
 
-    if(!items.length)return;
+    if(!items.length){
+      /* Nëse një kategori e selektuar nuk ka rezultate (p.sh. nga kërkimi), prapë shfaq shiritin e kategorive që përdoruesi të mund ta ndërrojë */
+      if(filter===g&&!tabsAdded){
+        html+=categoryTabsHtml(filter);
+        tabsAdded=true;
+      }
+      return;
+    }
+
     shown+=items.length;
 
-    html+='<h2>'+G[g]+'</h2><div class="grid">'+items.map(function(s){
+    if(g==="FV"){
+      html+='<h2>'+G[g]+'</h2>';
+    }else if(!tabsAdded){
+      html+=categoryTabsHtml(filter==="all"?g:filter);
+      tabsAdded=true;
+    }else{
+      html+='<h2>'+G[g]+'</h2>';
+    }
+
+    html+='<div class="grid">'+items.map(function(s){
       var h=hue(s[0]);
       var fav=isFavorite(s[1]);
 
@@ -1207,32 +1236,15 @@ window.addEventListener("resize",function(){
 
 document.getElementById("q").addEventListener("input",function(e){
   term=e.target.value.trim().toLowerCase();
-
   render();
 });
 
 var liveToggle=document.getElementById("liveToggle");
-var catBtns=[].slice.call(document.querySelectorAll(".cat"));
-
-function markFilter(f){
-  catBtns.forEach(function(b){
-    var on=b.dataset.f===f;
-    b.classList.toggle("on",on);
-    b.setAttribute("aria-pressed",on?"true":"false");
-  });
-}
 
 function setFilter(f){
   filter=f;
-  markFilter(f);
   render();
 }
-
-catBtns.forEach(function(b){
-  b.addEventListener("click",function(){
-    setFilter(filter===b.dataset.f?"all":b.dataset.f);
-  });
-});
 
 /* Livescore: hapet si dritare modale, si moti dhe ari */
 var lsModal=document.getElementById("liveModal"),
@@ -1800,7 +1812,6 @@ function hideInstallBar(){
 
 var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 
-/* Android / Chrome: një klik e instalon */
 window.addEventListener("beforeinstallprompt",function(e){
   e.preventDefault();
   installPrompt=e;
@@ -1819,7 +1830,6 @@ installBtn.addEventListener("click",function(){
   });
 });
 
-/* iPhone: Apple nuk lejon instalim me një klik, ndaj tregohet udhëzimi */
 if(isIOS&&!isStandalone()){
   installBtn.hidden=true;
   installHint.textContent="Shtyp Share (katrori me shigjetë), pastaj “Add to Home Screen”.";
