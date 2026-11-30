@@ -1032,7 +1032,6 @@ function renderLivescore(silent){
         main.innerHTML=
           '<div class="empty" style="display:block">'+
           'Nuk u mundën të ngarkohen rezultatet. Provo përsëri pas pak minutash.'+
-          (why?'<br><small>Shkaku: '+esc(why)+' ('+(location.protocol==="file:"?"faqja hapet nga skedari":location.host)+')</small>':'')+
           '</div>';
       }
       return;
@@ -1076,12 +1075,10 @@ function renderLivescore(silent){
       html=
         '<div class="empty" style="display:block">'+
         'Nuk ka ndeshje live apo ndeshje brenda 24 orëve të ardhshme.'+
-        '<br><small>Burime të ngarkuara: '+ok+'/'+results.length+' · ndeshje të gjetura: '+found+'</small>'+
         '</div>';
     }else if(ok<results.length/2){
       html+=
         '<div class="empty" style="display:block;padding:10px 0;font-size:12px">'+
-        'Disa burime nuk u ngarkuan ('+ok+'/'+results.length+'). Lista mund të jetë e paplotë.'+
         '</div>';
     }
 
