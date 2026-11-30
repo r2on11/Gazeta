@@ -236,6 +236,7 @@ window.renderGold=function(){
     if(document.hidden||!data)return;
     var ae=document.activeElement;
     if(ae&&(ae.id==='gW'||ae.id==='gK'))return;
+    try{localStorage.removeItem(CK);}catch(e){}
     loadData().then(function(d){
       if(filter!=="GD")return;
       data=d;
