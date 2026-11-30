@@ -958,10 +958,10 @@ function renderLivescore(silent){
   if(new Date().getUTCHours()<3)days.unshift(dayText(-1));
 
   var jobs=[];
-  /* Një kërkesë për ligë, me interval datash (më pak kërkesa se një për ditë) */
-  var range=days[0]+(days.length>1?"-"+days[days.length-1]:"");
   LEAGUES.forEach(function(l){
-    jobs.push({slug:l[0],url:ESPN+l[0]+"/scoreboard?limit=300&dates="+range});
+    days.forEach(function(d){
+      jobs.push({slug:l[0],url:ESPN+l[0]+"/scoreboard?limit=100&dates="+d});
+    });
   });
 
   Promise.all(jobs.map(function(j){
