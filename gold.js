@@ -157,7 +157,6 @@ function paint(box){
 
   '<div class="gold-box">'+
     '<div class="gold-row"><span>🪙 Çmimi i lirës<br><small class="gold-sub">7.2 g × 21K</small></span><b>'+eur(lira)+'</b></div>'+
-    '<div class="gold-sub">Formula: gram 24K × 7.2 × 21/24</div>'+
   '</div>'+
 
   '<div class="gold-box">'+
