@@ -45,7 +45,6 @@ const FEEDS = {
     { name: "Koha Sport", url: "https://www.koha.net/sport/rss" },
     { name: "Insajderi Sport", url: "https://insajderi.org/sport/feed/" },
     { name: "Top Channel Sport", url: "https://top-channel.tv/sport/feed/" },
-    { name: "BalkanWeb Sport", url: "https://www.balkanweb.com/sport/feed/" },
     { name: "Lajme.mk Sport", url: "https://lajme.mk/rss/category/SPORT" }
   ],
 
