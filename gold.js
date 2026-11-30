@@ -1,1 +1,172 @@
+/* Gold tab: çmimi i arit në EUR, grafiku dhe llogaritësi */
+(function(){
+var OZ=31.1034768,CK="goldCacheV1",TTL=10*60*1000,range=30,data=null;
+
+var css=
+".gold-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}"+
+".gold-big{font-size:30px;font-weight:700;line-height:1.1}"+
+".gold-sub{font-size:13px;color:var(--muted);margin-top:4px}"+
+".gold-up{color:#12a150}.gold-down{color:#e11d2e}"+
+".gold-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;padding:6px 0}"+
+".gold-row b{font-size:17px}"+
+".gold-tabs{display:flex;gap:8px;margin:10px 0 4px}"+
+".gold-tab{flex:1;min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:14px;cursor:pointer}"+
+".gold-tab.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}"+
+".gold-chart svg{display:block;width:100%;height:auto}"+
+".gold-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}"+
+".gold-fields label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}"+
+".gold-fields select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:16px}"+
+".gold-total{font-size:26px;font-weight:700;color:var(--accent)}"+
+".gold-btn{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:14px;cursor:pointer}";
+var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+
+function fmt(n,d){
+  d=d==null?2:d;
+  try{return n.toLocaleString("sq-AL",{minimumFractionDigits:d,maximumFractionDigits:d});}
+  catch(e){return n.toFixed(d);}
+}
+function eur(n,d){return fmt(n,d)+" €";}
+
+function okJson(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}
+
+/* Kurse ditore XAU→EUR/USD (pa çelës) */
+function dayRate(v){
+  var a="https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@"+v+"/v1/currencies/xau.json";
+  var b="https://"+v+".currency-api.pages.dev/v1/currencies/xau.json";
+  return fetch(a).then(okJson).catch(function(){return fetch(b).then(okJson);})
+    .then(function(j){return {eur:j.xau.eur,usd:j.xau.usd,date:j.date};});
+}
+
+function loadData(){
+  try{
+    var c=JSON.parse(localStorage.getItem(CK)||"null");
+    if(c&&Date.now()-c.time<TTL)return Promise.resolve(c);
+  }catch(e){}
+
+  var days=[];
+  for(var i=30;i>=1;i--)days.push(new Date(Date.now()-i*864e5).toISOString().slice(0,10));
+
+  var latest=dayRate("latest");
+  var live=fetch("https://api.gold-api.com/price/XAU").then(okJson).then(function(j){return j.price;}).catch(function(){return null;});
+  var hist=Promise.all(days.map(function(d){
+    return dayRate(d).then(function(r){return {d:d,v:r.eur};}).catch(function(){return null;});
+  }));
+
+  return Promise.all([latest,live,hist]).then(function(r){
+    var l=r[0],usdLive=r[1];
+    var price=l.eur,src="kurs ditor";
+    if(usdLive&&l.usd){price=usdLive*(l.eur/l.usd);src="live";}
+    var h=r[2].filter(Boolean);
+    h.push({d:new Date().toISOString().slice(0,10),v:price});
+    var out={time:Date.now(),eurOz:price,src:src,hist:h};
+    try{localStorage.setItem(CK,JSON.stringify(out));}catch(e){}
+    return out;
+  });
+}
+
+function chartSvg(pts){
+  var W=600,H=220,pl=8,pr=8,pt=14,pb=26;
+  var vs=pts.map(function(p){return p.v/OZ;});
+  var mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs);
+  if(mx-mn<0.01){mx+=0.5;mn-=0.5;}
+  var pad=(mx-mn)*0.1;mn-=pad;mx+=pad;
+  function x(i){return pl+(W-pl-pr)*(pts.length>1?i/(pts.length-1):0);}
+  function y(v){return pt+(H-pt-pb)*(1-(v-mn)/(mx-mn));}
+  var line=vs.map(function(v,i){return (i?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1);}).join(" ");
+  var area=line+" L"+x(vs.length-1).toFixed(1)+","+(H-pb)+" L"+x(0).toFixed(1)+","+(H-pb)+" Z";
+  var up=vs[vs.length-1]>=vs[0];
+  var col=up?"#12a150":"#e11d2e";
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafiku i çmimit të arit">';
+  for(var g=0;g<4;g++){
+    var gy=pt+(H-pt-pb)*g/3;
+    var gv=mx-(mx-mn)*g/3;
+    s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--line)" stroke-width="1"/>';
+    s+='<text x="'+(W-pr)+'" y="'+(gy-3)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+fmt(gv,1)+'</text>';
+  }
+  s+='<path d="'+area+'" fill="'+col+'" opacity=".12"/>';
+  s+='<path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  s+='<circle cx="'+x(vs.length-1)+'" cy="'+y(vs[vs.length-1])+'" r="4" fill="'+col+'"/>';
+  function dl(d){var p=d.split("-");return p[2]+"/"+p[1];}
+  s+='<text x="'+pl+'" y="'+(H-8)+'" font-size="11" fill="var(--muted)">'+dl(pts[0].d)+'</text>';
+  s+='<text x="'+(W-pr)+'" y="'+(H-8)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+dl(pts[pts.length-1].d)+'</text>';
+  return s+'</svg>';
+}
+
+function paint(box){
+  var g24=data.eurOz/OZ;
+  var pts=data.hist.slice(-(range+1));
+  var first=pts[0].v,last=pts[pts.length-1].v;
+  var chg=(last-first)/first*100;
+  var lira=7.2*21/24*g24;
+
+  box.innerHTML=
+  '<div class="gold-box">'+
+    '<div class="gold-sub">Ari (XAU) · 1 ons troy</div>'+
+    '<div class="gold-big">'+eur(data.eurOz)+'</div>'+
+    '<div class="gold-sub">'+eur(g24)+' për gram 24K · '+(data.src==="live"?"çmim live":"kurs ditor")+'</div>'+
+    '<div class="gold-tabs">'+
+      '<button class="gold-tab'+(range===7?' on':'')+'" data-r="7" type="button">7 ditë</button>'+
+      '<button class="gold-tab'+(range===30?' on':'')+'" data-r="30" type="button">30 ditë</button>'+
+    '</div>'+
+    '<div class="gold-chart">'+chartSvg(pts)+'</div>'+
+    '<div class="gold-sub">Gram 24K, '+range+' ditët e fundit: <b class="'+(chg>=0?'gold-up':'gold-down')+'">'+(chg>=0?'+':'')+fmt(chg,2)+'%</b></div>'+
+  '</div>'+
+
+  '<div class="gold-box">'+
+    '<div class="gold-row"><span>🪙 Çmimi i lirës<br><small class="gold-sub">7.2 g × 21K</small></span><b id="liraPrice">'+eur(lira)+'</b></div>'+
+    '<div class="gold-sub">Formula: çmimi i arit (gram 24K) × 7.2 × 21/24</div>'+
+  '</div>'+
+
+  '<div class="gold-box">'+
+    '<div class="gold-row"><b>Llogarit arin</b><button class="gold-btn" id="useLira" type="button">Lira</button></div>'+
+    '<div class="gold-fields">'+
+      '<label>Pesha (gram)<input id="gW" type="number" inputmode="decimal" min="0" step="0.01" value="10"></label>'+
+      '<label>Karatët<select id="gK">'+
+        [8,9,10,14,18,21,22,24].map(function(k){return '<option value="'+k+'"'+(k===18?' selected':'')+'>'+k+'K</option>';}).join("")+
+      '</select></label>'+
+    '</div>'+
+    '<div class="gold-sub" id="gPer"></div>'+
+    '<div class="gold-total" id="gTot"></div>'+
+  '</div>';
+
+  function calc(){
+    var w=parseFloat(String(document.getElementById("gW").value).replace(",","."))||0;
+    var k=parseInt(document.getElementById("gK").value,10);
+    var per=g24*k/24;
+    document.getElementById("gPer").textContent=eur(per)+" për gram "+k+"K";
+    document.getElementById("gTot").textContent=eur(per*w);
+  }
+  document.getElementById("gW").addEventListener("input",calc);
+  document.getElementById("gK").addEventListener("change",calc);
+  document.getElementById("useLira").addEventListener("click",function(){
+    document.getElementById("gW").value="7.2";
+    document.getElementById("gK").value="21";
+    calc();
+  });
+  [].forEach.call(box.querySelectorAll(".gold-tab"),function(b){
+    b.addEventListener("click",function(){
+      range=parseInt(b.dataset.r,10);
+      var w=document.getElementById("gW").value,k=document.getElementById("gK").value;
+      paint(box);
+      document.getElementById("gW").value=w;
+      document.getElementById("gK").value=k;
+      calc();
+    });
+  });
+  calc();
+}
+
+window.renderGold=function(){
+  var main=document.getElementById("main");
+  main.innerHTML='<h2>Ari</h2><div id="goldBox"><div class="empty" style="display:block">Duke ngarkuar çmimin e arit…</div></div>';
+  loadData().then(function(d){
+    if(filter!=="GD")return;
+    data=d;
+    paint(document.getElementById("goldBox"));
+  }).catch(function(){
+    if(filter!=="GD")return;
+    document.getElementById("goldBox").innerHTML='<div class="empty" style="display:block">Nuk u ngarkua çmimi i arit. Provo përsëri pas pak.</div>';
+  });
+};
+})();
 
