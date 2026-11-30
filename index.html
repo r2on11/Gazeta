@@ -25,7 +25,7 @@ header{padding:20px 16px 8px;max-width:900px;margin:0 auto}
 h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:30px;font-weight:700;letter-spacing:-.5px}
 h1 span{color:var(--accent)}
 h1 a{color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.theme-toggle{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:18px;cursor:pointer}
+.theme-toggle{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:18px;cursor:pointer;display:grid;place-items:center;padding:0;-webkit-tap-highlight-color:transparent}
 .install-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:70;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);animation:barUp .35s ease-out}
 .install-bar[hidden]{display:none}
 @keyframes barUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
@@ -36,7 +36,7 @@ h1 a{color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-col
 .install-go[hidden]{display:none}
 .install-close{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
 body.has-install{padding-bottom:96px}
-.header-actions{display:flex;gap:8px;flex:none}
+.header-actions{display:flex;gap:8px;flex:none;align-items:center}
 .theme-toggle.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}
 .banner{display:flex;align-items:center;gap:10px;margin:10px 0 16px;padding:12px 16px;border-radius:12px;background:var(--card);background:color-mix(in srgb,var(--accent) 9%,var(--card));border-left:4px solid var(--accent);font-size:15px;font-weight:500;font-style:italic;color:var(--text)}
 input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:16px}
@@ -65,8 +65,7 @@ body{overflow-wrap:break-word}
 img,video,canvas,svg,iframe,embed,object{max-width:100%;height:auto}
 iframe,embed,object,video{display:block}
 
-
-.cat-row{--hh:clamp(48px,12vw,56px);display:flex;align-items:stretch;gap:8px;margin:12px 0 0;width:100%}
+.cat-row{--hh:clamp(48px,12vw,56px);display:flex;align-items:stretch;gap:8px;margin:10px 0 0;width:100%}
 .cat{flex:1 1 0;min-width:0;height:var(--hh);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;display:grid;place-items:center;font-size:clamp(24px,7vw,30px);line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s ease,transform .1s ease}
 .cat:active{transform:scale(.95)}
 .cat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -76,33 +75,94 @@ iframe,embed,object,video{display:block}
 .search input{height:var(--hh);padding:0 12px 0 36px}
 /* Kërkimi i fshehur për momentin: hiq këtë rresht që ta kthesh */
 .search{display:none}
-.header-actions{align-items:center}
-.weather-pill{flex:none;height:34px;min-width:52px;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-.weather-pill:active{transform:scale(.96)}
-.fuel-card{max-width:900px;margin:12px auto 0;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.fuel-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.fuel-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:10px 6px;border-radius:12px;background:color-mix(in srgb,var(--tc) 10%,var(--card));text-align:center}
-.fuel-ico{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:color-mix(in srgb,var(--tc) 18%,var(--card))}
+
+/* Butoni i motit: identik në përmasa me topin dhe diellin/hënën */
+.weather-pill{flex:none;width:42px;height:42px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;cursor:pointer;display:grid;place-items:center;position:relative;-webkit-tap-highlight-color:transparent;transition:border-color .15s ease,transform .12s ease,background .15s ease}
+@media (hover:hover){.weather-pill:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}}
+.weather-pill:active{transform:scale(.95)}
+.weather-pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.weather-pill-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:1px}
+.weather-ico{font-size:16px;line-height:1}
+.weather-mini-temp{font-size:10px;font-weight:800;letter-spacing:-.3px;color:var(--text)}
+
+/* Dritarja e motit (modal / sheet) */
+.w-backdrop{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.48);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;animation:wFadeIn .18s ease-out}
+.w-backdrop[hidden]{display:none}
+@keyframes wFadeIn{from{opacity:0}to{opacity:1}}
+.w-modal{width:100%;max-width:410px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.28);overflow:hidden;animation:wPopIn .22s cubic-bezier(.2,.9,.3,1)}
+@keyframes wPopIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.w-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 11%,var(--card)),var(--card) 70%)}
+.w-place-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.w-place{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:700;line-height:1.2}
+.w-coords{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.w-sub{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+.w-close{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;cursor:pointer;display:grid;place-items:center}
+.w-close:active{transform:scale(.95)}
+.w-body{padding:16px 18px 18px}
+.w-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--accent) 7%,var(--bg));border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line))}
+.w-hero-left{display:flex;align-items:center;gap:12px}
+.w-hero-ico{font-size:42px;line-height:1}
+.w-hero-temp{font-size:36px;font-weight:800;line-height:1.05;letter-spacing:-1px}
+.w-hero-desc{font-size:13.5px;font-weight:600;color:var(--text);margin-top:2px}
+.w-hero-feels{font-size:12px;color:var(--muted);margin-top:2px}
+.w-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.w-stat{padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.w-stat-lbl{font-size:11px;color:var(--muted)}
+.w-stat-val{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.w-loc-box{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.w-loc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted)}
+.w-loc-form{display:flex;gap:6px}
+.w-loc-input{flex:1;min-width:0;min-height:36px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px}
+.w-loc-save{flex:none;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer}
+.w-loc-save:active{transform:scale(.96)}
+.w-actions{display:flex;gap:8px;margin-top:14px}
+.w-btn{flex:1;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.w-btn.primary{border:0;background:var(--accent);color:#fff}
+.w-btn:active{transform:scale(.97)}
+
+/* Karburantet: pak më të gjera dhe më kompakte në lartësi */
+.fuel-card{max-width:900px;margin:10px auto 0;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.fuel-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fuel-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:7px 6px;border-radius:11px;background:color-mix(in srgb,var(--tc) 10%,var(--card));text-align:center}
+.fuel-ico{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--tc);background:color-mix(in srgb,var(--tc) 16%,var(--card))}
+.fuel-ico svg{width:16px;height:16px;display:block}
 .fuel-txt{min-width:0;width:100%}
-.fuel-lbl{font-size:11px;color:var(--muted);line-height:1.15;margin-bottom:1px}
-.fuel-val{font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap}
-.fuel-val.two{font-size:12px;line-height:1.25}
+.fuel-lbl{font-size:11px;color:var(--muted);line-height:1.1;margin-bottom:1px}
+.fuel-val{font-size:14px;font-weight:700;line-height:1.15;white-space:nowrap}
+.fuel-val.two{font-size:11.5px;line-height:1.2}
 .fuel-val small{font-size:9px;font-weight:600;color:var(--muted);margin-right:1px}
-.fuel-foot{font-size:10px;color:var(--muted);text-align:center;margin:6px 0 0}
-@media (max-width:600px){
-  .fuel-card{margin:12px 16px 0}
-  .fuel-grid{grid-template-columns:repeat(2,1fr);gap:6px}
-  .fuel-tile{padding:8px 6px}
-  .fuel-val{font-size:14px}
+.fuel-foot{font-size:10px;color:var(--muted);text-align:center;margin:5px 0 0;line-height:1.2}
+
+/* Butoni "Lajmet kryesore" me stil gazete (newspaper action button) */
+.news-link{position:relative;max-width:900px;margin:10px auto 0;padding:11px 14px;display:flex;align-items:center;gap:12px;background:linear-gradient(to right,color-mix(in srgb,var(--accent) 8%,var(--card)),var(--card) 32%);border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line));border-left:4px solid var(--accent);border-radius:14px;text-decoration:none;color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.05);cursor:pointer;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease,background .14s ease;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){
+  .news-link:hover{transform:translateY(-1px);border-color:var(--accent);box-shadow:0 4px 12px rgba(0,0,0,.08);background:linear-gradient(to right,color-mix(in srgb,var(--accent) 13%,var(--card)),var(--card) 38%)}
 }
-@media (max-width:380px){h1{font-size:26px}}
-.news-link{max-width:900px;margin:10px auto 0;padding:12px 14px;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;text-decoration:none;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.04);-webkit-tap-highlight-color:transparent}
-.news-link:active{transform:scale(.98)}
+.news-link:active{transform:scale(.985);box-shadow:0 1px 3px rgba(0,0,0,.05)}
 .news-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.news-link-icon{flex:none;font-size:22px;line-height:1}
-.news-link-text{flex:1;min-width:0;display:flex;align-items:center;line-height:1.3}
-.news-link-text b{font-size:15px;font-weight:600}
-.news-link-arrow{flex:none;color:var(--muted);font-size:22px;line-height:1}
+.news-link-badge{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 24%,transparent)}
+.news-link-badge svg{width:19px;height:19px;display:block}
+.news-link-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.2}
+.news-link-kicker{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.news-link-text b{font-family:Georgia,"Times New Roman",serif;font-size:16px;font-weight:700;letter-spacing:-.2px}
+.news-link-cta{flex:none;display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.news-link-arrow{font-size:14px;line-height:1}
+
+@media (max-width:600px){
+  header{padding:18px 8px 8px}
+  main{padding:8px 8px 32px}
+  .fuel-card{margin:10px 0 0}
+  .fuel-grid{grid-template-columns:repeat(2,1fr);gap:6px}
+  .fuel-tile{padding:7px 6px}
+  .fuel-val{font-size:14px}
+  .news-link{margin:10px 0 0;padding:10px 12px}
+}
+@media (max-width:380px){
+  h1{font-size:26px}
+  .news-link-text b{font-size:15px}
+  .news-link-cta{padding:6px 8px;font-size:11.5px}
+}
+
 .rec{flex:none;position:relative;width:28px;height:28px;margin:-6px -4px -6px -8px;padding:0;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .rec::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent);animation:recPulse 2.8s ease-in-out infinite}
 .rec::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;border:2px solid var(--accent);opacity:0;animation:recRing 2.8s ease-out infinite}
@@ -156,7 +216,6 @@ details.league[open]>summary::after{transform:rotate(90deg)}
   .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}
   .name{font-size:16px}
   .name.long{font-size:14px}
-  .news-link{margin:10px 16px 0}
   .match-teams{font-size:16px}
   .match-score{font-size:17px}
 }
@@ -168,20 +227,36 @@ details.league[open]>summary::after{transform:rotate(90deg)}
   <div class="header-top">
     <h1><a href="./" id="home" aria-label="Gazeta Shqip, faqja kryesore">Gazeta <span>Shqip</span></a></h1>
     <div class="header-actions">
-      <button class="weather-pill" id="weatherRefresh" type="button" aria-label="Moti, prek për ta përditësuar"><span id="weatherTemp">–°C</span></button>
+      <button class="weather-pill" id="weatherBtn" type="button" aria-label="Moti, hap detajet" aria-haspopup="dialog" aria-expanded="false">
+        <span class="weather-pill-inner">
+          <span class="weather-ico" id="weatherIco" aria-hidden="true">🌡️</span>
+          <span class="weather-mini-temp" id="weatherTemp">–°</span>
+        </span>
+      </button>
       <button class="theme-toggle" id="liveToggle" type="button" aria-label="Livescore" aria-pressed="false" title="Livescore">⚽</button>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ndrysho temën">🌙</button>
     </div>
   </div>
-  
-   <div class="fuel-card" id="fuelMini" aria-live="polite"></div>
-  
-  <a class="news-link" href="lajmet.html">
-    <span class="news-link-icon" aria-hidden="true">📰</span>
+
+  <div class="fuel-card" id="fuelMini" aria-live="polite"></div>
+
+  <a class="news-link" href="lajmet.html" role="button" aria-label="Hap faqen Lajmet kryesore">
+    <span class="news-link-badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
+        <path d="M10 6h8"/>
+        <path d="M10 10h8"/>
+        <path d="M10 14h5"/>
+      </svg>
+    </span>
     <span class="news-link-text">
+      <span class="news-link-kicker">Edicioni i ditës</span>
       <b>Lajmet kryesore</b>
     </span>
-    <span class="news-link-arrow" aria-hidden="true">›</span>
+    <span class="news-link-cta" aria-hidden="true">
+      <span>Lexo</span>
+      <span class="news-link-arrow">›</span>
+    </span>
   </a>
 
   <div class="cat-row">
@@ -195,14 +270,72 @@ details.league[open]>summary::after{transform:rotate(90deg)}
     </label>
   </div>
 
- 
-
-  
-
 </header>
 
 <main id="main"></main>
 <p class="empty" id="empty">Nuk u gjet asgjë.</p>
+
+<!-- Dritarja e motit -->
+<div class="w-backdrop" id="weatherModal" hidden>
+  <div class="w-modal" role="dialog" aria-modal="true" aria-labelledby="wModalTitle">
+    <div class="w-head">
+      <div>
+        <div class="w-place-row">
+          <h2 class="w-place" id="wModalTitle">Moti</h2>
+          <span class="w-coords" id="wCoords"></span>
+        </div>
+        <p class="w-sub" id="wUpdated">Duke ngarkuar…</p>
+      </div>
+      <button class="w-close" id="wClose" type="button" aria-label="Mbyll dritaren e motit">✕</button>
+    </div>
+    <div class="w-body">
+      <div class="w-hero">
+        <div class="w-hero-left">
+          <span class="w-hero-ico" id="wHeroIco" aria-hidden="true">🌡️</span>
+          <div>
+            <div class="w-hero-temp" id="wHeroTemp">–°C</div>
+            <div class="w-hero-desc" id="wHeroDesc">–</div>
+            <div class="w-hero-feels" id="wHeroFeels">Ndjehet si –°C</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-stats">
+        <div class="w-stat">
+          <span class="w-stat-lbl">💨 Era</span>
+          <span class="w-stat-val" id="wWind">–</span>
+        </div>
+        <div class="w-stat">
+          <span class="w-stat-lbl">💧 Lagështia</span>
+          <span class="w-stat-val" id="wHumidity">–</span>
+        </div>
+        <div class="w-stat">
+          <span class="w-stat-lbl">🌧️ Reshjet</span>
+          <span class="w-stat-val" id="wPrecip">–</span>
+        </div>
+        <div class="w-stat">
+          <span class="w-stat-lbl">🧭 Presioni</span>
+          <span class="w-stat-val" id="wPressure">–</span>
+        </div>
+      </div>
+
+      <div class="w-loc-box">
+        <div class="w-loc-top">
+          <span>📍 Vendndodhja e ruajtur</span>
+          <span id="wSourceNote">GPS / Cache</span>
+        </div>
+        <div class="w-loc-form">
+          <input class="w-loc-input" id="wCityInput" type="text" placeholder="Shkruaj qytetin (p.sh. Prizren, Tiranë)…" autocomplete="off">
+          <button class="w-loc-save" id="wCitySave" type="button">Ruaj</button>
+        </div>
+      </div>
+
+      <div class="w-actions">
+        <button class="w-btn primary" id="wRefreshNow" type="button">↻ Përditëso GPS &amp; Motin</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div class="install-bar" id="installBar" role="dialog" aria-label="Instalo aplikacionin" hidden>
   <img class="install-icon" src="IMG_8209.png" alt="">
@@ -278,8 +411,6 @@ function logoUrl(domain){
 
   return "https://www.google.com/s2/favicons?domain=" + domain + "&sz=128";
 }
-
-
 
 /* Livescore */
 var CACHE_MINUTES=2;
@@ -1051,11 +1182,47 @@ themeToggle.addEventListener("click",function(){
   themeToggle.textContent=next==="dark"?"☀️":"🌙";
 });
 
-/* Weather */
-var weatherTemp=document.getElementById("weatherTemp"),
-    weatherRefresh=document.getElementById("weatherRefresh");
+/* Weather + Dritarja e motit */
+var weatherBtn=document.getElementById("weatherBtn"),
+    weatherIco=document.getElementById("weatherIco"),
+    weatherTemp=document.getElementById("weatherTemp"),
+    weatherModal=document.getElementById("weatherModal"),
+    wClose=document.getElementById("wClose"),
+    wModalTitle=document.getElementById("wModalTitle"),
+    wCoords=document.getElementById("wCoords"),
+    wUpdated=document.getElementById("wUpdated"),
+    wHeroIco=document.getElementById("wHeroIco"),
+    wHeroTemp=document.getElementById("wHeroTemp"),
+    wHeroDesc=document.getElementById("wHeroDesc"),
+    wHeroFeels=document.getElementById("wHeroFeels"),
+    wWind=document.getElementById("wWind"),
+    wHumidity=document.getElementById("wHumidity"),
+    wPrecip=document.getElementById("wPrecip"),
+    wPressure=document.getElementById("wPressure"),
+    wSourceNote=document.getElementById("wSourceNote"),
+    wCityInput=document.getElementById("wCityInput"),
+    wCitySave=document.getElementById("wCitySave"),
+    wRefreshNow=document.getElementById("wRefreshNow");
 
 var LOC_CACHE_KEY="gazetaShqipLastLocation";
+var WEATHER_CACHE_KEY="gazetaShqipLastWeather";
+
+var weatherState={
+  place:"Moti",
+  lat:"",
+  lon:"",
+  icon:"🌡️",
+  desc:"",
+  temp:null,
+  feels:null,
+  wind:null,
+  windDir:null,
+  humidity:null,
+  precip:null,
+  pressure:null,
+  updated:0,
+  source:"GPS"
+};
 
 var weatherCodes={
   0:["Qiell i pastër","☀️"],
@@ -1084,10 +1251,72 @@ var weatherCodes={
   99:["Stuhi","⛈️"]
 };
 
-/* Tregon vetëm temperaturën; në rast gabimi tregon një ikonë të vogël (detajet te title) */
-function setWeather(text,place,icon){
-  weatherTemp.textContent=/°C$/.test(text)?text:icon;
-  weatherRefresh.title=text+" · "+place;
+function windDirText(deg){
+  if(typeof deg!=="number"||isNaN(deg))return "";
+  var dirs=["V","VL","L","JL","J","JP","P","VP"];
+  return dirs[Math.round(((deg%360)+360)%360/45)%8];
+}
+
+function syncWeatherPill(){
+  weatherIco.textContent=weatherState.icon||"🌡️";
+  if(typeof weatherState.temp==="number"&&!isNaN(weatherState.temp)){
+    weatherTemp.textContent=Math.round(weatherState.temp)+"°";
+  }else{
+    weatherTemp.textContent="–°";
+  }
+  var extra=weatherState.place+(typeof weatherState.wind==="number"?" · Era "+Math.round(weatherState.wind)+" km/h":"");
+  weatherBtn.title=extra+" · Kliko për detaje";
+}
+
+function syncWeatherModal(){
+  wModalTitle.textContent=weatherState.place||"Moti";
+  wCoords.textContent=(weatherState.lat&&weatherState.lon)?(weatherState.lat+", "+weatherState.lon):"";
+
+  if(weatherState.updated){
+    var dt=new Date(weatherState.updated);
+    wUpdated.textContent="Përditësuar: "+dt.toLocaleDateString("sq-AL",{day:"numeric",month:"short"})+" · "+dt.toLocaleTimeString("sq-AL",{hour:"2-digit",minute:"2-digit",hour12:false});
+  }else{
+    wUpdated.textContent="Në pritje të të dhënave…";
+  }
+
+  wHeroIco.textContent=weatherState.icon||"🌡️";
+  wHeroTemp.textContent=(typeof weatherState.temp==="number"&&!isNaN(weatherState.temp))?(Math.round(weatherState.temp)+"°C"):"–°C";
+  wHeroDesc.textContent=weatherState.desc||"Pa të dhëna";
+  wHeroFeels.textContent=(typeof weatherState.feels==="number"&&!isNaN(weatherState.feels))?("Ndjehet si "+Math.round(weatherState.feels)+"°C"):"";
+
+  var dir=windDirText(weatherState.windDir);
+  wWind.textContent=(typeof weatherState.wind==="number"&&!isNaN(weatherState.wind))?(Math.round(weatherState.wind)+" km/h"+(dir?" ("+dir+")":"")):"–";
+  wHumidity.textContent=(typeof weatherState.humidity==="number"&&!isNaN(weatherState.humidity))?(Math.round(weatherState.humidity)+"%"):"–";
+  wPrecip.textContent=(typeof weatherState.precip==="number"&&!isNaN(weatherState.precip))?(weatherState.precip.toFixed(1)+" mm"):"–";
+  wPressure.textContent=(typeof weatherState.pressure==="number"&&!isNaN(weatherState.pressure))?(Math.round(weatherState.pressure)+" hPa"):"–";
+
+  wSourceNote.textContent=weatherState.source||"GPS";
+  if(document.activeElement!==wCityInput){
+    wCityInput.value=weatherState.place&&weatherState.place!=="Moti"&&weatherState.place!=="Lokacioni juaj"?weatherState.place:"";
+  }
+}
+
+function saveWeatherCache(){
+  try{
+    localStorage.setItem(WEATHER_CACHE_KEY,JSON.stringify(weatherState));
+  }catch(e){}
+}
+
+function loadWeatherCache(){
+  try{
+    var raw=localStorage.getItem(WEATHER_CACHE_KEY);
+    if(!raw)return;
+    var parsed=JSON.parse(raw);
+    if(parsed&&typeof parsed==="object"){
+      for(var k in parsed){
+        if(Object.prototype.hasOwnProperty.call(weatherState,k)&&parsed[k]!==undefined){
+          weatherState[k]=parsed[k];
+        }
+      }
+      syncWeatherPill();
+      syncWeatherModal();
+    }
+  }catch(e){}
 }
 
 function getSavedLocation(){
@@ -1100,12 +1329,13 @@ function getSavedLocation(){
   return null;
 }
 
-function saveLocation(lat,lon,city){
+function saveLocation(lat,lon,city,source){
   try{
     localStorage.setItem(LOC_CACHE_KEY,JSON.stringify({
       lat:String(lat),
       lon:String(lon),
       city:city||"",
+      source:source||"GPS",
       updated:Date.now()
     }));
   }catch(e){}
@@ -1122,33 +1352,46 @@ function getCityName(lat,lon,fallbackCity){
     });
 }
 
-function loadWeather(lat,lon,cachedCity){
+function loadWeather(lat,lon,cachedCity,source){
   var weatherPromise=fetch("https://api.open-meteo.com/v1/forecast"+
     "?latitude="+lat+
     "&longitude="+lon+
-    "&current=temperature_2m,weather_code,wind_speed_10m"+
+    "&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,surface_pressure,weather_code,wind_speed_10m,wind_direction_10m"+
     "&timezone=auto")
     .then(function(r){
       if(!r.ok)throw new Error("HTTP "+r.status);
       return r.json();
     });
 
-  var cityPromise=getCityName(lat,lon,cachedCity);
+  var cityPromise=cachedCity?Promise.resolve(cachedCity):getCityName(lat,lon,weatherState.place);
 
   return Promise.all([weatherPromise,cityPromise])
     .then(function(results){
       var data=results[0];
-      var city=results[1];
+      var city=results[1]||(weatherState.place||"Lokacioni juaj");
       var current=data&&data.current;
       if(!current)throw new Error("No current weather");
       var info=weatherCodes[current.weather_code]||["Moti","🌡️"];
 
-      saveLocation(lat,lon,city);
-      setWeather(
-        Math.round(current.temperature_2m)+"°C",
-        city+" · Era "+Math.round(current.wind_speed_10m)+" km/h",
-        info[1]
-      );
+      weatherState.place=city;
+      weatherState.lat=String(lat);
+      weatherState.lon=String(lon);
+      weatherState.icon=info[1];
+      weatherState.desc=info[0];
+      weatherState.temp=current.temperature_2m;
+      weatherState.feels=current.apparent_temperature;
+      weatherState.wind=current.wind_speed_10m;
+      weatherState.windDir=current.wind_direction_10m;
+      weatherState.humidity=current.relative_humidity_2m;
+      weatherState.precip=current.precipitation;
+      weatherState.pressure=current.surface_pressure;
+      weatherState.updated=Date.now();
+      if(source)weatherState.source=source;
+
+      saveLocation(lat,lon,city,weatherState.source);
+      saveWeatherCache();
+      syncWeatherPill();
+      syncWeatherModal();
     });
 }
 
@@ -1163,52 +1406,68 @@ function askLocation(){
 
   if(!navigator.geolocation){
     if(saved){
-      loadWeather(saved.lat,saved.lon,saved.city).catch(function(){
-        setWeather("Lokacioni i padisponueshëm","Pajisja nuk e mbështet lokacionin","📍");
-      });
+      loadWeather(saved.lat,saved.lon,saved.city,saved.source||"I ruajtur").catch(function(){});
     }else{
-      setWeather("Lokacioni i padisponueshëm","Pajisja nuk e mbështet lokacionin","📍");
+      weatherState.desc="Pajisja nuk e mbështet lokacionin";
+      weatherState.icon="📍";
+      syncWeatherPill();
+      syncWeatherModal();
     }
     return;
   }
 
   if(saved){
-    loadWeather(saved.lat,saved.lon,saved.city).catch(function(){});
+    loadWeather(saved.lat,saved.lon,saved.city,saved.source||"I ruajtur").catch(function(){});
   }else{
-    setWeather("Duke kërkuar leje…","Lejo qasjen në lokacion","📍");
+    weatherState.desc="Duke kërkuar leje për lokacion…";
+    weatherState.icon="📍";
+    syncWeatherPill();
+    syncWeatherModal();
   }
 
   function onCoords(position){
     var lat=position.coords.latitude.toFixed(2);
     var lon=position.coords.longitude.toFixed(2);
-    loadWeather(lat,lon,saved&&saved.city).catch(function(){
+    loadWeather(lat,lon,null,"GPS").catch(function(){
       if(!saved){
-        setWeather("Moti i padisponueshëm","Kontrollo lidhjen me internet","⚠️");
+        weatherState.desc="Moti i padisponueshëm";
+        weatherState.icon="⚠️";
+        syncWeatherPill();
+        syncWeatherModal();
       }
     });
   }
 
   function onError(error){
     if(error&&error.code===1){
-      setWeather("Lokacioni i bllokuar","Lejo lokacionin te cilësimet e shfletuesit","🚫");
+      if(!saved){
+        weatherState.desc="Lokacioni i bllokuar në shfletues";
+        weatherState.icon="🚫";
+        syncWeatherPill();
+        syncWeatherModal();
+      }
       return;
     }
 
-    /* Hap i dytë: provojmë me saktësi më të lartë dhe kohë më të gjatë në rast timeout/unavailable */
     requestPosition({enableHighAccuracy:true,timeout:12000,maximumAge:300000})
       .then(onCoords)
       .catch(function(retryErr){
         if(saved){
-          loadWeather(saved.lat,saved.lon,saved.city).catch(function(){});
+          loadWeather(saved.lat,saved.lon,saved.city,saved.source||"I ruajtur").catch(function(){});
           return;
         }
         if(retryErr&&retryErr.code===1){
-          setWeather("Lokacioni i bllokuar","Lejo lokacionin te cilësimet e shfletuesit","🚫");
+          weatherState.desc="Lokacioni i bllokuar në shfletues";
+          weatherState.icon="🚫";
         }else if(retryErr&&retryErr.code===2){
-          setWeather("Lokacioni i padisponueshëm","Aktivizo lokacionin e telefonit","📡");
+          weatherState.desc="Aktivizo lokacionin e telefonit";
+          weatherState.icon="📡";
         }else{
-          setWeather("Koha skadoi","Prek ↻ për të provuar sërish","⏳");
+          weatherState.desc="Koha skadoi, provo sërish";
+          weatherState.icon="⏳";
         }
+        syncWeatherPill();
+        syncWeatherModal();
       });
   }
 
@@ -1222,7 +1481,10 @@ function askLocation(){
     navigator.permissions.query({name:"geolocation"}).then(function(st){
       if(st.state==="denied"){
         if(!saved){
-          setWeather("Lokacioni i bllokuar","Lejo lokacionin te cilësimet e shfletuesit","🚫");
+          weatherState.desc="Lokacioni i bllokuar në shfletues";
+          weatherState.icon="🚫";
+          syncWeatherPill();
+          syncWeatherModal();
         }
         return;
       }
@@ -1233,10 +1495,78 @@ function askLocation(){
   }
 }
 
-weatherRefresh.addEventListener("click",function(){askLocation();loadFuelMini();});
+function searchAndSaveCity(){
+  var q=wCityInput.value.trim();
+  if(!q)return;
+  wCitySave.disabled=true;
+  wCitySave.textContent="…";
+
+  fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=1&language=sq&format=json")
+    .then(function(r){return r.json()})
+    .then(function(data){
+      var res=data&&data.results&&data.results[0];
+      if(!res)throw new Error("Not found");
+      var lat=Number(res.latitude).toFixed(2);
+      var lon=Number(res.longitude).toFixed(2);
+      var name=res.name+(res.country_code?" ("+res.country_code+")":"");
+      return loadWeather(lat,lon,name,"Qytet i ruajtur");
+    })
+    .catch(function(){
+      wUpdated.textContent="Nuk u gjet ky qytet. Provo një emër tjetër.";
+    })
+    .finally(function(){
+      wCitySave.disabled=false;
+      wCitySave.textContent="Ruaj";
+    });
+}
+
+function openWeatherModal(){
+  syncWeatherModal();
+  weatherModal.hidden=false;
+  weatherBtn.setAttribute("aria-expanded","true");
+}
+
+function closeWeatherModal(){
+  weatherModal.hidden=true;
+  weatherBtn.setAttribute("aria-expanded","false");
+}
+
+weatherBtn.addEventListener("click",function(){
+  openWeatherModal();
+  if(!weatherState.updated)askLocation();
+});
+
+wClose.addEventListener("click",closeWeatherModal);
+weatherModal.addEventListener("click",function(e){
+  if(e.target===weatherModal)closeWeatherModal();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&!weatherModal.hidden)closeWeatherModal();
+});
+
+wCitySave.addEventListener("click",searchAndSaveCity);
+wCityInput.addEventListener("keydown",function(e){
+  if(e.key==="Enter"){
+    e.preventDefault();
+    searchAndSaveCity();
+  }
+});
+
+wRefreshNow.addEventListener("click",function(){
+  wUpdated.textContent="Duke rifreskuar…";
+  askLocation();
+  loadFuelMini();
+});
 
 /* Karburantet (derivatet.json, e mbush GitHub Action nga NaftaSot) */
 var fuelMini=document.getElementById("fuelMini");
+
+var FUEL_ICONS={
+  diesel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h.5a1.5 1.5 0 0 0 1.5-1.5V10l-3-3"/></svg>',
+  gasoline:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/><path d="M12 17a3 3 0 0 0 3-3"/></svg>',
+  lpg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+  premium:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+};
 
 function fnum(n){
   try{return n.toLocaleString("sq-AL",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";}
@@ -1247,21 +1577,21 @@ function loadFuelMini(){
   fetch("derivatet.json?t="+Date.now())
     .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
     .then(function(d){
-      function one(label,ico,color,v){
-        return '<div class="fuel-tile" style="--tc:'+color+'"><span class="fuel-ico">'+ico+'</span><div class="fuel-txt"><div class="fuel-lbl">'+label+'</div><div class="fuel-val">'+(typeof v==="number"?fnum(v):"–")+'</div></div></div>';
+      function one(label,svg,color,v){
+        return '<div class="fuel-tile" style="--tc:'+color+'"><span class="fuel-ico">'+svg+'</span><div class="fuel-txt"><div class="fuel-lbl">'+label+'</div><div class="fuel-val">'+(typeof v==="number"?fnum(v):"–")+'</div></div></div>';
       }
       function pair(a,b){
         function f(x){return typeof x==="number"?x.toLocaleString("sq-AL",{minimumFractionDigits:2,maximumFractionDigits:2}):"–";}
-        return '<div class="fuel-tile" style="--tc:#9333ea"><span class="fuel-ico">⭐</span><div class="fuel-txt"><div class="fuel-lbl">Premium</div><div class="fuel-val two"><small>N</small>'+f(a)+' <small>B</small>'+f(b)+'</div></div></div>';
+        return '<div class="fuel-tile" style="--tc:#9333ea"><span class="fuel-ico">'+FUEL_ICONS.premium+'</span><div class="fuel-txt"><div class="fuel-lbl">Premium</div><div class="fuel-val two"><small>N</small>'+f(a)+' <small>B</small>'+f(b)+'</div></div></div>';
       }
       if(typeof d.nafta!=="number"&&typeof d.benzina!=="number")throw new Error("empty");
 
       var when=new Date(d.updated).toLocaleTimeString("sq-AL",{hour:"2-digit",minute:"2-digit",hour12:false});
       fuelMini.innerHTML=
         '<div class="fuel-grid">'+
-          one("Nafta","🚛","#d97706",d.nafta)+
-          one("Benzina","⛽","#16a34a",d.benzina)+
-          one("Gazi","🔥","#2563eb",d.gazi)+
+          one("Nafta",FUEL_ICONS.diesel,"#d97706",d.nafta)+
+          one("Benzina",FUEL_ICONS.gasoline,"#16a34a",d.benzina)+
+          one("Gazi",FUEL_ICONS.lpg,"#2563eb",d.gazi)+
           pair(d.dizelPremium,d.benzinePremium)+
         '</div>'+
         '<div class="fuel-foot">€/litër · NaftaSot · '+when+'</div>';
@@ -1274,7 +1604,8 @@ function loadFuelMini(){
 loadFuelMini();
 setInterval(function(){if(!document.hidden)loadFuelMini();},10*60*1000);
 
-/* Moti ngarkohet automatikisht sapo hapet faqja */
+/* Ngarkojmë të dhënat e ruajtura dhe rifreskojmë motin */
+loadWeatherCache();
 askLocation();
 
 /* PWA install */
