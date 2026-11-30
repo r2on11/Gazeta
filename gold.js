@@ -82,13 +82,17 @@ function loadData(){
   });
 }
 
+function uf(){return unit==="g"?1/OZ:unit==="g21"?21/(24*OZ):1;}
+function unitTitle(){return unit==="g"?"Ari 24K · 1 gram":unit==="g21"?"Ari 21K · 1 gram":"Ari (XAU) · 1 ons troy";}
+function unitName(){return unit==="g"?"Gram 24K":unit==="g21"?"Gram 21K":"Ons";}
+
 function chartSvg(pts){
   var W=600,H=220,pl=8,pr=8,pt=14,pb=26;
-  var vs=pts.map(function(p){return p.v/(unit==="g"?OZ:1);});
+  var vs=pts.map(function(p){return p.v*uf();});
   var mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs);
   if(mx-mn<0.01){mx+=0.5;mn-=0.5;}
   var pad=(mx-mn)*0.1;mn-=pad;mx+=pad;
-  var dec=(unit==="g"||(mx-mn)<20)?1:0;
+  var dec=(unit!=="oz"||(mx-mn)<20)?1:0;
   function x(i){return pl+(W-pl-pr)*(pts.length>1?i/(pts.length-1):0);}
   function y(v){return pt+(H-pt-pb)*(1-(v-mn)/(mx-mn));}
   var line=vs.map(function(v,i){return (i?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1);}).join(" ");
@@ -138,23 +142,23 @@ function paint(box){
   }else{
     var chg=(pts[pts.length-1].v-pts[0].v)/pts[0].v*100;
     chartHtml='<div class="gold-chart">'+chartSvg(pts)+'</div>';
-    chgHtml='<div class="gold-sub">'+(unit==="g"?'Gram 24K':'Ons')+', '+label+': <b class="'+(chg>=0?'gold-up':'gold-down')+'">'+(chg>=0?'+':'')+fmt(chg,2)+'%</b></div>';
+    chgHtml='<div class="gold-sub">'+unitName()+', '+label+': <b class="'+(chg>=0?'gold-up':'gold-down')+'">'+(chg>=0?'+':'')+fmt(chg,2)+'%</b></div>';
   }
 
   var lira=7.2*21/24*g24;
 
   box.innerHTML=
   '<div class="gold-box">'+
-    '<div class="gold-sub">Ari (XAU) · 1 ons troy</div>'+
-    '<div class="gold-big">'+eur(data.eurOz)+' <span style="font-size:16px;font-weight:500;color:var(--muted)">($'+fmt(data.usdOz)+')</span></div>'+
-    '<div class="gold-sub">'+eur(g24)+' ($'+fmt(data.usdOz/OZ)+') për gram 24K · '+(data.src==="live"?"live":"kurs ditor")+' · '+hhmm(data.time)+'</div>'+
+    '<div class="gold-sub">'+unitTitle()+'</div>'+
+    '<div class="gold-big">'+eur(data.eurOz*uf())+' <span style="font-size:16px;font-weight:500;color:var(--muted)">($'+fmt(data.usdOz*uf())+')</span></div>'+
+    '<div class="gold-sub">'+(data.src==="live"?"live":"kurs ditor")+' · '+hhmm(data.time)+'</div>'+
     '<div class="gold-tabs">'+
       [[1,"24 orë"],[7,"7 ditë"],[30,"30 ditë"]].map(function(t){
         return '<button class="gold-tab'+(range===t[0]?' on':'')+'" data-r="'+t[0]+'" type="button">'+t[1]+'</button>';
       }).join("")+
     '</div>'+
     '<div class="gold-tabs" style="margin-top:6px">'+
-      [["oz","Ons"],["g","Gram 24K"]].map(function(t){
+      [["oz","Ons"],["g","Gram 24K"],["g21","Gram 21K"]].map(function(t){
         return '<button class="gold-tab'+(unit===t[0]?' on':'')+'" data-u="'+t[0]+'" type="button">'+t[1]+'</button>';
       }).join("")+
     '</div>'+
@@ -163,7 +167,6 @@ function paint(box){
 
   '<div class="gold-box">'+
     '<div class="gold-row"><span>🪙 Çmimi i lirës<br><small class="gold-sub">7.2 g × 21K</small></span><b>'+eur(lira)+'</b></div>'+
-    '<div class="gold-sub">Formula: gram 24K × 7.2 × 21/24</div>'+
   '</div>'+
 
   '<div class="gold-box">'+
