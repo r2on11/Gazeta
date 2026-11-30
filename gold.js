@@ -50,12 +50,12 @@ function getPrice(){
 
   var latest=dayRate("latest");
   var live=fetch("https://api.gold-api.com/price/XAU").then(okJson).then(function(j){return j.price;}).catch(function(){return null;});
-  var intra=fetch("gold.json?t="+Date.now()).then(okJson).then(function(j){return j.points||[];}).catch(function(){return [];});
+  var intra=fetch("gold.json?t="+Date.now()).then(okJson).then(function(j){return j.points||[];}).catch(function(){return null;});
 
   return Promise.all([latest,live,intra]).then(function(r){
-    var l=r[0],price=l.eur,src="daily";
-    if(r[1]&&l.usd){price=r[1]*(l.eur/l.usd);src="live";}
-    var out={time:Date.now(),eurOz:price,src:src,intra:r[2]};
+    var l=r[0],price=l.eur,usd=l.usd,src="daily";
+    if(r[1]&&l.usd){price=r[1]*(l.eur/l.usd);usd=r[1];src="live";}
+    var out={time:Date.now(),eurOz:price,usdOz:usd,src:src,intra:r[2]};
     writeCache(CK,out);
     return out;
   });
@@ -78,7 +78,7 @@ function getHist(){
 
 function loadData(){
   return Promise.all([getPrice(),getHist()]).then(function(r){
-    return {time:r[0].time,eurOz:r[0].eurOz,src:r[0].src,intra:r[0].intra,hist:r[1].hist};
+    return {time:r[0].time,eurOz:r[0].eurOz,usdOz:r[0].usdOz,src:r[0].src,intra:r[0].intra,hist:r[1].hist};
   });
 }
 
@@ -129,8 +129,11 @@ function paint(box){
   var chartHtml,chgHtml="";
   var label=range===1?"24 orët e fundit":range+" ditët e fundit";
 
-  if(pts.length<3){
-    chartHtml='<div class="gold-sub" style="padding:24px 0;text-align:center">Pikat orare po mbledhen. Shfaqen sapo të ekzekutohet përditësimi orar.</div>';
+  if(pts.length<2){
+    var why=data.intra===null
+      ?'Skedari gold.json nuk u gjet. Nise workflow-n te GitHub Actions dhe sigurohu që gold.json është në repo.'
+      :'Pikat orare po mblidhen. Shfaqen sapo të ekzekutohet përditësimi tjetër.';
+    chartHtml='<div class="gold-sub" style="padding:24px 0;text-align:center">'+why+'</div>';
   }else{
     var chg=(pts[pts.length-1].v-pts[0].v)/pts[0].v*100;
     chartHtml='<div class="gold-chart">'+chartSvg(pts)+'</div>';
@@ -142,8 +145,8 @@ function paint(box){
   box.innerHTML=
   '<div class="gold-box">'+
     '<div class="gold-sub">Ari (XAU) · 1 ons troy</div>'+
-    '<div class="gold-big">'+eur(data.eurOz)+'</div>'+
-    '<div class="gold-sub">'+eur(g24)+' për gram 24K · '+(data.src==="live"?"live":"kurs ditor")+' · '+hhmm(data.time)+'</div>'+
+    '<div class="gold-big">'+eur(data.eurOz)+' <span style="font-size:16px;font-weight:500;color:var(--muted)">($'+fmt(data.usdOz)+')</span></div>'+
+    '<div class="gold-sub">'+eur(g24)+' ($'+fmt(data.usdOz/OZ)+') për gram 24K · '+(data.src==="live"?"live":"kurs ditor")+' · '+hhmm(data.time)+'</div>'+
     '<div class="gold-tabs">'+
       [[1,"24 orë"],[7,"7 ditë"],[30,"30 ditë"]].map(function(t){
         return '<button class="gold-tab'+(range===t[0]?' on':'')+'" data-r="'+t[0]+'" type="button">'+t[1]+'</button>';
@@ -154,6 +157,7 @@ function paint(box){
 
   '<div class="gold-box">'+
     '<div class="gold-row"><span>🪙 Çmimi i lirës<br><small class="gold-sub">7.2 g × 21K</small></span><b>'+eur(lira)+'</b></div>'+
+    '<div class="gold-sub">Formula: gram 24K × 7.2 × 21/24</div>'+
   '</div>'+
 
   '<div class="gold-box">'+
