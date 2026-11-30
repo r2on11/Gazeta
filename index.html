@@ -964,12 +964,38 @@ function renderLivescore(silent){
     });
   });
 
-  Promise.all(jobs.map(function(j){
-    return fetch(j.url)
-      .then(function(r){return r.json()})
-      .then(function(d){return {slug:j.slug,events:d.events||[]}})
-      .catch(function(){return {slug:j.slug,events:[],failed:true}});
-  }))
+  /* Një kërkesë me afat kohor dhe një provë të dytë; ruan shkakun e dështimit */
+  function getJob(j,tries){
+    var ctl=("AbortController" in window)?new AbortController():null;
+    var to=setTimeout(function(){if(ctl)ctl.abort();},12000);
+    return fetch(j.url,ctl?{signal:ctl.signal}:undefined)
+      .then(function(r){
+        clearTimeout(to);
+        if(!r.ok)throw new Error("HTTP "+r.status);
+        return r.json();
+      })
+      .then(function(d){return {slug:j.slug,events:(d&&d.events)||[]}})
+      .catch(function(err){
+        clearTimeout(to);
+        if(tries>0)return getJob(j,tries-1);
+        return {slug:j.slug,events:[],failed:true,reason:(err&&err.message)||"rrjeti"};
+      });
+  }
+
+  /* Maksimumi 6 kërkesa njëkohësisht që ESPN të mos i bllokojë */
+  function runPool(list,limit){
+    var out=new Array(list.length),next=0;
+    function worker(){
+      if(next>=list.length)return Promise.resolve();
+      var i=next++;
+      return getJob(list[i],1).then(function(r){out[i]=r;return worker();});
+    }
+    var ws=[];
+    for(var w=0;w<limit;w++)ws.push(worker());
+    return Promise.all(ws).then(function(){return out;});
+  }
+
+  runPool(jobs,6)
   .then(function(results){
     if(!lsOpen||my!==lsRun)return;
 
@@ -1002,9 +1028,11 @@ function renderLivescore(silent){
       EV=oldEV;
 
       if(!silent){
+        var why=(results.filter(function(r){return r.reason})[0]||{}).reason||"";
         main.innerHTML=
           '<div class="empty" style="display:block">'+
           'Nuk u mundën të ngarkohen rezultatet. Provo përsëri pas pak minutash.'+
+          (why?'<br><small>Shkaku: '+esc(why)+' ('+(location.protocol==="file:"?"faqja hapet nga skedari":location.host)+')</small>':'')+
           '</div>';
       }
       return;
