@@ -40,7 +40,12 @@ jobs:
         continue-on-error: true
         run: node update-gold.mjs
 
-      - name: Kontrollo dhe publiko lajmet.json dhe gold.json
+      # Nëse ky hap dështon, lajmet publikohen prapë
+      - name: Përditëso çmimet e karburanteve (derivatet.json)
+        continue-on-error: true
+        run: node update-fuel.mjs
+
+      - name: Kontrollo dhe publiko skedarët
         run: |
           if [ ! -f lajmet.json ]; then
             echo "Gabim: lajmet.json nuk u gjenerua."
@@ -53,18 +58,21 @@ jobs:
           # Ruaj skedarët e rinj, merr versionin më të fundit të main, pastaj vendos skedarët sipër
           cp lajmet.json /tmp/lajmet.json
           [ -f gold.json ] && cp gold.json /tmp/gold.json || true
+          [ -f derivatet.json ] && cp derivatet.json /tmp/derivatet.json || true
           git fetch origin main
           git reset --hard origin/main
           cp /tmp/lajmet.json lajmet.json
           [ -f /tmp/gold.json ] && cp /tmp/gold.json gold.json || true
+          [ -f /tmp/derivatet.json ] && cp /tmp/derivatet.json derivatet.json || true
 
           git add lajmet.json
           [ -f gold.json ] && git add gold.json || true
+          [ -f derivatet.json ] && git add derivatet.json || true
 
           if git diff --staged --quiet; then
             echo "Nuk ka ndryshime; nuk nevojitet commit."
           else
-            git commit -m "chore: update news and gold"
+            git commit -m "chore: update news, gold and fuel"
             git push origin HEAD:main
             echo "U publikuan skedarët e rinj në repo."
           fi
