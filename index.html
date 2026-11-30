@@ -79,7 +79,7 @@ iframe,embed,object,video{display:block}
 /* Kërkimi i fshehur për momentin: hiq këtë rresht që ta kthesh */
 .search{display:none}
 
-/* Butoni i motit: identik në përmasa me topin, arin dhe diellin/hënën */
+/* Butoni i motit */
 .weather-pill{flex:none;width:42px;height:42px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;cursor:pointer;display:grid;place-items:center;position:relative;-webkit-tap-highlight-color:transparent;transition:border-color .15s ease,transform .12s ease,background .15s ease}
 @media (hover:hover){.weather-pill:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}}
 .weather-pill:active{transform:scale(.95)}
@@ -123,26 +123,16 @@ iframe,embed,object,video{display:block}
 .w-btn.primary{border:0;background:var(--accent);color:#fff}
 .w-btn:active{transform:scale(.97)}
 
-/* Dritarja pothuajse full-screen e Arit (me të njëjtin stil si e motit) */
+/* Dritarja pothuajse full-screen e Arit (stil i ngjashëm me dritaren e motit) */
 .g-backdrop{position:fixed;inset:0;z-index:88;background:rgba(0,0,0,.52);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top,10px)) 10px max(10px,env(safe-area-inset-bottom,10px));animation:wFadeIn .18s ease-out}
 .g-backdrop[hidden]{display:none}
-.g-modal{width:min(100%,720px);height:min(94dvh,860px);display:flex;flex-direction:column;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.32);overflow:hidden;animation:wPopIn .22s cubic-bezier(.2,.9,.3,1)}
-.g-body{flex:1;min-height:0;overflow-y:auto;padding:16px 18px 20px;display:flex;flex-direction:column;gap:12px}
-.g-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;border-radius:16px;background:color-mix(in srgb,#eab308 10%,var(--bg));border:1px solid color-mix(in srgb,#eab308 28%,var(--line))}
-.g-hero-left{display:flex;align-items:center;gap:12px}
-.g-hero-ico{font-size:42px;line-height:1}
-.g-hero-price{font-size:32px;font-weight:800;line-height:1.1;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
-.g-hero-sub{font-size:13px;color:var(--muted);margin-top:2px}
-.g-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.g-card{padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
-.g-card-lbl{font-size:12px;color:var(--muted)}
-.g-card-val{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
-.g-note{margin-top:auto;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.4}
+.g-modal{width:min(100%,760px);height:min(94dvh,880px);display:flex;flex-direction:column;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.32);overflow:hidden;animation:wPopIn .22s cubic-bezier(.2,.9,.3,1)}
+.g-body{flex:1;min-height:0;overflow-y:auto;padding:16px 18px 20px}
+.g-body h2:first-child{margin-top:0}
 @media (max-width:600px){
   .g-backdrop{padding:max(6px,env(safe-area-inset-top,6px)) 6px max(6px,env(safe-area-inset-bottom,6px))}
   .g-modal{width:100%;height:calc(100dvh - 12px);border-radius:16px}
   .g-body{padding:14px}
-  .g-hero-price{font-size:26px}
 }
 
 /* Karburantet: 1 rresht i vetem me 4 kolona, lartesi pak me e madhe */
@@ -264,7 +254,7 @@ details.league[open]>summary::after{transform:rotate(90deg)}
           <span class="weather-mini-temp" id="weatherTemp">–°</span>
         </span>
       </button>
-      <button class="theme-toggle" id="goldBtn" type="button" aria-label="Ari" aria-haspopup="dialog" aria-expanded="false" title="Ari">🥇</button>
+      <button class="theme-toggle" id="goldToggle" type="button" aria-label="Ari" aria-pressed="false" title="Ari">🥇</button>
       <button class="theme-toggle" id="liveToggle" type="button" aria-label="Livescore" aria-pressed="false" title="Livescore">⚽</button>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ndrysho temën">🌙</button>
     </div>
@@ -368,20 +358,19 @@ details.league[open]>summary::after{transform:rotate(90deg)}
   </div>
 </div>
 
-<!-- Dritarja pothuajse full-screen e Arit -->
+<!-- Dritarja pothuajse full-screen e Arit (përdor renderGold()) -->
 <div class="g-backdrop" id="goldModal" hidden>
   <div class="g-modal" role="dialog" aria-modal="true" aria-labelledby="gModalTitle">
     <div class="w-head">
       <div>
         <div class="w-place-row">
-          <h2 class="w-place" id="gModalTitle">Çmimi i Arit</h2>
-          <span class="w-coords" id="gCurrencyTag">EUR / USD</span>
+          <h2 class="w-place" id="gModalTitle">🥇 Ari</h2>
         </div>
-        <p class="w-sub" id="gUpdated">Tregu i metaleve të çmuara</p>
+        <p class="w-sub" id="gModalSub">Çmimet dhe të dhënat e arit</p>
       </div>
       <button class="w-close" id="gClose" type="button" aria-label="Mbyll dritaren e arit">✕</button>
     </div>
-    <div class="g-body" id="gModalBody"></div>
+    <div class="g-body" id="goldHost"></div>
   </div>
 </div>
 
@@ -1094,6 +1083,12 @@ function render(){
     return;
   }
 
+  if(filter==="GD"){
+    document.getElementById("empty").style.display="none";
+    if(typeof renderGold==="function")renderGold();
+    return;
+  }
+
   var main=document.getElementById("main"),html="",shown=0;
 
   ["FV","XK","AL","SB"].forEach(function(g){
@@ -1151,7 +1146,7 @@ window.addEventListener("resize",function(){
 document.getElementById("q").addEventListener("input",function(e){
   term=e.target.value.trim().toLowerCase();
 
-  if(filter==="LS"){
+  if(filter==="LS"||filter==="GD"){
     setFilter("all");
   }else{
     render();
@@ -1159,7 +1154,10 @@ document.getElementById("q").addEventListener("input",function(e){
 });
 
 var liveToggle=document.getElementById("liveToggle");
-var goldBtn=document.getElementById("goldBtn");
+var goldToggle=document.getElementById("goldToggle");
+var goldModal=document.getElementById("goldModal");
+var gClose=document.getElementById("gClose");
+var goldHost=document.getElementById("goldHost");
 var catBtns=[].slice.call(document.querySelectorAll(".cat"));
 
 function markFilter(f){
@@ -1171,12 +1169,39 @@ function markFilter(f){
 
   liveToggle.classList.toggle("on",f==="LS");
   liveToggle.setAttribute("aria-pressed",f==="LS"?"true":"false");
+  goldToggle.classList.toggle("on",!goldModal.hidden||f==="GD");
+  goldToggle.setAttribute("aria-pressed",!goldModal.hidden||f==="GD"?"true":"false");
 }
 
 function setFilter(f){
   filter=f;
   markFilter(f);
   render();
+}
+
+function renderGoldInModal(){
+  var mainEl=document.getElementById("main");
+  var prevMain=mainEl.innerHTML;
+  goldHost.innerHTML="";
+  if(typeof renderGold==="function"){
+    var origMain=document.getElementById("main");
+    renderGold(goldHost);
+    if(!goldHost.innerHTML&&origMain.innerHTML!==prevMain){
+      goldHost.innerHTML=origMain.innerHTML;
+      mainEl.innerHTML=prevMain;
+    }
+  }
+}
+
+function openGoldModal(){
+  renderGoldInModal();
+  goldModal.hidden=false;
+  markFilter(filter);
+}
+
+function closeGoldModal(){
+  goldModal.hidden=true;
+  markFilter(filter);
 }
 
 catBtns.forEach(function(b){
@@ -1189,105 +1214,28 @@ liveToggle.addEventListener("click",function(){
   setFilter(filter==="LS"?"all":"LS");
 });
 
-document.getElementById("home").addEventListener("click",function(e){
-  e.preventDefault();
-  document.getElementById("q").value="";
-  term="";
-  setFilter("all");
-  window.scrollTo({top:0,behavior:"smooth"});
+goldToggle.addEventListener("click",function(){
+  if(!goldModal.hidden){
+    closeGoldModal();
+  }else{
+    openGoldModal();
+  }
 });
 
-/* Dritarja pothuajse full-screen e Arit */
-var goldModal=document.getElementById("goldModal"),
-    gClose=document.getElementById("gClose"),
-    gModalBody=document.getElementById("gModalBody"),
-    gUpdated=document.getElementById("gUpdated");
-
-function populateGoldModal(){
-  gUpdated.textContent="Përditësuar: "+new Date().toLocaleTimeString("sq-AL",{hour:"2-digit",minute:"2-digit",hour12:false});
-
-  if(typeof window.renderGold==="function"){
-    var host=document.createElement("div");
-    window.renderGold(host);
-    if(host.innerHTML&&host.innerHTML.trim()){
-      gModalBody.innerHTML=host.innerHTML;
-      return;
-    }
-  }
-
-  var OZ_GRAMS=31.1034768;
-  var fallbackHtml='<div class="g-hero">'+
-    '<div class="g-hero-left">'+
-      '<span class="g-hero-ico" aria-hidden="true">🥇</span>'+
-      '<div>'+
-        '<div class="g-hero-price" id="gSpotVal">Duke ngarkuar…</div>'+
-        '<div class="g-hero-sub">Ari 24K (999.9) · Tregu ndërkombëtar</div>'+
-      '</div>'+
-    '</div>'+
-  '</div>'+
-  '<div class="g-grid">'+
-    '<div class="g-card"><span class="g-card-lbl">1 gram (24K)</span><span class="g-card-val" id="g1g">–</span></div>'+
-    '<div class="g-card"><span class="g-card-lbl">18K (750) / gram</span><span class="g-card-val" id="g18k">–</span></div>'+
-    '<div class="g-card"><span class="g-card-lbl">14K (585) / gram</span><span class="g-card-val" id="g14k">–</span></div>'+
-    '<div class="g-card"><span class="g-card-lbl">1 onsë troy (31.1g)</span><span class="g-card-val" id="gOz">–</span></div>'+
-  '</div>'+
-  '<div class="g-note">Çmimet llogariten nga tregu spot i arit në EUR/USD. Vendos çmimin e arit në <code>gold.js</code> ose lidhe me burimin tënd të të dhënave për vlera të drejtpërdrejta.</div>';
-
-  gModalBody.innerHTML=fallbackHtml;
-
-  fetch("https://api.frankfurter.app/latest?from=USD&to=EUR")
-    .then(function(r){return r.json()})
-    .then(function(fx){
-      var eurPerUsd=(fx&&fx.rates&&fx.rates.EUR)||0.92;
-      return fetch("https://data-asg.goldprice.org/dbXRates/USD")
-        .then(function(r){return r.json()})
-        .then(function(gp){
-          var item=gp&&gp.items&&gp.items[0];
-          var usdOz=item&&Number(item.xauPrice);
-          if(!usdOz||isNaN(usdOz))throw new Error("no gold");
-          var eurOz=usdOz*eurPerUsd;
-          var eurGram=eurOz/OZ_GRAMS;
-          function fe(v){return v.toLocaleString("sq-AL",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";}
-
-          var elSpot=document.getElementById("gSpotVal");
-          var el1g=document.getElementById("g1g");
-          var el18=document.getElementById("g18k");
-          var el14=document.getElementById("g14k");
-          var elOz=document.getElementById("gOz");
-
-          if(elSpot)elSpot.textContent=fe(eurGram)+" / g";
-          if(el1g)el1g.textContent=fe(eurGram);
-          if(el18)el18.textContent=fe(eurGram*0.75);
-          if(el14)el14.textContent=fe(eurGram*0.585);
-          if(elOz)elOz.textContent=fe(eurOz);
-        });
-    })
-    .catch(function(){
-      var elSpot=document.getElementById("gSpotVal");
-      if(elSpot)elSpot.textContent="Pa lidhje me tregun";
-    });
-}
-
-function openGoldModal(){
-  populateGoldModal();
-  goldModal.hidden=false;
-  goldBtn.classList.add("on");
-  goldBtn.setAttribute("aria-expanded","true");
-}
-
-function closeGoldModal(){
-  goldModal.hidden=true;
-  goldBtn.classList.remove("on");
-  goldBtn.setAttribute("aria-expanded","false");
-}
-
-goldBtn.addEventListener("click",openGoldModal);
 gClose.addEventListener("click",closeGoldModal);
 goldModal.addEventListener("click",function(e){
   if(e.target===goldModal)closeGoldModal();
 });
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&!goldModal.hidden)closeGoldModal();
+});
+
+document.getElementById("home").addEventListener("click",function(e){
+  e.preventDefault();
+  document.getElementById("q").value="";
+  term="";
+  setFilter("all");
+  window.scrollTo({top:0,behavior:"smooth"});
 });
 
 /* Theme */
