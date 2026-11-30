@@ -35,7 +35,12 @@ jobs:
       - name: Gjenero lajmet.json (vetëm lajmet ≤ 24h)
         run: node update-news.mjs
 
-      - name: Kontrollo dhe publiko lajmet.json
+      # Nëse ky hap dështon, lajmet publikohen prapë
+      - name: Shto pikën e re të çmimit të arit (gold.json)
+        continue-on-error: true
+        run: node update-gold.mjs
+
+      - name: Kontrollo dhe publiko lajmet.json dhe gold.json
         run: |
           if [ ! -f lajmet.json ]; then
             echo "Gabim: lajmet.json nuk u gjenerua."
@@ -45,18 +50,21 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # Ruaj lajmet e reja, merr versionin më të fundit të main, pastaj vendos lajmet sipër
+          # Ruaj skedarët e rinj, merr versionin më të fundit të main, pastaj vendos skedarët sipër
           cp lajmet.json /tmp/lajmet.json
+          [ -f gold.json ] && cp gold.json /tmp/gold.json || true
           git fetch origin main
           git reset --hard origin/main
           cp /tmp/lajmet.json lajmet.json
+          [ -f /tmp/gold.json ] && cp /tmp/gold.json gold.json || true
 
           git add lajmet.json
+          [ -f gold.json ] && git add gold.json || true
 
           if git diff --staged --quiet; then
-            echo "Nuk ka ndryshime në lajmet.json; nuk nevojitet commit."
+            echo "Nuk ka ndryshime; nuk nevojitet commit."
           else
-            git commit -m "chore: update news (last 24h)"
+            git commit -m "chore: update news and gold"
             git push origin HEAD:main
-            echo "U publikua lajmet.json i ri në repo."
+            echo "U publikuan skedarët e rinj në repo."
           fi
