@@ -65,7 +65,6 @@ body{overflow-wrap:break-word}
 img,video,canvas,svg,iframe,embed,object{max-width:100%;height:auto}
 iframe,embed,object,video{display:block}
 
-/* Kosova, Shqipëria, Showbiz marrin të gjithë gjerësinë */
 .cat-row{--hh:clamp(48px,12vw,56px);display:flex;align-items:stretch;gap:8px;margin:10px 0 0;width:100%}
 .cat{flex:1 1 0;min-width:0;height:var(--hh);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;display:grid;place-items:center;font-size:clamp(24px,7vw,30px);line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s ease,transform .1s ease}
 .cat:active{transform:scale(.95)}
@@ -77,7 +76,7 @@ iframe,embed,object,video{display:block}
 /* Kërkimi i fshehur për momentin: hiq këtë rresht që ta kthesh */
 .search{display:none}
 
-/* Butoni i motit */
+/* Butoni i motit: identik në përmasa me topin dhe diellin/hënën */
 .weather-pill{flex:none;width:42px;height:42px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;cursor:pointer;display:grid;place-items:center;position:relative;-webkit-tap-highlight-color:transparent;transition:border-color .15s ease,transform .12s ease,background .15s ease}
 @media (hover:hover){.weather-pill:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}}
 .weather-pill:active{transform:scale(.95)}
@@ -121,30 +120,18 @@ iframe,embed,object,video{display:block}
 .w-btn.primary{border:0;background:var(--accent);color:#fff}
 .w-btn:active{transform:scale(.97)}
 
-/* Dritarja pothuajse full-screen e Arit (stil identik me dritaren e motit) */
-.g-backdrop{position:fixed;inset:0;z-index:88;background:rgba(0,0,0,.48);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top,10px)) 10px max(10px,env(safe-area-inset-bottom,10px));animation:wFadeIn .18s ease-out}
-.g-backdrop[hidden]{display:none}
-.g-modal{width:min(100%,760px);height:min(94dvh,880px);display:flex;flex-direction:column;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.28);overflow:hidden;animation:wPopIn .22s cubic-bezier(.2,.9,.3,1)}
-.g-body{flex:1;min-height:0;overflow-y:auto;padding:16px 18px 20px}
-.g-body h2:first-child{margin-top:0}
-@media (max-width:600px){
-  .g-backdrop{padding:max(6px,env(safe-area-inset-top,6px)) 6px max(6px,env(safe-area-inset-bottom,6px))}
-  .g-modal{width:100%;height:calc(100dvh - 12px);border-radius:16px}
-  .g-body{padding:14px}
-}
-
-/* Karburantet: 1 rresht i vetem me 4 kolona, lartesi sa gjysma */
-.fuel-card{max-width:900px;margin:10px auto 0;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.fuel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-.fuel-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:6px 4px;border-radius:10px;background:color-mix(in srgb,var(--tc) 11%,var(--card));text-align:center}
-.fuel-head{display:inline-flex;align-items:center;justify-content:center;gap:4px;max-width:100%}
-.fuel-ico{flex:none;width:15px;height:15px;display:grid;place-items:center;color:var(--tc)}
-.fuel-ico svg{width:14px;height:14px;display:block}
-.fuel-lbl{font-size:12.5px;font-weight:700;color:var(--text);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fuel-val{font-size:14px;font-weight:800;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
-.fuel-val.two{font-size:11.5px;line-height:1.15;letter-spacing:-.2px}
-.fuel-val small{font-size:9.5px;font-weight:700;color:var(--muted);margin-right:1px}
-.fuel-foot{font-size:11px;color:var(--muted);text-align:center;margin:2px 0}
+/* Karburantet: pak më të gjera dhe më kompakte në lartësi */
+.fuel-card{max-width:900px;margin:10px auto 0;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.fuel-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fuel-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:7px 6px;border-radius:11px;background:color-mix(in srgb,var(--tc) 10%,var(--card));text-align:center}
+.fuel-ico{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--tc);background:color-mix(in srgb,var(--tc) 16%,var(--card))}
+.fuel-ico svg{width:16px;height:16px;display:block}
+.fuel-txt{min-width:0;width:100%}
+.fuel-lbl{font-size:11px;color:var(--muted);line-height:1.1;margin-bottom:1px}
+.fuel-val{font-size:14px;font-weight:700;line-height:1.15;white-space:nowrap}
+.fuel-val.two{font-size:11.5px;line-height:1.2}
+.fuel-val small{font-size:9px;font-weight:600;color:var(--muted);margin-right:1px}
+.fuel-foot{font-size:10px;color:var(--muted);text-align:center;margin:5px 0 0;line-height:1.2}
 
 /* Butoni "Lajmet kryesore" me stil gazete (newspaper action button) */
 .news-link{position:relative;max-width:900px;margin:10px auto 0;padding:11px 14px;display:flex;align-items:center;gap:12px;background:linear-gradient(to right,color-mix(in srgb,var(--accent) 8%,var(--card)),var(--card) 32%);border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line));border-left:4px solid var(--accent);border-radius:14px;text-decoration:none;color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.05);cursor:pointer;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease,background .14s ease;-webkit-tap-highlight-color:transparent}
@@ -164,20 +151,14 @@ iframe,embed,object,video{display:block}
 @media (max-width:600px){
   header{padding:18px 8px 8px}
   main{padding:8px 8px 32px}
-  .fuel-card{margin:10px 0 0;padding:4px}
-  .fuel-grid{gap:4px}
-  .fuel-tile{padding:5px 2px}
-  .fuel-lbl{font-size:12px}
-  .fuel-val{font-size:13.5px}
-  .fuel-val.two{font-size:11px}
+  .fuel-card{margin:10px 0 0}
+  .fuel-grid{grid-template-columns:repeat(2,1fr);gap:6px}
+  .fuel-tile{padding:7px 6px}
+  .fuel-val{font-size:14px}
   .news-link{margin:10px 0 0;padding:10px 12px}
 }
 @media (max-width:380px){
   h1{font-size:26px}
-  .fuel-ico{display:none}
-  .fuel-lbl{font-size:11.5px}
-  .fuel-val{font-size:13px}
-  .fuel-val.two{font-size:10.5px}
   .news-link-text b{font-size:15px}
   .news-link-cta{padding:6px 8px;font-size:11.5px}
 }
@@ -252,7 +233,6 @@ details.league[open]>summary::after{transform:rotate(90deg)}
           <span class="weather-mini-temp" id="weatherTemp">–°</span>
         </span>
       </button>
-      <button class="theme-toggle" id="goldBtn" type="button" aria-label="Ari" aria-pressed="false" title="Ari">🥇</button>
       <button class="theme-toggle" id="liveToggle" type="button" aria-label="Livescore" aria-pressed="false" title="Livescore">⚽</button>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ndrysho temën">🌙</button>
     </div>
@@ -283,6 +263,7 @@ details.league[open]>summary::after{transform:rotate(90deg)}
     <button class="cat" data-f="XK" type="button" aria-label="Kosova" aria-pressed="false" title="Kosova">🇽🇰</button>
     <button class="cat" data-f="AL" type="button" aria-label="Shqipëria" aria-pressed="false" title="Shqipëria">🇦🇱</button>
     <button class="cat" data-f="SB" type="button" aria-label="Showbiz" aria-pressed="false" title="Showbiz">💃</button>
+    <button class="cat" data-f="GD" type="button" aria-label="Ari" aria-pressed="false" title="Ari">🥇</button>
     <label class="search">
       <span aria-hidden="true">🔍</span>
       <input id="q" type="search" placeholder="Kërko…" aria-label="Kërko gazetën" autocomplete="off">
@@ -353,22 +334,6 @@ details.league[open]>summary::after{transform:rotate(90deg)}
         <button class="w-btn primary" id="wRefreshNow" type="button">↻ Përditëso GPS &amp; Motin</button>
       </div>
     </div>
-  </div>
-</div>
-
-<!-- Dritarja pothuajse full-screen e Arit (stil identik me dritaren e motit) -->
-<div class="g-backdrop" id="goldModal" hidden>
-  <div class="g-modal" role="dialog" aria-modal="true" aria-labelledby="gModalTitle">
-    <div class="w-head">
-      <div>
-        <div class="w-place-row">
-          <h2 class="w-place" id="gModalTitle">🥇 Ari</h2>
-        </div>
-        <p class="w-sub">Çmimet e arit</p>
-      </div>
-      <button class="w-close" id="gClose" type="button" aria-label="Mbyll dritaren e arit">✕</button>
-    </div>
-    <div class="g-body" id="goldModalBody"></div>
   </div>
 </div>
 
@@ -1152,10 +1117,6 @@ document.getElementById("q").addEventListener("input",function(e){
 });
 
 var liveToggle=document.getElementById("liveToggle");
-var goldBtn=document.getElementById("goldBtn");
-var goldModal=document.getElementById("goldModal");
-var gClose=document.getElementById("gClose");
-var goldModalBody=document.getElementById("goldModalBody");
 var catBtns=[].slice.call(document.querySelectorAll(".cat"));
 
 function markFilter(f){
@@ -1167,35 +1128,12 @@ function markFilter(f){
 
   liveToggle.classList.toggle("on",f==="LS");
   liveToggle.setAttribute("aria-pressed",f==="LS"?"true":"false");
-  goldBtn.classList.toggle("on",!goldModal.hidden);
-  goldBtn.setAttribute("aria-pressed",!goldModal.hidden?"true":"false");
 }
 
 function setFilter(f){
   filter=f;
   markFilter(f);
   render();
-}
-
-function syncGoldModalFromMain(){
-  var mainEl=document.getElementById("main");
-  goldModalBody.innerHTML=mainEl.innerHTML;
-}
-
-function openGoldModal(){
-  var prevFilter=filter;
-  filter="GD";
-  document.getElementById("empty").style.display="none";
-  if(typeof renderGold==="function")renderGold();
-  syncGoldModalFromMain();
-  filter=prevFilter;
-  goldModal.hidden=false;
-  markFilter(filter);
-}
-
-function closeGoldModal(){
-  goldModal.hidden=true;
-  markFilter(filter);
 }
 
 catBtns.forEach(function(b){
@@ -1206,22 +1144,6 @@ catBtns.forEach(function(b){
 
 liveToggle.addEventListener("click",function(){
   setFilter(filter==="LS"?"all":"LS");
-});
-
-goldBtn.addEventListener("click",function(){
-  if(!goldModal.hidden){
-    closeGoldModal();
-  }else{
-    openGoldModal();
-  }
-});
-
-gClose.addEventListener("click",closeGoldModal);
-goldModal.addEventListener("click",function(e){
-  if(e.target===goldModal)closeGoldModal();
-});
-document.addEventListener("keydown",function(e){
-  if(e.key==="Escape"&&!goldModal.hidden)closeGoldModal();
 });
 
 document.getElementById("home").addEventListener("click",function(e){
@@ -1640,10 +1562,10 @@ wRefreshNow.addEventListener("click",function(){
 var fuelMini=document.getElementById("fuelMini");
 
 var FUEL_ICONS={
-  diesel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h.5a1.5 1.5 0 0 0 1.5-1.5V10l-3-3"/></svg>',
-  gasoline:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/><path d="M12 17a3 3 0 0 0 3-3"/></svg>',
-  lpg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
-  premium:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+  diesel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h.5a1.5 1.5 0 0 0 1.5-1.5V10l-3-3"/></svg>',
+  gasoline:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/><path d="M12 17a3 3 0 0 0 3-3"/></svg>',
+  lpg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+  premium:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
 };
 
 function fnum(n){
@@ -1656,32 +1578,26 @@ function loadFuelMini(){
     .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
     .then(function(d){
       function one(label,svg,color,v){
-        return '<div class="fuel-tile" style="--tc:'+color+'">'+
-          '<div class="fuel-head"><span class="fuel-ico">'+svg+'</span><span class="fuel-lbl">'+label+'</span></div>'+
-          '<div class="fuel-val">'+(typeof v==="number"?fnum(v):"–")+'</div>'+
-        '</div>';
+        return '<div class="fuel-tile" style="--tc:'+color+'"><span class="fuel-ico">'+svg+'</span><div class="fuel-txt"><div class="fuel-lbl">'+label+'</div><div class="fuel-val">'+(typeof v==="number"?fnum(v):"–")+'</div></div></div>';
       }
       function pair(a,b){
         function f(x){return typeof x==="number"?x.toLocaleString("sq-AL",{minimumFractionDigits:2,maximumFractionDigits:2}):"–";}
-        return '<div class="fuel-tile" style="--tc:#9333ea">'+
-          '<div class="fuel-head"><span class="fuel-ico">'+FUEL_ICONS.premium+'</span><span class="fuel-lbl">Premium</span></div>'+
-          '<div class="fuel-val two"><small>N</small>'+f(a)+' <small>B</small>'+f(b)+'</div>'+
-        '</div>';
+        return '<div class="fuel-tile" style="--tc:#9333ea"><span class="fuel-ico">'+FUEL_ICONS.premium+'</span><div class="fuel-txt"><div class="fuel-lbl">Premium</div><div class="fuel-val two"><small>N</small>'+f(a)+' <small>B</small>'+f(b)+'</div></div></div>';
       }
       if(typeof d.nafta!=="number"&&typeof d.benzina!=="number")throw new Error("empty");
 
       var when=new Date(d.updated).toLocaleTimeString("sq-AL",{hour:"2-digit",minute:"2-digit",hour12:false});
-      fuelMini.title="€/litër · NaftaSot · "+when;
       fuelMini.innerHTML=
         '<div class="fuel-grid">'+
           one("Nafta",FUEL_ICONS.diesel,"#d97706",d.nafta)+
           one("Benzina",FUEL_ICONS.gasoline,"#16a34a",d.benzina)+
           one("Gazi",FUEL_ICONS.lpg,"#2563eb",d.gazi)+
           pair(d.dizelPremium,d.benzinePremium)+
-        '</div>';
+        '</div>'+
+        '<div class="fuel-foot">€/litër · NaftaSot · '+when+'</div>';
     })
     .catch(function(){
-      fuelMini.innerHTML='<div class="fuel-foot">Çmimet e karburanteve nuk u ngarkuan</div>';
+      fuelMini.innerHTML='<div class="fuel-foot" style="text-align:center;margin:4px">Çmimet e karburanteve nuk u ngarkuan</div>';
     });
 }
 
