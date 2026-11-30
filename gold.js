@@ -1,6 +1,7 @@
-/* Gold tab: çmimi i arit në EUR, grafiku dhe llogaritësi */
+/* Ari: çmimi në EUR, grafiku (24 orë / 7 / 30 ditë), llogaritësi dhe lira */
 (function(){
-var OZ=31.1034768,CK="goldCacheV1",TTL=10*60*1000,range=30,data=null;
+var OZ=31.1034768,CK="goldPriceV2",HK="goldHistV2",PRICE_TTL=60*1000,HIST_TTL=6*3600*1000;
+var range=30,data=null,timer=null;
 
 var css=
 ".gold-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}"+
@@ -26,41 +27,58 @@ function fmt(n,d){
   catch(e){return n.toFixed(d);}
 }
 function eur(n,d){return fmt(n,d)+" €";}
-
+function hhmm(t){return new Date(t).toLocaleTimeString("sq-AL",{hour:"2-digit",minute:"2-digit",hour12:false});}
 function okJson(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}
+function readCache(k,ttl){
+  try{var c=JSON.parse(localStorage.getItem(k)||"null");if(c&&Date.now()-c.time<ttl)return c;}catch(e){}
+  return null;
+}
+function writeCache(k,o){try{localStorage.setItem(k,JSON.stringify(o));}catch(e){}}
 
-/* Kurse ditore XAU→EUR/USD (pa çelës) */
+/* Kurs ditor XAU→EUR/USD (pa çelës) */
 function dayRate(v){
   var a="https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@"+v+"/v1/currencies/xau.json";
   var b="https://"+v+".currency-api.pages.dev/v1/currencies/xau.json";
   return fetch(a).then(okJson).catch(function(){return fetch(b).then(okJson);})
-    .then(function(j){return {eur:j.xau.eur,usd:j.xau.usd,date:j.date};});
+    .then(function(j){return {eur:j.xau.eur,usd:j.xau.usd};});
 }
 
-function loadData(){
-  try{
-    var c=JSON.parse(localStorage.getItem(CK)||"null");
-    if(c&&Date.now()-c.time<TTL)return Promise.resolve(c);
-  }catch(e){}
-
-  var days=[];
-  for(var i=30;i>=1;i--)days.push(new Date(Date.now()-i*864e5).toISOString().slice(0,10));
+/* Çmimi aktual + pikat orare (gold.json, e mbush GitHub Action) */
+function getPrice(){
+  var c=readCache(CK,PRICE_TTL);
+  if(c)return Promise.resolve(c);
 
   var latest=dayRate("latest");
   var live=fetch("https://api.gold-api.com/price/XAU").then(okJson).then(function(j){return j.price;}).catch(function(){return null;});
-  var hist=Promise.all(days.map(function(d){
-    return dayRate(d).then(function(r){return {d:d,v:r.eur};}).catch(function(){return null;});
-  }));
+  var intra=fetch("gold.json?t="+Date.now()).then(okJson).then(function(j){return j.points||[];}).catch(function(){return [];});
 
-  return Promise.all([latest,live,hist]).then(function(r){
-    var l=r[0],usdLive=r[1];
-    var price=l.eur,src="kurs ditor";
-    if(usdLive&&l.usd){price=usdLive*(l.eur/l.usd);src="live";}
-    var h=r[2].filter(Boolean);
-    h.push({d:new Date().toISOString().slice(0,10),v:price});
-    var out={time:Date.now(),eurOz:price,src:src,hist:h};
-    try{localStorage.setItem(CK,JSON.stringify(out));}catch(e){}
+  return Promise.all([latest,live,intra]).then(function(r){
+    var l=r[0],price=l.eur,src="daily";
+    if(r[1]&&l.usd){price=r[1]*(l.eur/l.usd);src="live";}
+    var out={time:Date.now(),eurOz:price,src:src,intra:r[2]};
+    writeCache(CK,out);
     return out;
+  });
+}
+
+/* Historiku ditor 30 ditë */
+function getHist(){
+  var c=readCache(HK,HIST_TTL);
+  if(c)return Promise.resolve(c);
+  var days=[];
+  for(var i=30;i>=1;i--)days.push(new Date(Date.now()-i*864e5).toISOString().slice(0,10));
+  return Promise.all(days.map(function(d){
+    return dayRate(d).then(function(r){return {d:d,v:r.eur};}).catch(function(){return null;});
+  })).then(function(h){
+    var out={time:Date.now(),hist:h.filter(Boolean)};
+    writeCache(HK,out);
+    return out;
+  });
+}
+
+function loadData(){
+  return Promise.all([getPrice(),getHist()]).then(function(r){
+    return {time:r[0].time,eurOz:r[0].eurOz,src:r[0].src,intra:r[0].intra,hist:r[1].hist};
   });
 }
 
@@ -74,47 +92,69 @@ function chartSvg(pts){
   function y(v){return pt+(H-pt-pb)*(1-(v-mn)/(mx-mn));}
   var line=vs.map(function(v,i){return (i?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1);}).join(" ");
   var area=line+" L"+x(vs.length-1).toFixed(1)+","+(H-pb)+" L"+x(0).toFixed(1)+","+(H-pb)+" Z";
-  var up=vs[vs.length-1]>=vs[0];
-  var col=up?"#12a150":"#e11d2e";
+  var col=vs[vs.length-1]>=vs[0]?"#12a150":"#e11d2e";
   var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafiku i çmimit të arit">';
   for(var g=0;g<4;g++){
-    var gy=pt+(H-pt-pb)*g/3;
-    var gv=mx-(mx-mn)*g/3;
+    var gy=pt+(H-pt-pb)*g/3,gv=mx-(mx-mn)*g/3;
     s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--line)" stroke-width="1"/>';
     s+='<text x="'+(W-pr)+'" y="'+(gy-3)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+fmt(gv,1)+'</text>';
   }
   s+='<path d="'+area+'" fill="'+col+'" opacity=".12"/>';
   s+='<path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
   s+='<circle cx="'+x(vs.length-1)+'" cy="'+y(vs[vs.length-1])+'" r="4" fill="'+col+'"/>';
-  function dl(d){var p=d.split("-");return p[2]+"/"+p[1];}
-  s+='<text x="'+pl+'" y="'+(H-8)+'" font-size="11" fill="var(--muted)">'+dl(pts[0].d)+'</text>';
-  s+='<text x="'+(W-pr)+'" y="'+(H-8)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+dl(pts[pts.length-1].d)+'</text>';
+  function dl(p){
+    if(p.l)return p.l;
+    var q=p.d.split("-");return q[2]+"/"+q[1];
+  }
+  s+='<text x="'+pl+'" y="'+(H-8)+'" font-size="11" fill="var(--muted)">'+dl(pts[0])+'</text>';
+  s+='<text x="'+(W-pr)+'" y="'+(H-8)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+dl(pts[pts.length-1])+'</text>';
   return s+'</svg>';
+}
+
+function seriesFor(){
+  var now=Date.now();
+  if(range===1){
+    var a=(data.intra||[]).filter(function(p){return now-p.t<=24*3600e3;}).map(function(p){return {l:hhmm(p.t),v:p.v};});
+    a.push({l:"tani",v:data.eurOz});
+    return a;
+  }
+  var h=data.hist.slice(-range);
+  h=h.concat([{d:new Date().toISOString().slice(0,10),v:data.eurOz}]);
+  return h;
 }
 
 function paint(box){
   var g24=data.eurOz/OZ;
-  var pts=data.hist.slice(-(range+1));
-  var first=pts[0].v,last=pts[pts.length-1].v;
-  var chg=(last-first)/first*100;
+  var pts=seriesFor();
+  var chartHtml,chgHtml="";
+  var label=range===1?"24 orët e fundit":range+" ditët e fundit";
+
+  if(pts.length<3){
+    chartHtml='<div class="gold-sub" style="padding:24px 0;text-align:center">Pikat orare po mbledhen. Shfaqen sapo të ekzekutohet përditësimi orar.</div>';
+  }else{
+    var chg=(pts[pts.length-1].v-pts[0].v)/pts[0].v*100;
+    chartHtml='<div class="gold-chart">'+chartSvg(pts)+'</div>';
+    chgHtml='<div class="gold-sub">Gram 24K, '+label+': <b class="'+(chg>=0?'gold-up':'gold-down')+'">'+(chg>=0?'+':'')+fmt(chg,2)+'%</b></div>';
+  }
+
   var lira=7.2*21/24*g24;
 
   box.innerHTML=
   '<div class="gold-box">'+
     '<div class="gold-sub">Ari (XAU) · 1 ons troy</div>'+
     '<div class="gold-big">'+eur(data.eurOz)+'</div>'+
-    '<div class="gold-sub">'+eur(g24)+' për gram 24K · '+(data.src==="live"?"çmim live":"kurs ditor")+'</div>'+
+    '<div class="gold-sub">'+eur(g24)+' për gram 24K · '+(data.src==="live"?"live":"kurs ditor")+' · '+hhmm(data.time)+'</div>'+
     '<div class="gold-tabs">'+
-      '<button class="gold-tab'+(range===7?' on':'')+'" data-r="7" type="button">7 ditë</button>'+
-      '<button class="gold-tab'+(range===30?' on':'')+'" data-r="30" type="button">30 ditë</button>'+
+      [[1,"24 orë"],[7,"7 ditë"],[30,"30 ditë"]].map(function(t){
+        return '<button class="gold-tab'+(range===t[0]?' on':'')+'" data-r="'+t[0]+'" type="button">'+t[1]+'</button>';
+      }).join("")+
     '</div>'+
-    '<div class="gold-chart">'+chartSvg(pts)+'</div>'+
-    '<div class="gold-sub">Gram 24K, '+range+' ditët e fundit: <b class="'+(chg>=0?'gold-up':'gold-down')+'">'+(chg>=0?'+':'')+fmt(chg,2)+'%</b></div>'+
+    chartHtml+chgHtml+
   '</div>'+
 
   '<div class="gold-box">'+
-    '<div class="gold-row"><span>🪙 Çmimi i lirës<br><small class="gold-sub">7.2 g × 21K</small></span><b id="liraPrice">'+eur(lira)+'</b></div>'+
-    '<div class="gold-sub">Formula: çmimi i arit (gram 24K) × 7.2 × 21/24</div>'+
+    '<div class="gold-row"><span>🪙 Çmimi i lirës<br><small class="gold-sub">7.2 g × 21K</small></span><b>'+eur(lira)+'</b></div>'+
+    '<div class="gold-sub">Formula: gram 24K × 7.2 × 21/24</div>'+
   '</div>'+
 
   '<div class="gold-box">'+
@@ -146,19 +186,31 @@ function paint(box){
   [].forEach.call(box.querySelectorAll(".gold-tab"),function(b){
     b.addEventListener("click",function(){
       range=parseInt(b.dataset.r,10);
-      var w=document.getElementById("gW").value,k=document.getElementById("gK").value;
-      paint(box);
-      document.getElementById("gW").value=w;
-      document.getElementById("gK").value=k;
-      calc();
+      repaint();
     });
   });
   calc();
 }
 
+/* Rivizato pa humbur vlerat e llogaritësit */
+function repaint(){
+  var box=document.getElementById("goldBox");
+  if(!box||!data)return;
+  var wEl=document.getElementById("gW"),kEl=document.getElementById("gK");
+  var w=wEl?wEl.value:null,k=kEl?kEl.value:null;
+  paint(box);
+  if(w!==null){
+    document.getElementById("gW").value=w;
+    document.getElementById("gK").value=k;
+    document.getElementById("gW").dispatchEvent(new Event("input"));
+  }
+}
+
 window.renderGold=function(){
   var main=document.getElementById("main");
   main.innerHTML='<h2>Ari</h2><div id="goldBox"><div class="empty" style="display:block">Duke ngarkuar çmimin e arit…</div></div>';
+  if(timer)clearInterval(timer);
+
   loadData().then(function(d){
     if(filter!=="GD")return;
     data=d;
@@ -167,6 +219,18 @@ window.renderGold=function(){
     if(filter!=="GD")return;
     document.getElementById("goldBox").innerHTML='<div class="empty" style="display:block">Nuk u ngarkua çmimi i arit. Provo përsëri pas pak.</div>';
   });
+
+  /* Rifreskim automatik çdo minutë sa kohë je te Ari */
+  timer=setInterval(function(){
+    if(filter!=="GD"){clearInterval(timer);timer=null;return;}
+    if(document.hidden||!data)return;
+    var ae=document.activeElement;
+    if(ae&&(ae.id==='gW'||ae.id==='gK'))return;
+    loadData().then(function(d){
+      if(filter!=="GD")return;
+      data=d;
+      repaint();
+    }).catch(function(){});
+  },PRICE_TTL);
 };
 })();
-
