@@ -5,19 +5,10 @@ const FEEDS = {
     { name: "Telegrafi", url: "https://telegrafi.com/feed/" },
     { name: "Gazeta Express", url: "https://www.gazetaexpress.com/feed/" },
     { name: "Insajderi", url: "https://insajderi.org/feed/" },
-    { name: "Radio Evropa e Lirë", url: "https://www.evropaelire.org/rssfeeds" },
     { name: "Nacionale", url: "https://nacionale.com/rss" },
-    { name: "KOHA", url: "https://www.koha.net/rss" },
-    { name: "Periskopi", url: "https://periskopi.com/feed/" },
     { name: "Kallxo", url: "https://kallxo.com/feed/" },
-    { name: "KosovaPress", url: "https://kosovapress.com/feed/" },
     { name: "Ekonomia Online", url: "https://ekonomiaonline.com/feed/" },
-    { name: "Zëri", url: "https://zeri.info/feed/" },
-    { name: "Kosova Sot", url: "https://kosovasot.info/feed/" },
-    { name: "IndeksOnline", url: "https://indeksonline.net/feed/" },
-    { name: "Lajmi.net", url: "https://lajmi.net/feed/" },
-    { name: "Klan Kosova", url: "https://klankosova.tv/feed/" },
-    { name: "RTK Live", url: "https://rtklive.com/feed/" }
+    { name: "Lajmi.net", url: "https://lajmi.net/feed/" }
   ],
 
   shqiperia: [
