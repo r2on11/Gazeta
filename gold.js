@@ -44,19 +44,36 @@ function dayRate(v){
     .then(function(j){return {eur:j.xau.eur,usd:j.xau.usd};});
 }
 
-/* Çmimi aktual + pikat orare (gold.json, e mbush GitHub Action) */
+/* Çmimi aktual + pikat orare (gold.json, e mbush GitHub Action çdo 30 min)
+   - ari live (USD) nga gold-api, në çdo hapje/minutë
+   - EUR/USD: nga gold.json nëse është i freskët (<45 min), përndryshe kursi ditor */
+var FRESH=45*60*1000;
 function getPrice(){
   var c=readCache(CK,PRICE_TTL);
   if(c)return Promise.resolve(c);
 
   var latest=dayRate("latest");
   var live=fetch("https://api.gold-api.com/price/XAU").then(okJson).then(function(j){return j.price;}).catch(function(){return null;});
-  var intra=fetch("gold.json?t="+Date.now()).then(okJson).then(function(j){return j.points||[];}).catch(function(){return null;});
+  var file=fetch("gold.json?t="+Date.now()).then(okJson).catch(function(){return null;});
 
-  return Promise.all([latest,live,intra]).then(function(r){
-    var l=r[0],price=l.eur,usd=l.usd,src="daily";
-    if(r[1]&&l.usd){price=r[1]*(l.eur/l.usd);usd=r[1];src="live";}
-    var out={time:Date.now(),eurOz:price,usdOz:usd,src:src,intra:r[2]};
+  return Promise.all([latest,live,file]).then(function(r){
+    var l=r[0],liveUsd=r[1],f=r[2];
+    var pts=f?(f.points||[]):null;
+    var fileFresh=!!(f&&f.updated&&Date.now()-f.updated<FRESH);
+    var fxFresh=!!(fileFresh&&f.eurusd>0&&f.fx!=="daily"); /* USD për 1 EUR */
+    var last=pts&&pts.length?pts[pts.length-1]:null;
+
+    var price=l.eur,usd=l.usd,src="daily";
+    if(liveUsd){
+      var eurPerUsd=fxFresh?1/f.eurusd:l.eur/l.usd;
+      price=liveUsd*eurPerUsd;usd=liveUsd;
+      src=fxFresh?"live":"live-d";
+    }else if(fileFresh&&last){
+      price=last.v;
+      usd=f.usd||(last.v*(l.usd/l.eur));
+      src=fxFresh?"live":"live-d";
+    }
+    var out={time:Date.now(),eurOz:price,usdOz:usd,src:src,intra:pts};
     writeCache(CK,out);
     return out;
   });
@@ -154,7 +171,7 @@ function paint(box){
   '<div class="gold-box">'+
     '<div class="gold-sub">'+unitTitle()+'</div>'+
     '<div class="gold-big">'+eur(data.eurOz*uf())+' <span style="font-size:16px;font-weight:500;color:var(--muted)">($'+fmt(data.usdOz*uf())+')</span></div>'+
-    '<div class="gold-sub">'+(data.src==="live"?"live":"kurs ditor")+' · '+hhmm(data.time)+'</div>'+
+    '<div class="gold-sub">'+(data.src==="live"?"live":data.src==="live-d"?"live · kurs ditor":"kurs ditor")+' · '+hhmm(data.time)+'</div>'+
     '<div class="gold-tabs">'+
       [["g21","Gram 21K"],["g","Gram 24K"],["oz","Ons"]].map(function(t){
         return '<button class="gold-tab'+(unit===t[0]?' on':'')+'" data-u="'+t[0]+'" type="button">'+t[1]+'</button>';
