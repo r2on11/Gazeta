@@ -235,7 +235,7 @@ for (const [category, sources] of Object.entries(FEEDS)) {
       return true;
     })
     .sort((a, b) => b.ts - a.ts)
-    .slice(0, 200);
+    .slice(0, 600);
 }
 
 // Bashkimi i lajmeve nga Kosova dhe Shqipëria
