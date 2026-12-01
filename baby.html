@@ -20,7 +20,7 @@ section{margin:42px 0;scroll-margin-top:60px}h2{font-size:clamp(1.4rem,3vw,1.9re
 </style></head><body>
 <nav><div class="w"><b>🌱 Baby & Family</b><a href="#etapat">Etapat & testet</a><a href="#vakte">Vakte (libri)</a><a href="#siguria">Siguria</a><a href="#mjeku">Kur te mjeku</a><a href="#burime">Burime</a></div></nav>
 <main class="w">
-<div class="hero"><h1>Nga lindja deri në 6 vjeç — gjithçka në një vend. 💛</h1><p>Etapat e zhvillimit, teste të shpejta për çdo moshë, çfarë të bëni, çfarë të mos humbisni dhe mbi 40 vakte për të shfletuar.</p>
+<div class="hero"><h1>Nga lindja deri në 6 vjeç — gjithçka në një vend. 💛</h1><p>Etapat e zhvillimit, teste të shpejta për çdo moshë, çfarë të bëni, çfarë të mos humbisni dhe 80 vakte për të shfletuar.</p>
 <div class="dt"><span>Datëlindja:</span><input type="date" id="bd"><span id="ag"></span></div></div>
 <div class="notice"><strong>Shënim:</strong> Material edukues, jo këshillë apo diagnozë mjekësore. Çdo fëmijë ka ritmin e vet; për ushqyerjen, rritjen, alergjitë ose zhvillimin ndiqni pediatrin dhe kalendarin kombëtar të vaksinimit.</div>
 
@@ -118,7 +118,43 @@ const M=`6m|🎃|Pure kungulli|Drekë|Kungull 150 g|Ziej 15 min, shtyp fin me pa
 4y|🍲|Gjellë thjerrëzash familjare|Darkë|Thjerrëza, karotë, qepë, domate|Ziej 30 min; shërbe me bukë.
 4y|🍱|Kuti për shkollë|Zamër|Sanduiç, fruta, kos, perime|Pa arra të plota; fruta të prera; ujë.
 4y|🥣|Musli shtëpie|Mëngjes|Tërshërë, kos, fruta|Piqe tërshërën lehtë, shërbe me kos e fruta të freskëta.
-4y|🍕|Pica shtëpie me perime|Darkë|Brumë, domate, mocarela, perime|Piqe 15 min në 220°C; pri në trekëndësha.`.split('\n').map(l=>l.split('|'));
+4y|🍕|Pica shtëpie me perime|Darkë|Brumë, domate, mocarela, perime|Piqe 15 min në 220°C; pri në trekëndësha.
+6m|🥒|Pure zukini|Drekë|2 zukini të vogla|Qëro, ziej 8 min, shtyp fin; shto pak vaj ulliri.
+6m|🟢|Pure bizelesh|Drekë|150 g bizele|Ziej 6 min, shtyp dhe kalo nëpër sitë që të hiqen lëkurat.
+6m|🍚|Qull orizi|Mëngjes|3 lugë oriz, 250 ml ujë|Ziej 30 min deri sa shpërbëhet, përzieje me qumësht gjiri/formulë.
+6m|🍏|Pure molle|Zamër|2 mollë|Qëro, ziej 10 min, shtyp; ftoh para se ta ofroni.
+7m|🥣|Kos, banane e tërshërë|Mëngjes|Kos i plotë, ½ banane, 2 lugë tërshërë të zier|Përziej gjithçka; teksturë pak e trashë.
+7m|🥩|Pure viçi me patate|Drekë|40 g mish viçi pa dhjamë, 1 patate|Ziej 40 min deri sa shpërbëhet, shtyp me patatet. Hekur i mirë.
+7m|🌽|Pure misri e kungulli|Darkë|½ kallam misri, kungull|Ziej, shtyp e kalo nëpër sitë; pa kokrra të plota.
+7m|🍲|Supë e kaltë thjerrëzash|Drekë|Thjerrëza, karotë, patate|Ziej 30 min, shtyp trashë, pa kripë.
+9m|🍳|Omletë me spinaq|Mëngjes|2 vezë, grusht spinaq|Gatuaj plotësisht në tigan; pri në shirita të gjatë.
+9m|🥔|Topa patate në furrë|Zamër|2 patate, 1 vezë të verdhë|Ziej, shtyp, formo topa të sheshtë, piqe 20 min.
+9m|🍗|Pule e shqyer me kos|Drekë|Gjoks pule, 2 lugë kos|Ziej plotësisht, shqye imët, përziej me kosin.
+9m|🥖|Bukë me vezë në tigan|Mëngjes|1 vezë, 3 lugë qumësht, 2 feta bukë|Njom bukën, pjek në tigan; pri në shirita. Pa sheqer.
+9m|🫘|Hummus shtëpie|Zamër|Qiqra të ziera mirë, vaj ulliri, limon|Blendo fin pa kripë; lyej mbi bukë të thekur.
+9m|🍎|Mollë e pjekur|Zamër|1 mollë|Piqe 25 min deri sa butësohet; hiq lëkurën, copëto.
+12m|🥘|Gjellë me bizele e mish|Drekë|Bizele, mish i grirë, karotë|Gatuaj 30 min; mish e perime të butë.
+12m|🍅|Domate me oriz|Drekë|Domate, oriz, kopër|Mbush domatet, piqe 40 min; pa kripë të tepërt.
+12m|🍖|Qofte viçi në furrë|Drekë|Mish viçi i grirë, vezë, thërrime|Piqe plotësisht 20 min; pri në katër.
+12m|🥗|Tarator me kos|Zamër|Kos, kastravec i grirë, kopër|Përziej; shërbe me bukë.
+12m|🥧|Byrek me gjizë pa kripë|Drekë|Petë, gjizë, vezë|Pjek 30 min; pri në shirita të vegjël.
+12m|🥣|Tërshërë natën|Mëngjes|4 lugë tërshërë, kos, fruta|Lëre në frigorifer gjatë natës; fruta të prera imët.
+12m|🍲|Supë me vezë e oriz|Drekë|Oriz, 1 vezë, karotë|Ziej, shto vezën e rrahur në fund, gatuaj 2 min.
+12m|🍌|Akullore banane|Zamër|2 banane|Ngri në feta, blendo; asnjë sheqer.
+2y|🥞|Petulla me kungull|Mëngjes|Kungull i zier, vezë, miell|Përziej e pjek; shërbe me kos.
+2y|🥘|Gjellë perimesh në furrë|Drekë|Patate, kungull, spec, zukini|Piqe 40 min; copa të buta.
+2y|🧀|Pite me gjizë|Drekë|Gjizë, vezë, petë|Piqe 30 min, pri në katrorë të vegjël.
+2y|🍝|Makarona me ton e kungull|Drekë|Makarona, ton, kungull|Përziej; ton në sasi të vogla (1 herë në javë).
+2y|🥕|Hummus me shkopinj|Zamër|Hummus, karotë e zier|Karotë e zier mirë; shkopinj të butë, jo të papjekur.
+2y|🍪|Biskota tërshëre me banane|Zamër|2 banane, 150 g tërshërë|Piqe 15 min në 180°C; pa sheqer.
+4y|🍲|Tavë kosi|Drekë|Mish qengji ose pule, oriz, kos, vezë|Gatuaj mishin, shto kosin me vezë, piqe 30 min.
+4y|🍲|Fasule me mish|Darkë|Fasule, mish, qepë, spec|Ziej ngadalë 1 orë; shërbe me sallatë.
+4y|🌮|Tacos shtëpie|Darkë|Petë, pulë, perime të prera|Vetë fëmija i mbush; pa pikant.
+4y|🍗|Pule e skuqur në furrë|Drekë|Gjoks pule, thërrime, vezë|Piqe 20 min; pri në shirita; pa kocka.
+4y|🥗|Sallatë me ngjyra|Zamër|Kastravec, domate, karotë, koriandër|Prerje e vogël; hidhni vaj ulliri.
+4y|🍝|Lazanja me perime|Darkë|Petë, perime, bechamel i lehtë|Piqe 35 min; pri në katrorë.
+4y|🍲|Supë perimesh të pjekura|Darkë|Kungull, domate, karotë|Piqe, blendo, shërbe me kos.
+4y|🍰|Kek me kungull|Zamër|Kungull, vezë, miell, vaj|Piqe 35 min; pak sheqer ose aspak.`.split('\n').map(l=>l.split('|'));
 const B=[['all','Të gjitha'],['6m','6 muaj'],['7m','7–8 muaj'],['9m','9–11 muaj'],['12m','12–23 muaj'],['2y','2–3 vjeç'],['4y','4–6 vjeç']];
 const TG={'6m':'6 muaj+','7m':'7–8 muaj+','9m':'9–11 muaj+','12m':'12 muaj+','2y':'2–3 vjeç','4y':'4–6 vjeç'};
 function band(b){[...$('#bands').children].forEach((x,i)=>x.classList.toggle('on',B[i][0]==b));const L=M.filter(m=>b=='all'||m[0]==b);$('#cnt').textContent=L.length+' receta';$('#track').innerHTML=L.map(m=>`<article class="pg"><span class="tg">${TG[m[0]]} · ${m[3]}</span><div class="em">${m[1]}</div><h3>${m[2]}</h3><p><small>Përbërësit:</small> ${m[4]}</p><p><small>Si bëhet:</small> ${m[5]}</p></article>`).join('');$('#track').scrollLeft=0}
