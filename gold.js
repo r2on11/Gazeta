@@ -1,7 +1,7 @@
 /* Ari: çmimi në EUR, grafiku (24 orë / 7 / 30 ditë), llogaritësi dhe lira */
 (function(){
 var OZ=31.1034768,CK="goldPriceV2",HK="goldHistV2",PRICE_TTL=60*1000,HIST_TTL=6*3600*1000;
-var range=30,unit="oz",data=null,timer=null,active=false,target=null,run=0;
+var range=30,unit="g21",data=null,timer=null,active=false,target=null,run=0;
 
 var css=
 ".gold-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}"+
@@ -142,8 +142,10 @@ function paint(box){
     chartHtml='<div class="gold-sub" style="padding:24px 0;text-align:center">'+why+'</div>';
   }else{
     var chg=(pts[pts.length-1].v-pts[0].v)/pts[0].v*100;
+    var dv=(pts[pts.length-1].v-pts[0].v)*uf();
+    var cls=chg>=0?'gold-up':'gold-down',sg=chg>=0?'+':'';
     chartHtml='<div class="gold-chart">'+chartSvg(pts)+'</div>';
-    chgHtml='<div class="gold-sub">'+unitName()+', '+label+': <b class="'+(chg>=0?'gold-up':'gold-down')+'">'+(chg>=0?'+':'')+fmt(chg,2)+'%</b></div>';
+    chgHtml='<div class="gold-sub">'+unitName()+', '+label+': <b class="'+cls+'">'+sg+fmt(dv,2)+' € ('+sg+fmt(chg,2)+'%)</b></div>';
   }
 
   var lira=7.2*21/24*g24;
@@ -154,16 +156,16 @@ function paint(box){
     '<div class="gold-big">'+eur(data.eurOz*uf())+' <span style="font-size:16px;font-weight:500;color:var(--muted)">($'+fmt(data.usdOz*uf())+')</span></div>'+
     '<div class="gold-sub">'+(data.src==="live"?"live":"kurs ditor")+' · '+hhmm(data.time)+'</div>'+
     '<div class="gold-tabs">'+
-      [[1,"24 orë"],[7,"7 ditë"],[30,"30 ditë"]].map(function(t){
-        return '<button class="gold-tab'+(range===t[0]?' on':'')+'" data-r="'+t[0]+'" type="button">'+t[1]+'</button>';
-      }).join("")+
-    '</div>'+
-    '<div class="gold-tabs" style="margin-top:6px">'+
-      [["oz","Ons"],["g","Gram 24K"],["g21","Gram 21K"]].map(function(t){
+      [["g21","Gram 21K"],["g","Gram 24K"],["oz","Ons"]].map(function(t){
         return '<button class="gold-tab'+(unit===t[0]?' on':'')+'" data-u="'+t[0]+'" type="button">'+t[1]+'</button>';
       }).join("")+
     '</div>'+
     chartHtml+chgHtml+
+    '<div class="gold-tabs">'+
+      [[1,"24 orë"],[7,"7 ditë"],[30,"30 ditë"]].map(function(t){
+        return '<button class="gold-tab'+(range===t[0]?' on':'')+'" data-r="'+t[0]+'" type="button">'+t[1]+'</button>';
+      }).join("")+
+    '</div>'+
   '</div>'+
 
   '<div class="gold-box">'+
@@ -173,9 +175,9 @@ function paint(box){
   '<div class="gold-box">'+
     '<div class="gold-row"><b>Llogarit arin</b><button class="gold-btn" id="useLira" type="button">Lira</button></div>'+
     '<div class="gold-fields">'+
-      '<label>Pesha (gram)<input id="gW" type="number" inputmode="decimal" min="0" step="0.01" value="10"></label>'+
+      '<label>Pesha (gram)<input id="gW" type="number" inputmode="decimal" min="0" step="0.01" value="7.2"></label>'+
       '<label>Karatët<select id="gK">'+
-        [8,9,10,14,18,21,22,24].map(function(k){return '<option value="'+k+'"'+(k===18?' selected':'')+'>'+k+'K</option>';}).join("")+
+        [8,9,10,14,18,21,22,24].map(function(k){return '<option value="'+k+'"'+(k===21?' selected':'')+'>'+k+'K</option>';}).join("")+
       '</select></label>'+
     '</div>'+
     '<div class="gold-sub" id="gPer"></div>'+
@@ -233,6 +235,7 @@ window.renderGold=function(el){
   if(!el)return;
   if(timer){clearInterval(timer);timer=null;}
   active=true;
+  range=30;unit="g21"; /* çdo hapje nis me 30 ditë dhe gram 21K */
   target=el;
   var my=++run;
 
