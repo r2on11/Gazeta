@@ -162,28 +162,28 @@ body.modal-open{overflow:hidden}
   .fuel-ico{display:none}
 }
 
-/* Rreshti: butoni i lakuar i Edicionit majtas, ndarje në mes, 3 ikonat SVG djathtas */
-.ed-row{max-width:900px;margin:14px auto 0;display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,126px);align-items:center;gap:10px}
-.ed-news-btn{min-width:0;height:44px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--text) 14%,var(--line));background:var(--card);color:var(--text);font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.06),inset 0 1px 0 color-mix(in srgb,#fff 12%,transparent);-webkit-tap-highlight-color:transparent;transition:transform .13s ease,box-shadow .15s ease,border-color .15s ease,background .15s ease}
+/* Rreshti: 50% Edicioni majtas, 50% grupi i veglave (moti, ari, topi) djathtas me border */
+.ed-row{max-width:900px;margin:14px auto 0;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:12px}
+.ed-news-btn{min-width:0;height:100%;min-height:48px;padding:0 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--text) 14%,var(--line));background:var(--card);color:var(--text);font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 2px 6px rgba(0,0,0,.06),inset 0 1px 0 color-mix(in srgb,#fff 12%,transparent);-webkit-tap-highlight-color:transparent;transition:transform .13s ease,box-shadow .15s ease,border-color .15s ease,background .15s ease}
 @media (hover:hover){
   .ed-news-btn:hover{border-color:color-mix(in srgb,var(--text) 28%,var(--line));box-shadow:0 4px 12px rgba(0,0,0,.09)}
 }
 .ed-news-btn:active{transform:scale(.975);background:color-mix(in srgb,var(--text) 4%,var(--card))}
 .ed-news-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ed-news-btn.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 9%,var(--card))}
-.ed-news-ico{flex:none;width:17px;height:17px;display:grid;place-items:center;color:var(--muted)}
-.ed-news-ico svg{width:17px;height:17px;display:block}
-.ed-news-label{font-family:Georgia,"Times New Roman",serif;font-size:14.5px;font-weight:700;letter-spacing:-.2px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-news-ico{flex:none;width:18px;height:18px;display:grid;place-items:center;color:var(--muted)}
+.ed-news-ico svg{width:18px;height:18px;display:block}
+.ed-news-label{font-family:Georgia,"Times New Roman",serif;font-size:15px;font-weight:700;letter-spacing:-.2px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.ed-divider{width:1px;height:28px;background:linear-gradient(to bottom,transparent,var(--line) 20%,var(--line) 80%,transparent)}
+.ed-divider{display:none}
 
-.ed-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
-.ed-tool-btn{min-width:0;height:42px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;cursor:pointer;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.05);-webkit-tap-highlight-color:transparent;transition:border-color .15s ease,background .15s ease,transform .12s ease}
-.ed-tool-btn svg{width:18px;height:18px;display:block}
-@media (hover:hover){.ed-tool-btn:hover{border-color:color-mix(in srgb,var(--text) 25%,var(--line))}}
-.ed-tool-btn:active{transform:scale(.95)}
-.ed-tool-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.ed-tool-btn.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--card))}
+.ed-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0;padding:6px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.ed-tool-btn{min-width:0;height:40px;padding:0;border-radius:10px;border:0;background:transparent;color:var(--text);font:inherit;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:background .15s ease,transform .12s ease,color .15s ease}
+.ed-tool-btn svg{width:20px;height:20px;display:block}
+@media (hover:hover){.ed-tool-btn:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}}
+.ed-tool-btn:active{transform:scale(.94)}
+.ed-tool-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ed-tool-btn.on{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
 
 /* Stilet brenda modalit të Lajmeve kryesore */
 .n-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
@@ -216,28 +216,32 @@ body.modal-open{overflow:hidden}
   header{padding:18px 10px 6px}
   main{padding:6px 10px 32px}
   .fuel-card{margin:15px 0 0}
-  .ed-row{margin:14px 0 0;gap:8px;grid-template-columns:minmax(0,1fr) 1px minmax(0,118px)}
-  .ed-news-btn{height:40px;padding:0 12px;gap:6px}
-  .ed-news-label{font-size:13.5px}
-  .ed-tools{gap:5px}
-  .ed-tool-btn{height:40px;border-radius:11px}
-  .ed-tool-btn svg{width:17px;height:17px}
+  .ed-row{margin:14px 0 0;gap:10px}
+  .ed-news-btn{min-height:44px;padding:0 12px;gap:8px}
+  .ed-news-label{font-size:14px}
+  .ed-tools{padding:5px;gap:4px}
+  .ed-tool-btn{height:38px}
+  .ed-tool-btn svg{width:18px;height:18px}
   .n-tabs{gap:5px}
   .n-tab{font-size:11.5px;padding:0 4px}
 }
 @media (max-width:420px){
   h1{font-size:24px}
   .theme-toggle{width:40px;height:40px;border-radius:11px}
-  .ed-row{grid-template-columns:minmax(0,1fr) 1px minmax(0,112px);gap:6px}
-  .ed-news-btn{padding:0 10px}
-  .ed-news-label{font-size:12.5px}
+  .ed-row{gap:8px}
+  .ed-news-btn{padding:0 10px;min-height:42px}
+  .ed-news-label{font-size:13px}
+  .ed-tools{padding:4px}
+  .ed-tool-btn{height:36px}
+  .ed-tool-btn svg{width:17px;height:17px}
 }
 @media (max-width:360px){
   h1{font-size:21px}
   .theme-toggle{width:38px;height:38px}
-  .ed-row{grid-template-columns:minmax(0,1fr) 1px minmax(0,108px);gap:5px}
+  .ed-row{gap:6px}
   .ed-news-ico{display:none}
-  .ed-news-label{font-size:12px}
+  .ed-news-label{font-size:12.5px}
+  .ed-news-btn{padding:0 8px}
 }
 
 .rec{flex:none;position:relative;width:28px;height:28px;margin:-6px -4px -6px -8px;padding:0;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
@@ -321,37 +325,25 @@ details.league[open]>summary::after{transform:rotate(90deg)}
       <span class="ed-news-label">Edicioni i ditës</span>
     </button>
 
-    <span class="ed-divider" aria-hidden="true"></span>
-
     <div class="ed-tools" role="group" aria-label="Moti, Ari dhe Livescore">
       <button class="ed-tool-btn" id="weatherBtn" type="button" aria-label="Moti, hap detajet" aria-haspopup="dialog" aria-expanded="false" title="Moti">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4"/>
-          <path d="M12 2v2"/>
-          <path d="M12 20v2"/>
-          <path d="m4.93 4.93 1.41 1.41"/>
-          <path d="m17.66 17.66 1.41 1.41"/>
-          <path d="M2 12h2"/>
-          <path d="M20 12h2"/>
-          <path d="m6.34 17.66-1.41 1.41"/>
-          <path d="m19.07 4.93-1.41 1.41"/>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17.5 19a4.5 4.5 0 1 0-2.9-8.03A6 6 0 1 0 6 17.5"/>
+          <path d="M17.5 19H6"/>
         </svg>
       </button>
       <button class="ed-tool-btn" id="goldBtn" type="button" aria-label="Ari, hap çmimin" aria-haspopup="dialog" aria-expanded="false" title="Ari">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 9h12l2 8H4l2-8Z"/>
-          <path d="M8 9V6h8v3"/>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 17l6-6 4 4 8-8"/>
+          <path d="M14 7h7v7"/>
         </svg>
       </button>
       <button class="ed-tool-btn" id="liveToggle" type="button" aria-label="Livescore, hap ndeshjet" aria-haspopup="dialog" aria-expanded="false" title="Livescore">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9"/>
-          <path d="M12 8.5 15.3 11l-1.3 4h-4l-1.3-4L12 8.5Z"/>
-          <path d="M12 3v5.5"/>
-          <path d="m15.3 11 5.3-1.7"/>
-          <path d="m14 15 3.4 4.5"/>
-          <path d="m10 15-3.4 4.5"/>
-          <path d="m8.7 11-5.3-1.7"/>
+          <path d="M12 3a15.3 15.3 0 0 1 4 9 15.3 15.3 0 0 1-4 9 15.3 15.3 0 0 1-4-9 15.3 15.3 0 0 1 4-9z"/>
+          <path d="M3.6 9h16.8"/>
+          <path d="M3.6 15h16.8"/>
         </svg>
       </button>
     </div>
