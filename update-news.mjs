@@ -5,7 +5,6 @@ const FEEDS = {
     { name: "Telegrafi", url: "https://telegrafi.com/feed/" },
     { name: "Gazeta Express", url: "https://www.gazetaexpress.com/feed/" },
     { name: "Insajderi", url: "https://insajderi.org/feed/" },
-    { name: "Nacionale", url: "https://nacionale.com/rss" },
     { name: "Kallxo", url: "https://kallxo.com/feed/" },
     { name: "Ekonomia Online", url: "https://ekonomiaonline.com/feed/" },
     { name: "Lajmi.net", url: "https://lajmi.net/feed/" }
