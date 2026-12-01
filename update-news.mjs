@@ -18,29 +18,59 @@ const FEEDS = {
   ]
 };
 
+// Nënkategoritë vetëm për Kosovë dhe Shqipëri
 const TREND_RULES = {
-  sport: {
-    label: "Sport",
+  politike: {
+    label: "Politikë",
     words: [
-      "futboll", "basketboll", "tenis", "golf",
-      "voleyboll", "handboll", "olimpiad", "kupa",
-      "ligë", "ligës", "ndeshje", "gol", "gola",
-      "fitore", "humbje", "barazim", "kampionat",
-      "transferim", "transferimet", "lojtar", "trajner",
-      "stadium", "golashënues", "superligë",
-      "champions league", "europa league",
-      "world cup", "fifa", "uefa", "nba", "nfl", "f1"
+      "qeveri", "kuvend", "parlament", "kryeminist", "president",
+      "minist", "zgjedhj", "partia", "opozit", "ligj", "dialog",
+      "bruksel", "ambasad", "komision", "vot", "kandidat",
+      "kryetar", "bashki", "diplomac"
+    ]
+  },
+
+  ekonomi: {
+    label: "Ekonomi",
+    words: [
+      "ekonom", "biznes", "euro", "lek", "bank", "çmim", "pag",
+      "taks", "tatim", "buxhet", "investim", "treg", "energji",
+      "import", "eksport", "kompani", "punësim", "inflacion", "financ"
+    ]
+  },
+
+  kronike: {
+    label: "Kronikë & Shoqëri",
+    words: [
+      "polici", "prokuror", "gjykat", "arrest", "aksident", "vdiq",
+      "plagos", "hetim", "krim", "burg", "shëndet", "spital",
+      "shkoll", "mot", "temperatur", "komun", "qytet"
+    ]
+  }
+};
+
+// Fjalët për kategoritë e veçanta Sport dhe Rajon
+const CATEGORY_RULES = {
+  sport: {
+    words: [
+      "futboll", "basketboll", "tenis", "golf", "voleyboll",
+      "handboll", "olimpiad", "kupa", "ligë", "ligës",
+      "ndeshje", "gol", "gola", "fitore", "humbje",
+      "barazim", "kampionat", "transferim", "transferimet",
+      "lojtar", "trajner", "stadium", "golashënues",
+      "superligë", "champions league", "champions",
+      "europa league", "world cup", "fifa", "uefa",
+      "nba", "nfl", "f1"
     ]
   },
 
   rajon: {
-    label: "Rajon",
     words: [
-      "maqedoni", "shqipëri", "serbi", "bosnjë",
-      "mal i zi", "kroaci", "slloveni", "bullgari",
-      "greqi", "turqi", "ballkan", "ballkanit",
-      "beograd", "sarajevë", "zagreb",
-      "skopje", "tirana", "podgorica"
+      "maqedoni", "shqipëri", "serbi", "bosnjë", "bosnje",
+      "mal i zi", "kroaci", "slloveni", "sloveni",
+      "bullgari", "greqi", "turqi", "ballkan", "ballkanit",
+      "beograd", "sarajevë", "zagreb", "skopje",
+      "tirana", "podgorica"
     ]
   }
 };
@@ -89,10 +119,7 @@ function extractImage(block, bodyHtml) {
     /<(?:media:content|media:thumbnail|enclosure)[^>]+url=["']([^"']+)["']/i
   );
 
-  if (
-    mediaMatch &&
-    /^https?:\/\//i.test(mediaMatch[1])
-  ) {
+  if (mediaMatch && /^https?:\/\//i.test(mediaMatch[1])) {
     return mediaMatch[1];
   }
 
@@ -100,17 +127,34 @@ function extractImage(block, bodyHtml) {
     /<img[^>]+src=["']([^"']+)["']/i
   );
 
-  if (
-    imgMatch &&
-    /^https?:\/\//i.test(imgMatch[1])
-  ) {
+  if (imgMatch && /^https?:\/\//i.test(imgMatch[1])) {
     return imgMatch[1];
   }
 
   return "";
 }
 
-function matchesSubcategory(item, rule) {
+// Zbulimi i nënkategorisë
+function detectTrend(text) {
+  const lower = String(text || "").toLowerCase();
+
+  for (const [key, rule] of Object.entries(TREND_RULES)) {
+    if (rule.words.some((word) => lower.includes(word.toLowerCase()))) {
+      return {
+        key,
+        label: rule.label
+      };
+    }
+  }
+
+  return {
+    key: "tjera",
+    label: "Aktualitet"
+  };
+}
+
+// Kontrolli i Sportit dhe Rajonit
+function matchesCategory(item, rule) {
   const text = `${item.title} ${item.excerpt}`.toLowerCase();
 
   return rule.words.some((word) =>
@@ -145,6 +189,8 @@ function parseRssItems(xml, sourceName) {
       ? new Date(rawPubDate).getTime()
       : 0;
 
+    const trend = detectTrend(`${title} ${excerpt}`);
+
     return {
       title,
       link: rawLink,
@@ -153,7 +199,9 @@ function parseRssItems(xml, sourceName) {
       source: sourceName,
       image: extractImage(block, bodySource),
       excerpt,
-      fullHtml: sanitizeHtml(bodySource)
+      fullHtml: sanitizeHtml(bodySource),
+      trendKey: trend.key,
+      trendLabel: trend.label
     };
   });
 }
@@ -203,7 +251,7 @@ async function fetchSource(src) {
 
 // Përditësimi i lajmeve
 const now = Date.now();
-const maxAgeMs = 24 * 60 * 60 * 1000;
+const maxAgeMs = 72 * 60 * 60 * 1000; // 72 orë
 const cutoff = now - maxAgeMs;
 
 const result = {
@@ -214,16 +262,33 @@ const result = {
   rajon: []
 };
 
-// Leximi i burimeve kryesore
+// Leximi i lajmeve të mëparshme për të mos humbur artikuj
+let previous = {};
+
+try {
+  if (fs.existsSync("lajmet.json")) {
+    previous = JSON.parse(
+      fs.readFileSync("lajmet.json", "utf8")
+    );
+  }
+} catch (err) {
+  console.warn("[WARN] Nuk u lexua lajmet.json i vjetër:", err.message);
+}
+
+// Bashkimi i lajmeve të reja me ato të ruajtura
 for (const [category, sources] of Object.entries(FEEDS)) {
   const lists = await Promise.all(
     sources.map(fetchSource)
   );
 
+  const combined = [
+    ...(previous[category] || []),
+    ...lists.flat()
+  ];
+
   const seen = new Set();
 
-  result[category] = lists
-    .flat()
+  result[category] = combined
     .filter((item) => {
       if (!item.title || !item.link) return false;
       if (seen.has(item.link)) return false;
@@ -232,6 +297,17 @@ for (const [category, sources] of Object.entries(FEEDS)) {
       if (item.ts > now + 5 * 60 * 1000) return false;
 
       seen.add(item.link);
+
+      // Siguron që artikujt e vjetër kanë nënkategori
+      if (!item.trendKey || !item.trendLabel) {
+        const trend = detectTrend(
+          `${item.title} ${item.excerpt || ""}`
+        );
+
+        item.trendKey = trend.key;
+        item.trendLabel = trend.label;
+      }
+
       return true;
     })
     .sort((a, b) => b.ts - a.ts)
@@ -244,13 +320,14 @@ const allPrimaryNews = [
   ...result.shqiperia
 ];
 
-// Krijimi automatik i nënkategorive
-for (const [key, rule] of Object.entries(TREND_RULES)) {
+// Krijimi automatik i kategorive Sport dhe Rajon
+for (const key of Object.keys(CATEGORY_RULES)) {
+  const rule = CATEGORY_RULES[key];
   const seen = new Set();
 
   result[key] = allPrimaryNews
     .filter((item) => {
-      if (!matchesSubcategory(item, rule)) return false;
+      if (!matchesCategory(item, rule)) return false;
       if (seen.has(item.link)) return false;
 
       seen.add(item.link);
