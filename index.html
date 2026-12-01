@@ -20,6 +20,8 @@
 :root[data-theme="light"]{--bg:#f6f4ef;--card:#fff;--text:#1b1b1f;--muted:#6b6b73;--line:#e4e0d8;--accent:#d93848}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+/* Georgia ka numra "old-style" (të pabarabartë): i detyrojmë numrat e rregullt */
+h1,.w-place,.g-title,.n-reader-title,.ed-news-label{font-variant-numeric:lining-nums}
 header{padding:20px 16px 10px;max-width:900px;margin:0 auto}
 .header-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
 h1{margin:0;min-width:0;font-family:Georgia,"Times New Roman",serif;font-size:28px;font-weight:700;letter-spacing:-.5px;white-space:nowrap}
@@ -134,29 +136,29 @@ iframe,embed,object,video{display:block}
 .g-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px;background:var(--bg)}
 body.modal-open{overflow:hidden}
 
-/* Karburantet: ~20% më të larta dhe me hapësirë të balancuar sipër e poshtë */
-.fuel-card{max-width:900px;margin:16px auto 0;padding:8px 7px 7px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.fuel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.4fr);gap:6px}
-.fuel-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:9px 4px;border-radius:11px;background:color-mix(in srgb,var(--tc) 10%,var(--card));text-align:center}
+/* Karburantet: shirit i vetëm, ngjyrat prekin njëra-tjetrën, border vetëm në anët e jashtme */
+.fuel-card{max-width:900px;margin:16px auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04);overflow:hidden}
+.fuel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.4fr);gap:0}
+.fuel-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;padding:12px 4px;border-radius:0;background:color-mix(in srgb,var(--tc) 13%,var(--card));text-align:center}
 .fuel-head{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;max-width:100%}
-.fuel-ico{flex:none;width:19px;height:19px;border-radius:6px;display:grid;place-items:center;color:var(--tc);background:color-mix(in srgb,var(--tc) 18%,var(--card))}
+.fuel-ico{flex:none;width:19px;height:19px;border-radius:6px;display:grid;place-items:center;color:var(--tc);background:color-mix(in srgb,var(--tc) 20%,var(--card))}
 .fuel-ico svg{width:11px;height:11px;display:block}
 .fuel-lbl{font-size:clamp(11.5px,3.4vw,13px);font-weight:600;color:var(--text);line-height:1.15;white-space:nowrap}
 .fuel-val{font-size:15.5px;font-weight:700;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fuel-val.two{font-size:12.5px}
 .fuel-val small{font-size:9.5px;font-weight:700;color:var(--muted);margin-right:1px}
-.fuel-foot{font-size:9.5px;color:var(--muted);text-align:center;margin:5px 0 0;line-height:1.15}
+.fuel-foot{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 60%,var(--card));font-size:10.5px;color:var(--muted);letter-spacing:.02em;line-height:1.2}
+.fuel-foot::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px color-mix(in srgb,#16a34a 22%,transparent)}
+.fuel-foot b{font-weight:600;color:var(--text)}
 @media (min-width:601px){
-  .fuel-card{padding:10px 9px 8px}
-  .fuel-grid{gap:8px}
-  .fuel-tile{padding:11px 6px;gap:6px}
+  .fuel-tile{padding:14px 6px;gap:7px}
   .fuel-head{gap:6px}
   .fuel-ico{width:22px;height:22px;border-radius:7px}
   .fuel-ico svg{width:13px;height:13px}
   .fuel-lbl{font-size:14px}
   .fuel-val{font-size:17px}
   .fuel-val.two{font-size:14px}
-  .fuel-foot{font-size:10.5px;margin-top:6px}
+  .fuel-foot{font-size:11px;padding:7px 10px}
 }
 @media (max-width:340px){
   .fuel-ico{display:none}
@@ -331,12 +333,8 @@ details.league[open]>summary::after{transform:rotate(90deg)}
     <div class="ed-tools" role="group" aria-label="Moti, Ari dhe Livescore">
       <button class="ed-tool-btn" id="weatherBtn" type="button" aria-label="Moti, hap detajet" aria-haspopup="dialog" aria-expanded="false" title="Moti">
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <!-- Dielli më lart, i dukshëm mbi re -->
-          <circle cx="15.5" cy="7.2" r="3.6" fill="#FDB813"/>
-          <path d="M15.5 2.4v1.3M15.5 10.7v1.3M11 7.2h1.3M18.7 7.2h1.3M12.6 4.3l.9.9M17.5 9.2l.9.9M12.6 10.1l.9-.9M17.5 5.2l.9-.9" stroke="#FDB813" stroke-width="1.4" stroke-linecap="round"/>
-          <!-- Reja poshtë, dielli del mbi të -->
-          <path d="M6.2 18.2a3.7 3.7 0 0 1-.3-7.3 4.9 4.9 0 0 1 9.3-1.4 3.8 3.8 0 0 1 1.8 7.2H6.2z" fill="#8EC5E8"/>
-          <path d="M6.2 18.2a3.7 3.7 0 0 1-.3-7.3 4.9 4.9 0 0 1 9.3-1.4 3.8 3.8 0 0 1 1.8 7.2H6.2z" fill="none" stroke="#5BA0D0" stroke-width="1" opacity=".5"/>
+          <circle cx="12" cy="12" r="5" fill="#FDB813" stroke="#F59E0B" stroke-width="1"/>
+          <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7" stroke="#FDB813" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
       </button>
       <button class="ed-tool-btn" id="goldBtn" type="button" aria-label="Ari, hap çmimin" aria-haspopup="dialog" aria-expanded="false" title="Ari">
@@ -351,18 +349,9 @@ details.league[open]>summary::after{transform:rotate(90deg)}
       </button>
       <button class="ed-tool-btn" id="liveToggle" type="button" aria-label="Livescore, hap ndeshjet" aria-haspopup="dialog" aria-expanded="false" title="Livescore">
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9.5" fill="#f5f5f5" stroke="#1a1a1a" stroke-width="1.2"/>
-          <!-- Pentagon i zi në mes (klasik) -->
-          <path fill="#1a1a1a" d="M12 7.6l2.35 1.7-.9 2.77H10.55l-.9-2.77L12 7.6z"/>
-          <!-- Vija e paneleve -->
-          <path fill="none" stroke="#1a1a1a" stroke-width="1.1" stroke-linejoin="round" d="
-            M12 7.6l2.35 1.7 2.1-1.55-1-2.65-2.2.55z
-            M14.35 9.3l-.9 2.77 2.4 1.75 2.25-1-.5-2.7z
-            M13.45 12.07l2.4 1.75-.25 2.5-2.6 1.1-1.7-2.1.15-3.25z
-            M10.55 12.07l.15 3.25-1.7 2.1-2.6-1.1-.25-2.5 2.4-1.75z
-            M9.65 9.3l-3.25.82-.5 2.7 2.25 1 2.4-1.75z"/>
-          <!-- Hark poshtë -->
-          <path fill="none" stroke="#1a1a1a" stroke-width="1.05" d="M7 16.2c1.5 1.55 3.2 2.35 5 2.35s3.5-.8 5-2.35"/>
+          <circle cx="12" cy="12" r="9.5" fill="#fff" stroke="#1a1a1a" stroke-width="1.3"/>
+          <path fill="#1a1a1a" d="M12 7.4l3.4 2.5-1.3 4H9.9l-1.3-4z"/>
+          <path fill="none" stroke="#1a1a1a" stroke-width="1.1" stroke-linecap="round" d="M12 7.4V2.7M15.4 9.9l4.4-1.5M14.1 13.9l2.7 3.8M9.9 13.9l-2.7 3.8M8.6 9.9L4.2 8.4"/>
         </svg>
       </button>
     </div>
@@ -865,7 +854,7 @@ function esc(s){
 }
 
 function norm(s){
-  return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," ").trim();
+  return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
 }
 
 function isTopTeam(name){
@@ -1697,7 +1686,7 @@ function windDirText(deg){
   return dirs[Math.round(((deg%360)+360)%360/45)%8];
 }
 
-var WEATHER_ICON_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.5" cy="7.2" r="3.6" fill="#FDB813"/><path d="M15.5 2.4v1.3M15.5 10.7v1.3M11 7.2h1.3M18.7 7.2h1.3M12.6 4.3l.9.9M17.5 9.2l.9.9M12.6 10.1l.9-.9M17.5 5.2l.9-.9" stroke="#FDB813" stroke-width="1.4" stroke-linecap="round"/><path d="M6.2 18.2a3.7 3.7 0 0 1-.3-7.3 4.9 4.9 0 0 1 9.3-1.4 3.8 3.8 0 0 1 1.8 7.2H6.2z" fill="#8EC5E8"/><path d="M6.2 18.2a3.7 3.7 0 0 1-.3-7.3 4.9 4.9 0 0 1 9.3-1.4 3.8 3.8 0 0 1 1.8 7.2H6.2z" fill="none" stroke="#5BA0D0" stroke-width="1" opacity=".5"/></svg>';
+var WEATHER_ICON_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#FDB813" stroke="#F59E0B" stroke-width="1"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7" stroke="#FDB813" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
 function syncWeatherPill(){
   var hasTemp=typeof weatherState.temp==="number"&&!isNaN(weatherState.temp);
@@ -2074,7 +2063,7 @@ function loadFuelMini(){
           one("Gazi",FUEL_ICONS.lpg,"#2563eb",d.gazi)+
           pair(d.dizelPremium,d.benzinePremium)+
         '</div>'+
-        '<div class="fuel-foot">€/litër · NaftaSot · '+when+'</div>';
+        '<div class="fuel-foot">€/litër · NaftaSot · përditësuar <b>'+when+'</b></div>';
     })
     .catch(function(){
       fuelMini.innerHTML='<div class="fuel-foot" style="text-align:center;margin:4px">Çmimet e karburanteve nuk u ngarkuan</div>';
