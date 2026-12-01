@@ -12,14 +12,11 @@ const FEEDS = {
 
   shqiperia: [
     { name: "Top Channel", url: "https://top-channel.tv/feed/" },
-    { name: "BalkanWeb", url: "https://www.balkanweb.com/feed/" },
     { name: "Panorama", url: "https://www.panorama.com.al/feed/" },
-    { name: "Gazeta Shqiptare", url: "https://www.gazeta-shqiptare.com/feed/" },
     { name: "News24", url: "https://www.news24.al/feed/" },
-    { name: "Ora News", url: "https://www.oranews.tv/feed/" },
+    { name: "ABC News", url: "https://www.abcnews.al/feed/" },
     { name: "Euronews Albania", url: "https://euronews.al/feed/" },
     { name: "Report TV", url: "https://www.report-tv.al/feed/" },
-    { name: "ABC News", url: "https://www.abcnews.al/feed/" },
     { name: "FaxNews", url: "https://faxnews.al/feed/" },
     { name: "Kohavision", url: "https://kohavision.al/feed/" },
     { name: "Scan TV", url: "https://www.scantv.al/feed/" },
