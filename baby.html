@@ -1,164 +1,130 @@
 <!doctype html>
-<html lang="sq">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f7f4ec">
-<title>Baby & Family — Udhëzues për prindër</title>
+<html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f4ec"><title>Baby & Family — 0 muaj deri 6 vjeç</title>
 <style>
-:root{--ink:#293b35;--muted:#68766e;--cream:#fbfaf6;--paper:#fff;--green:#dcebe1;--mint:#edf5ef;--peach:#f8e5d8;--yellow:#f7efcf;--lav:#ebe7f5;--line:#e8e9e2;--accent:#47735d;--shadow:0 12px 34px rgba(47,69,57,.08)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.wrap{width:min(1120px,calc(100% - 32px));margin:auto}.topbar{padding:18px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:1.08rem}.brandmark{width:42px;height:42px;border-radius:15px;background:var(--green);display:grid;place-items:center;font-size:24px}.topnote{color:var(--muted);font-size:.85rem}.hero{background:linear-gradient(120deg,#eaf3e9,#f8eadf 58%,#f5efd9);border-radius:28px;padding:clamp(24px,5vw,52px);position:relative;overflow:hidden;box-shadow:var(--shadow)}.hero:after{content:"☁️  ✦  ☁️";position:absolute;right:22px;top:18px;font-size:25px;opacity:.7;letter-spacing:12px}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.72rem;font-weight:800;color:#547763}.hero h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.08;max-width:680px;margin:12px 0}.hero p{max-width:650px;color:#52635a;font-size:1.06rem}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:750;background:var(--accent);color:white}.btn.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}.notice{margin:20px 0;padding:14px 17px;border-radius:16px;background:#fff8e8;border:1px solid #f0e4c6;color:#665a3c;font-size:.9rem}.section{margin:34px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:16px}.section h2{font-size:clamp(1.45rem,3vw,2rem);line-height:1.2;margin:0}.sub{color:var(--muted);margin:6px 0 0}.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 5px 20px rgba(40,60,48,.035)}.personal{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.field label{display:block;font-weight:750;margin-bottom:7px}.field input{width:100%;padding:13px 14px;border:1px solid #dfe4dc;border-radius:12px;background:#fff;color:var(--ink)}.age-result{background:var(--mint);border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:center}.age-big{font-size:2rem;font-weight:850;line-height:1.1}.age-result p{margin:8px 0 0;color:var(--muted)}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 15px;border-radius:999px;font-weight:700}.tab[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.content-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.info{padding:18px;border-radius:18px;background:#fff;border:1px solid var(--line)}.info h3{margin:0 0 7px;font-size:1.05rem}.info p{margin:0;color:#5f6d65}.tag{display:inline-block;font-size:.75rem;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--green);margin-bottom:10px}.months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}.month{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 5px;color:var(--ink);font-weight:800}.month small{display:block;font-weight:500;color:var(--muted);font-size:.7rem}.month.active{background:var(--green);border-color:#b8d1c0}.food-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.food{border-radius:18px;padding:17px;background:#fff;border:1px solid var(--line)}.food .emoji{font-size:1.8rem}.food h3{margin:6px 0}.food p{margin:0;color:var(--muted);font-size:.92rem}.callout{border-radius:18px;padding:18px;background:var(--lav);margin-top:14px}.warning{background:#fff1e9;border:1px solid #f1d8c9}.checklist{padding-left:20px}.checklist li{margin:7px 0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#edf3ed}td{font-size:.93rem}.source-list a{color:#376b52;font-weight:700}.footer{padding:26px 0 50px;color:var(--muted);font-size:.88rem}.small{font-size:.84rem;color:var(--muted)}.hidden{display:none!important}.pillrow{display:flex;flex-wrap:wrap;gap:8px}.pill{padding:7px 11px;border-radius:999px;background:#f3f2ec;font-size:.84rem}.divider{height:1px;background:var(--line);margin:18px 0}
-@media(max-width:760px){.personal{grid-template-columns:1fr}.months{grid-template-columns:repeat(4,minmax(0,1fr))}.food-grid{grid-template-columns:1fr 1fr}.content-grid{grid-template-columns:1fr}.topnote{display:none}}
-@media(max-width:430px){.food-grid{grid-template-columns:1fr}.hero:after{font-size:17px;right:8px}.wrap{width:min(100% - 22px,1120px)}}
-</style>
-</head>
-<body>
-<header class="wrap topbar">
-  <div class="brand"><div class="brandmark">🌱</div><span>Baby & Family</span></div>
-  <div class="topnote">Rritje me dashuri, hap pas hapi</div>
-</header>
-<main class="wrap">
-  <section class="hero">
-    <div class="eyebrow">Një udhëzues i qetë për prindërit</div>
-    <h1>Çdo fëmijë rritet me ritmin e vet. 💛</h1>
-    <p>Ide për ushqimin, zhvillimin, gjumin, lojën dhe kujdesin — të organizuara sipas moshës, me ushqime që gjenden lehtë në Kosovë, Shqipëri dhe rajon.</p>
-    <div class="hero-actions">
-      <button class="btn" onclick="document.querySelector('#myBaby').scrollIntoView({behavior:'smooth'})">Personalizo sipas moshës</button>
-      <button class="btn secondary" onclick="document.querySelector('#general').scrollIntoView({behavior:'smooth'})">Shfleto udhëzuesin</button>
-    </div>
-  </section>
+:root{--ink:#293b35;--mu:#68766e;--cr:#fbfaf6;--gr:#dcebe1;--mi:#edf5ef;--pe:#f8e5d8;--li:#e8e9e2;--ac:#47735d;--wa:#fff1e9}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cr);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.w{width:min(1120px,calc(100% - 28px));margin:auto}button,input{font:inherit}button{cursor:pointer}
+nav{position:sticky;top:0;z-index:5;background:rgba(251,250,246,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--li)}nav .w{display:flex;gap:6px;overflow-x:auto;padding:10px 0;align-items:center}nav b{margin-right:8px;white-space:nowrap}nav a{white-space:nowrap;text-decoration:none;color:var(--ink);padding:6px 12px;border-radius:99px;font-weight:650;font-size:.9rem}nav a:hover{background:var(--gr)}
+.hero{margin:20px 0;background:linear-gradient(120deg,#eaf3e9,#f8eadf 58%,#f5efd9);border-radius:26px;padding:clamp(22px,5vw,46px)}.hero h1{font-size:clamp(1.9rem,5vw,3.3rem);line-height:1.1;margin:0 0 10px;max-width:700px}.hero p{max-width:640px;color:#52635a;margin:0 0 18px}
+.dt{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.dt input{padding:12px 14px;border:1px solid #dfe4dc;border-radius:12px}.dt span{font-weight:800}
+.notice{margin:16px 0;padding:13px 16px;border-radius:14px;background:#fff8e8;border:1px solid #f0e4c6;color:#665a3c;font-size:.88rem}
+section{margin:42px 0;scroll-margin-top:60px}h2{font-size:clamp(1.4rem,3vw,1.9rem);margin:0 0 4px;line-height:1.2}.sub{color:var(--mu);margin:0 0 16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}.chip{flex:0 0 auto;border:1px solid var(--li);background:#fff;border-radius:99px;padding:8px 15px;font-weight:700;color:var(--ink)}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.box{background:#fff;border:1px solid var(--li);border-radius:18px;padding:18px}.box h4{margin:0 0 8px;font-size:1.05rem}.box ul{margin:0;padding-left:20px}.box li{margin:5px 0}.warn{background:var(--wa);border-color:#f1d8c9}
+#panel>h3{margin:6px 0 14px;font-size:1.25rem}.ck{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--li);cursor:pointer}.ck input{width:20px;height:20px;accent-color:var(--ac);flex:none;margin-top:3px}.bar{height:8px;background:var(--mi);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}.sm{font-size:.84rem;color:var(--mu);margin:6px 0 8px}
+.track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 16px;scrollbar-width:thin}.pg{flex:0 0 min(290px,82%);scroll-snap-align:start;background:#fffdf8;border:1px solid #eadfcb;border-radius:6px 18px 18px 6px;border-left:7px solid var(--gr);padding:18px;box-shadow:0 8px 22px rgba(60,50,30,.07);display:flex;flex-direction:column;gap:6px}.pg .em{font-size:2.4rem;line-height:1}.pg h3{margin:2px 0;font-size:1.1rem}.pg p{margin:0;font-size:.92rem;color:#4d5b53}.pg small{font-weight:800;color:var(--ac)}.tg{display:inline-block;font-size:.74rem;font-weight:800;background:var(--pe);padding:3px 9px;border-radius:99px;align-self:flex-start}
+.ar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px}.ar button{border:1px solid var(--li);background:#fff;border-radius:12px;width:44px;height:38px;font-size:1.1rem}
+.cnt{color:var(--mu);font-size:.85rem;margin-right:auto;align-self:center}
+.r{background:#fff;border:1px solid var(--li);border-radius:18px;padding:18px}.r p{margin:6px 0}.src a{color:#376b52;font-weight:700}.ft{padding:20px 0 50px;color:var(--mu);font-size:.88rem}
+@media(max-width:760px){.g{grid-template-columns:1fr}nav b{display:none}}
+</style></head><body>
+<nav><div class="w"><b>🌱 Baby & Family</b><a href="#etapat">Etapat & testet</a><a href="#vakte">Vakte (libri)</a><a href="#siguria">Siguria</a><a href="#mjeku">Kur te mjeku</a><a href="#burime">Burime</a></div></nav>
+<main class="w">
+<div class="hero"><h1>Nga lindja deri në 6 vjeç — gjithçka në një vend. 💛</h1><p>Etapat e zhvillimit, teste të shpejta për çdo moshë, çfarë të bëni, çfarë të mos humbisni dhe mbi 40 vakte për të shfletuar.</p>
+<div class="dt"><span>Datëlindja:</span><input type="date" id="bd"><span id="ag"></span></div></div>
+<div class="notice"><strong>Shënim:</strong> Material edukues, jo këshillë apo diagnozë mjekësore. Çdo fëmijë ka ritmin e vet; për ushqyerjen, rritjen, alergjitë ose zhvillimin ndiqni pediatrin dhe kalendarin kombëtar të vaksinimit.</div>
 
-  <div class="notice"><strong>Shënim i rëndësishëm:</strong> Kjo faqe është material edukues, jo këshillë apo diagnozë mjekësore. Çdo fëmijë ka nevoja të ndryshme. Për ushqyerjen, rritjen, alergjitë, sëmundjet ose shqetësimet zhvillimore, ndiqni pediatrin dhe udhëzimet lokale shëndetësore.</div>
+<section id="etapat"><h2>Etapat sipas moshës</h2><p class="sub">Zgjidh moshën. Shëno çfarë bën fëmija tani — kjo është një listë vëzhgimi, jo provim. Shënimet ruhen në këtë pajisje.</p>
+<div class="chips" id="chips"></div><div id="panel"></div></section>
 
-  <section class="section" id="myBaby">
-    <div class="section-head"><div><div class="eyebrow">Udhëzuesi yt</div><h2>Sa muaj/vjeç është fëmija?</h2><p class="sub">Vendos datëlindjen për të parë përmbajtjen përkatëse. Data ruhet vetëm në këtë pajisje gjatë përdorimit të faqes.</p></div></div>
-    <div class="card personal">
-      <div class="field"><label for="birthDate">Datëlindja e fëmijës</label><input type="date" id="birthDate" max=""></div>
-      <div class="age-result" aria-live="polite"><div class="eyebrow">Mosha e llogaritur</div><div class="age-big" id="ageText">Zgjidh datëlindjen</div><p id="ageHint">Do të shfaqim udhëzuesin për moshën përkatëse.</p></div>
-    </div>
-    <div id="personalContent" class="section hidden">
-      <div class="section-head"><div><h2 id="personalTitle">Për këtë periudhë</h2><p class="sub" id="personalSubtitle"></p></div></div>
-      <div class="content-grid" id="personalCards"></div>
-    </div>
-  </section>
+<section id="vakte"><h2>Libri i vakteve 📖</h2><p class="sub">Shfleto anash. Filtro sipas moshës.</p>
+<div class="chips" id="bands"></div>
+<div class="ar"><span class="cnt" id="cnt"></span><button onclick="sc(-1)" aria-label="Mbrapa">‹</button><button onclick="sc(1)" aria-label="Para">›</button></div>
+<div class="track" id="track"></div>
+<div class="notice">Pa kripë e pa sheqer të shtuar për foshnjat. Pa mjaltë para 12 muajsh. Gatuani mishin, peshkun e vezët plotësisht. Fëmija ulet drejt dhe mbikëqyret kur ha. Alergjenët futen një nga një.</div></section>
 
-  <section class="section" id="general">
-    <div class="section-head"><div><div class="eyebrow">Udhëzues për të gjithë</div><h2>Eksploro sipas moshës</h2><p class="sub">Zgjidh një muaj ose vit. Përmbledhjet janë orientuese, jo lista detyrimesh.</p></div></div>
-    <div class="tabs" role="tablist" aria-label="Grupmoshat">
-      <button class="tab" data-group="baby" aria-selected="true">0–12 muaj</button>
-      <button class="tab" data-group="toddler" aria-selected="false">1–2 vjet</button>
-      <button class="tab" data-group="preschool" aria-selected="false">3–5 vjet</button>
-    </div>
-    <div id="babyGroup">
-      <div class="months" id="monthButtons"></div>
-      <div class="card section" id="ageGuide" aria-live="polite"></div>
-    </div>
-    <div id="toddlerGroup" class="hidden">
-      <div class="months" id="yearButtons"></div>
-      <div class="card section" id="yearGuide"></div>
-    </div>
-    <div id="preschoolGroup" class="hidden">
-      <div class="months" id="preschoolButtons"></div>
-      <div class="card section" id="preschoolGuide"></div>
-    </div>
-  </section>
+<section id="siguria"><h2>Siguria</h2><p class="sub">Rregullat që vlejnë çdo ditë.</p><div class="g">
+<div class="box warn"><h4>⚠️ Mbytja</h4><p>Deri në 4–5 vjeç prisni rrushin, domatet e vogla dhe sallamin për së gjati në 4 pjesë. Mos jepni arra të plota, kokrra të forta, kokoshka, bonbone të forta ose copa të rrumbullakëta.</p></div>
+<div class="box"><h4>🛏️ Gjumi 0–12 muaj</h4><p>Në shpinë, në sipërfaqe të fortë e të sheshtë, pa jastëk, batanije të lirshme apo lodra të buta. Në dhomën e prindërve, jo në divan.</p></div>
+<div class="box"><h4>🚗 Makina & shtëpia</h4><p>Karrige makine e përshtatur me peshën/moshën në çdo udhëtim. Porta te shkallët, priza të mbuluara, ilaçe e detergjentë të mbyllur, mobilie të ngjitura në mur.</p></div>
+<div class="box"><h4>💧 Uji & rruga</h4><p>Asnjëherë vetëm pranë vaskës, pishinës apo detit, as për çast. Kaskë për biçikletë e trotinet. Dorë në dorë te rruga.</p></div>
+<div class="box"><h4>🍯 Ushqime për t'u shmangur</h4><p>Mjaltë (para 12 muajsh), kripë e tepërt, mish/vezë të papjekura, qumësht i papasterizuar, çaj e lëngje të ëmbla. Peshk me merkur të lartë.</p></div>
+<div class="box"><h4>📱 Ekranet</h4><p>Para 18–24 muajsh pa ekran (përveç thirrjeve me familjen). 2–5 vjeç deri në 1 orë në ditë, me përmbajtje të zgjedhur dhe bashkë me prindin.</p></div></div></section>
 
-  <section class="section">
-    <div class="section-head"><div><div class="eyebrow">Nga kuzhina jonë</div><h2>Ushqime të zakonshme, ide të thjeshta</h2><p class="sub">Për fëmijët që kanë filluar ushqimet plotësuese dhe sipas aftësive të tyre të përtypjes/gëlltitjes.</p></div></div>
-    <div class="food-grid">
-      <article class="food"><div class="emoji">🥣</div><h3>Tërshërë & kos</h3><p>Tërshërë e zier mirë me kos të plotë të pasterizuar dhe dardhë të shtypur. Pa sheqer të shtuar.</p></article>
-      <article class="food"><div class="emoji">🥕</div><h3>Perime të stinës</h3><p>Kungull, karotë, patate, brokoli ose spinaq, të gatuara derisa të zbuten dhe të përshtaten në teksturë.</p></article>
-      <article class="food"><div class="emoji">🍲</div><h3>Gjellë shtëpie</h3><p>Supë me thjerrëza, fasule të ziera mirë ose perime. Për foshnjat, pa kripë dhe me teksturë të sigurt.</p></article>
-      <article class="food"><div class="emoji">🥚</div><h3>Vezë e gatuar</h3><p>Vezë e gatuar plotësisht, në sasi dhe formë të përshtatshme. Veza është alergjen i zakonshëm.</p></article>
-      <article class="food"><div class="emoji">🐟</div><h3>Peshk pa hala</h3><p>Peshk i gatuar mirë, i kontrolluar me kujdes për hala. Zgjidhni lloje me pak merkur.</p></article>
-      <article class="food"><div class="emoji">🍎</div><h3>Fruta lokale</h3><p>Mollë, dardhë, kumbull, pjeshkë dhe kajsi — të pjekura/ziera ose të prera në mënyrë të sigurt.</p></article>
-    </div>
-    <div class="callout"><strong>Rregull i artë:</strong> Mos e detyroni fëmijën të hajë. Ofroni ushqim të përshtatshëm, vëzhgoni shenjat e urisë dhe ngopjes dhe lëreni fëmijën të eksplorojë me ritmin e vet.</div>
-  </section>
+<section id="mjeku"><h2>Kur të flisni me pediatrin</h2><div class="r"><p>Kontaktoni pediatrin për shqetësime me ushqyerjen, peshën, gëlltitjen, dëgjimin/shikimin, gjumin, sjelljen ose zhvillimin. <strong>Nëse fëmija humb aftësi që i kishte, kërkoni vlerësim pa pritur.</strong></p><p><strong>Urgjencë:</strong> vështirësi në frymëmarrje, buzë/fytyrë të kaltërta, humbje vetëdije, mbytje, konvulsione, ënjtje e fytit/gjuhës pas ushqimit, temperaturë ≥38°C te foshnja nën 3 muajsh.</p><p class="sm">Etapat janë orientuese dhe nuk zëvendësojnë kontrollat e rregullta.</p></div></section>
 
-  <section class="section">
-    <div class="section-head"><div><div class="eyebrow">Siguria në tryezë</div><h2>Disa rregulla që vlejnë çdo ditë</h2></div></div>
-    <div class="content-grid">
-      <div class="info warning"><h3>⚠️ Rreziku i mbytjes</h3><p>Fëmija duhet të jetë ulur drejt dhe nën mbikëqyrje të vazhdueshme kur ha. Përshtatni madhësinë, formën dhe fortësinë e ushqimit. Rrushi dhe domatet e vogla priten për së gjati në katër pjesë; shmangni ushqimet e forta, të rrumbullakëta dhe ngjitëse.</p></div>
-      <div class="info"><h3>🍯 Mjalti dhe kripa</h3><p>Pa mjaltë para 12 muajsh. Për foshnjat mos shtoni kripë, kubikë supe apo erëza shumë të kripura. Kufizoni ushqimet e përpunuara dhe të kripura.</p></div>
-      <div class="info"><h3>🥜 Alergjenët</h3><p>Ushqimet alergjike mund të futen kur fëmija është gati për ushqime plotësuese, në formë të sigurt dhe një nga një, në sasi të vogël. Për ekzemë të rëndë ose alergji të njohur, këshillohuni me pediatrin para futjes.</p></div>
-      <div class="info"><h3>🍼 Qumështi</h3><p>Qumështi i gjirit ose formula mbetet ushqimi kryesor gjatë fillimit të ushqimeve plotësuese. Mos e zëvendësoni formulën/gjirin me qumësht lope si pije kryesore para 12 muajsh, përveçse nëse pediatri udhëzon ndryshe.</p></div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="section-head"><div><div class="eyebrow">Ide praktike</div><h2>Shembull i një dite ushqimi</h2><p class="sub">Vetëm shembull për foshnjë rreth 9–11 muajshe që tashmë ka filluar ushqimet plotësuese dhe i toleron këto ushqime.</p></div></div>
-    <div class="table-wrap"><table><thead><tr><th>Koha</th><th>Ide</th><th>Kujdes</th></tr></thead><tbody>
-      <tr><td>Mëngjes</td><td>Tërshërë e zier me kos të plotë dhe dardhë të butë</td><td>Pa mjaltë/sheqer; teksturë e përshtatshme.</td></tr>
-      <tr><td>Drekë</td><td>Patate, karotë dhe mish pule i gatuar mirë, i copëtuar imët ose i shtypur</td><td>Pa kripë; kontrolloni që mishi të jetë gatuar plotësisht.</td></tr>
-      <tr><td>Zamër</td><td>Banane e pjekur ose pjeshkë e butë</td><td>Prerje/teksturë e sigurt; gjithmonë nën mbikëqyrje.</td></tr>
-      <tr><td>Darka</td><td>Pure e trashë me kungull dhe thjerrëza të ziera mirë</td><td>Rritni gradualisht teksturën sipas aftësive të fëmijës.</td></tr>
-    </tbody></table></div>
-    <p class="small">Sasia, numri i vakteve dhe qumështi varen nga mosha, oreksi, rritja dhe këshilla e profesionistit shëndetësor. Mos e përdorni këtë shembull si plan të detyrueshëm.</p>
-  </section>
-
-  <section class="section">
-    <div class="section-head"><div><div class="eyebrow">Kur duhet ndihmë</div><h2>Kur të flisni me pediatrin</h2></div></div>
-    <div class="card">
-      <p>Kontaktoni pediatrin nëse keni shqetësime për ushqyerjen, shtimin në peshë, gëlltitjen, zhvillimin, dëgjimin/shikimin, gjumin ose sjelljen. Nëse fëmija humb aftësi që i kishte fituar, kërkoni vlerësim pa pritur.</p>
-      <p><strong>Kërkoni ndihmë urgjente</strong> për vështirësi në frymëmarrje, buzë/fytyrë të kaltërta, humbje të vetëdijes, mbytje, ose shenja të një reaksioni të rëndë alergjik (p.sh. ënjtje e gjuhës/fytit apo vështirësi në frymëmarrje).</p>
-      <p class="small">Listat e etapave zhvillimore janë orientuese. Ato nuk janë test diagnostik dhe nuk zëvendësojnë kontrollat e rregullta.</p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="section-head"><div><div class="eyebrow">Burime të besueshme</div><h2>Lexo më shumë</h2><p class="sub">Përmbajtja e kësaj faqeje mbështetet në udhëzime publike. Kontrolloni gjithmonë versionin më të fundit.</p></div></div>
-    <div class="card source-list">
-      <ul>
-        <li><a href="https://www.who.int/publications/i/item/9789240081864" target="_blank" rel="noopener">OBSH – Udhëzuesi për ushqyerjen plotësuese, 6–23 muaj (2023)</a></li>
-        <li><a href="https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding" target="_blank" rel="noopener">OBSH – Ushqyerja e foshnjave dhe fëmijëve të vegjël</a></li>
-        <li><a href="https://www.nhs.uk/baby/weaning-and-feeding/foods-to-avoid-giving-babies-and-young-children/" target="_blank" rel="noopener">NHS – Ushqimet që duhen shmangur dhe siguria</a></li>
-        <li><a href="https://www.nhs.uk/best-start-in-life/baby/weaning/safe-weaning/preparing-food-safely/" target="_blank" rel="noopener">NHS – Përgatitja e sigurt e ushqimit</a></li>
-        <li><a href="https://www.cdc.gov/act-early/milestones/index.html" target="_blank" rel="noopener">CDC – Etapat e zhvillimit sipas moshës</a></li>
-      </ul>
-    </div>
-  </section>
+<section id="burime"><h2>Burime</h2><div class="r src"><ul>
+<li><a href="https://www.cdc.gov/act-early/milestones/index.html" target="_blank" rel="noopener">CDC – Etapat e zhvillimit</a></li>
+<li><a href="https://www.who.int/publications/i/item/9789240081864" target="_blank" rel="noopener">OBSH – Ushqyerja plotësuese 6–23 muaj</a></li>
+<li><a href="https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding" target="_blank" rel="noopener">OBSH – Ushqyerja e foshnjave</a></li>
+<li><a href="https://www.nhs.uk/baby/weaning-and-feeding/foods-to-avoid-giving-babies-and-young-children/" target="_blank" rel="noopener">NHS – Ushqime për t'u shmangur</a></li></ul></div></section>
 </main>
-<footer class="wrap footer">Baby & Family · Një hapësirë informuese për prindërit. Përmbajtja duhet rishikuar rregullisht nga profesionistë shëndetësorë përpara publikimit si këshillë klinike.</footer>
-
+<footer class="w ft">Baby & Family · Hapësirë informuese për prindërit; duhet rishikuar nga profesionistë shëndetësorë para përdorimit si këshillë klinike.</footer>
 <script>
-const monthData = [
-["Muaji 1","Afërsi, ushqyerje dhe përshtatje","Në këtë periudhë foshnja ka nevojë për ushqyerje të shpeshtë, kontakt, ngrohtësi dhe gjumë në cikle të shkurtra. Reagimi ndaj zërit dhe prekjes ndryshon nga foshnja në foshnjë.","Vetëm qumësht gjiri ose formulë për foshnja, përveç udhëzimit të veçantë mjekësor. Mos jepni ujë, çaj apo ushqime.","Mbajeni në krahë, flisni butë dhe bëni kontakt sy më sy kur është zgjuar. Për gjumë: në shpinë, në sipërfaqe të fortë e të sheshtë, pa jastëkë apo lodra të buta."],
-["Muaji 2","Zëra, fytyra dhe buzëqeshje","Foshnja mund të fillojë të buzëqeshë si përgjigje, të shikojë fytyrat dhe të bëjë tinguj. Mbështetja e kokës zhvillohet gradualisht.","Vazhdon qumështi i gjirit ose formula. Nuk nevojiten ushqime të ngurta apo lëngje shtesë pa udhëzim mjekësor.","Flisni, këndoni dhe bëni kohë të shkurtër në bark vetëm kur është zgjuar dhe nën mbikëqyrje."],
-["Muaji 3","Vëzhgim dhe komunikim","Mund të ndjekë objekte me sy, të reagojë ndaj zërave dhe të bëhet më aktive kur është zgjuar. Variacioni është normal.","Qumësht gjiri/formulë mbetet ushqimi i vetëm i zakonshëm në këtë moshë.","Tregojini objekte me kontrast, flisni dhe përgjigjuni tingujve të saj."],
-["Muaji 4","Duart dhe eksplorimi","Disa foshnje fillojnë t'i afrojnë duart te goja, të kapin lodra dhe të mbajnë kokën më mirë. Mos e krahasoni me foshnjat e tjera.","Mos filloni ushqimet vetëm sepse foshnja përtyp duart ose zgjohet natën. Zakonisht ushqimet plotësuese fillojnë rreth 6 muajsh kur ka shenja gatishmërie.","Lodra të sigurta, kohë në bark kur është zgjuar dhe lojë e butë me zëra."],
-["Muaji 5","Përgatitje për ushqimet","Foshnja mund të rrotullohet, të zgjasë duart drejt lodrave dhe të tregojë më shumë interes për ambientin.","Vazhdoni qumështin. Përgatituni të diskutoni me profesionistin shëndetësor për shenjat e gatishmërisë rreth 6 muajsh.","Lexoni libra me figura, këndoni dhe ofroni lodra të sigurta për kapje."],
-["Muaji 6","Fillimi i ushqimeve plotësuese","Rreth 6 muajsh, kur foshnja kontrollon kokën, mund të qëndrojë ulur me mbështetje dhe gëlltit ushqimin, mund të jetë gati për ushqime plotësuese. Vlerësohen të gjitha shenjat së bashku.","Filloni me sasi të vogla dhe ushqime të buta, të pasura me hekur: mish i gatuar e i shtypur, drithëra të fortifikuara me hekur, thjerrëza të ziera. Vazhdoni gjirin/formulën.","Uluni bashkë në tavolinë. Lëreni të prekë ushqimin; mos e detyroni. Mbikëqyrje e vazhdueshme."],
-["Muaji 7","Shije dhe tekstura të reja","Foshnja mund të bëhet më e aftë të kapë ushqime dhe të eksplorojë tekstura. Aftësitë ndryshojnë; ndiqni zhvillimin e saj.","Ofroni shumëllojshmëri: perime, fruta, drithëra, vezë të gatuar, kos të pasterizuar, mish dhe bishtajore në forma të sigurta. Alergjenët futen me kujdes, një nga një.","Lojë me objekte të mëdha e të sigurta, këngë dhe biseda të thjeshta."],
-["Muaji 8","Eksplorim dhe lëvizje","Mund të ulet më mirë, të rrotullohet ose të lëvizë drejt lodrave. Jo të gjithë zvarriten në të njëjtën mënyrë apo në të njëjtën kohë.","Kaloni gradualisht drejt ushqimeve të shtypura trashë dhe copëzave shumë të buta, nëse kontrollon mirë ushqimin. Pa kripë e mjaltë.","Vendosni lodra të sigurta pak më larg për të nxitur lëvizjen, pa e detyruar."],
-["Muaji 9","Kapje, tinguj dhe vakte","Mund të përdorë gishtat për të kapur ushqime, të kthehet kur e thërrasin ose të imitojë tinguj. Këto janë shembuj, jo provim.","Shpesh ofrohen 3 vakte të vogla në ditë plus qumësht; disa foshnja mund të kenë nevojë për ushqime të vogla shtesë. Konsistenca përshtatet me aftësitë.","Lojëra si 'ku është?' dhe libra me figura. Flisni duke emërtuar gjërat."],
-["Muaji 10","Pavarësi në tryezë","Foshnja mund të provojë të ushqehet vetë, të ngrihet duke u mbajtur ose të përdorë gjeste. Siguroni ambient të mbrojtur.","Ofroni ushqime të buta në forma të sigurta: patate, kungull, brokoli i zier, vezë e gatuar, mish i grirë imët. Mbikëqyrni çdo kafshatë.","Lojë me enë të mëdha plastike, këngë me gjeste dhe emërtim objektesh."],
-["Muaji 11","Përsëritje dhe praktikë","Mund të kuptojë rutina të njohura, të imitojë veprime dhe të kërkojë të marrë pjesë në aktivitetet e familjes.","Vazhdoni ushqime të larmishme. Qumështi i gjirit/formula vazhdon të jetë i rëndësishëm deri në 12 muaj e më tej sipas zgjedhjes dhe këshillës.","Lëreni të provojë lugën me ndihmë; lexoni të njëjtin libër disa herë."],
-["Muaji 12","Një vit plot zbulime","Disa fëmijë qëndrojnë në këmbë duke u mbajtur, përdorin gjeste ose thonë fjalë të para. Zhvillimi i gjuhës dhe ecjes ndryshon shumë.","Pas 12 muajsh, diskutoni kalimin te qumështi i pasterizuar i lopës si pije me pediatrin dhe sipas udhëzimeve lokale. Ushqimet familjare përshtaten pa kripë të tepërt dhe në copa të sigurta.","Lojëra me radhë, libra, këngë dhe eksplorim i sigurt." ]
-];
-const yearData = [
-["1–2 vjet","Shije, fjalë dhe pavarësi në rritje","Fëmija mund të ecë ose të jetë duke mësuar, të përdorë më shumë gjeste/fjalë dhe të provojë të hajë vetë. Mos e krahasoni me të tjerët.","Ofroni vakte familjare të përshtatura, perime, fruta, drithëra, bishtajore, vezë, mish/peshk dhe bulmet të pasterizuar. Uji është pija kryesore; kufizoni lëngjet dhe pijet e ëmbla.","Lexoni çdo ditë, luani me top, blloqe të mëdha dhe emërtoni veprimet. Mbikëqyrje pranë shkallëve, ujit dhe rrugës."],
-["2–3 vjet","Gjuha, loja dhe emocionet","Fëmija mund të lidhë fjalë, të imitojë, të luajë pranë fëmijëve të tjerë dhe të shprehë emocione të forta. Rutina dhe durimi ndihmojnë.","Mbani orare të rregullta dhe porcione të vogla. Përfshini fëmijën në larjen e frutave dhe përgatitje të thjeshta, larg thikave dhe sobës.","Lojë simbolike, vizatim me materiale jo toksike, këngë dhe lojëra me radhë."],
-["3–4 vjet","Imagjinatë dhe bashkëpunim","Loja imagjinare, bisedat dhe aftësitë motorike zhvillohen. Fëmijët mund të kenë nevojë për ndihmë për të emërtuar emocionet.","Ofroni ushqime të ndryshme pa presion. Shërbeni perime/fruta në mënyra të ndryshme dhe hani së bashku kur mundeni.","Lexoni tregime, ndërtoni me kuba, vizatoni dhe luani jashtë në mënyrë të sigurt."],
-["4–5 vjet","Përgatitje për hapa të rinj","Fëmija mund të tregojë më shumë pavarësi, të bëjë pyetje dhe të luajë me rregulla të thjeshta. Çdo fëmijë ka ritmin e vet.","Vazhdoni modelin e vakteve të balancuara. Përfshini fëmijën në zgjedhjen e frutave/perimeve dhe përgatitjen e ushqimeve të thjeshta.","Lojëra me role, puzzle të përshtatshme, aktivitete fizike dhe biseda për ndjenjat."]
-];
-const preschoolData = [
-["3 vjet","Bisedë dhe lojë me të tjerët","Shumë fëmijë fillojnë të zhvillojnë biseda më të gjata, lojë imagjinare dhe interes për fëmijët e tjerë. Kërkoni këshillë nëse keni shqetësime ose humbje aftësish.","Vakte të larmishme; ujë si pije e zakonshme. Shmangni presionin dhe shpërblimet me ëmbëlsira.","Lexim, vizatim, lojë me top dhe emërtim emocionesh."],
-["4 vjet","Kureshtje dhe pavarësi","Mund të bëjë pyetje, të tregojë histori të thjeshta dhe të marrë pjesë në lojëra me rregulla të lehta.","Përfshini fëmijën në zgjedhjen dhe larjen e ushqimeve. Kujdes me arrat e plota, rrushin e plotë dhe ushqimet e forta.","Puzzle, këngë, lojë me role dhe aktivitete jashtë."],
-["5 vjet","Aftësi të reja dhe rutina","Mund të luajë me radhë, të ndjekë udhëzime të thjeshta dhe të përgatitet për shkollë. Aftësitë ndryshojnë.","Vazhdoni ushqime të larmishme dhe vakte familjare. Përfshini fëmijën në përgatitje të sigurta.","Lexim bashkë, lojëra bashkëpunuese, vizatim dhe lëvizje çdo ditë."]
-];
-function cardHTML(title,body,tag){return `<article class="info"><span class="tag">${tag}</span><h3>${title}</h3><p>${body}</p></article>`}
-function renderGuide(data,target,index){const d=data[index];target.innerHTML=`<div class="eyebrow">Udhëzues sipas moshës</div><h2>${d[0]} · ${d[1]}</h2><div class="content-grid" style="margin-top:16px">${cardHTML("🌼 Zhvillimi",d[2],"Zhvillimi")}${cardHTML("🥣 Ushqimi",d[3],"Ushqyerja")}${cardHTML("🧸 Lojë dhe kujdes",d[4],"Përditshmëria")}${cardHTML("💚 Kujtesë", "Etapat janë orientuese. Nëse diçka ju shqetëson, flisni me pediatrin; mos prisni që një listë online të vendosë diagnozë.","Mbështetje")}</div>`}
-const monthButtons=document.getElementById("monthButtons");
-monthData.forEach((d,i)=>{const b=document.createElement("button");b.className="month";b.innerHTML=`${i+1}<small>muaj</small>`;b.onclick=()=>{document.querySelectorAll("#monthButtons .month").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderGuide(monthData,document.getElementById("ageGuide"),i)};monthButtons.appendChild(b)});
-monthButtons.firstChild.classList.add("active");renderGuide(monthData,document.getElementById("ageGuide"),0);
-function addYearButtons(data,buttonsId,targetId){const box=document.getElementById(buttonsId),target=document.getElementById(targetId);data.forEach((d,i)=>{const b=document.createElement("button");b.className="month";b.innerHTML=`${d[0]}<small>shiko</small>`;b.onclick=()=>{box.querySelectorAll(".month").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderGuide(data,target,i)};box.appendChild(b)});box.firstChild.classList.add("active");renderGuide(data,target,0)}
-addYearButtons(yearData,"yearButtons","yearGuide");addYearButtons(preschoolData,"preschoolButtons","preschoolGuide");
-document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected","false"));btn.setAttribute("aria-selected","true");["baby","toddler","preschool"].forEach(g=>document.getElementById(g+"Group").classList.toggle("hidden",g!==btn.dataset.group))}));
-const dateInput=document.getElementById("birthDate");dateInput.max=new Date().toISOString().slice(0,10);
-function ageFromDate(value){const birth=new Date(value+"T12:00:00"),today=new Date();if(Number.isNaN(birth.getTime())||birth>today)return null;let years=today.getFullYear()-birth.getFullYear(),months=today.getMonth()-birth.getMonth(),days=today.getDate()-birth.getDate();if(days<0)months--;if(months<0){years--;months+=12}const totalMonths=years*12+months;return {years,months,totalMonths,days:Math.max(0,days)}}
-function personalForAge(a){if(a.totalMonths<1)return {title:"Muaji i parë",idx:0,data:monthData,tab:"baby"};if(a.totalMonths<12)return {title:`Muaji ${a.totalMonths}`,idx:a.totalMonths-1,data:monthData,tab:"baby"};if(a.years<3)return {title:`Mosha ${a.years}–${a.years+1} vjeç`,idx:a.years-1,data:yearData,tab:"toddler"};return {title:`Mosha ${Math.min(a.years,5)} vjeç`,idx:Math.min(a.years-3,2),data:preschoolData,tab:"preschool"}}
-dateInput.addEventListener("change",()=>{const a=ageFromDate(dateInput.value),ageText=document.getElementById("ageText"),hint=document.getElementById("ageHint"),panel=document.getElementById("personalContent");if(!a){ageText.textContent="Datë e pavlefshme";hint.textContent="Zgjidh një datëlindje të vlefshme.";panel.classList.add("hidden");return}ageText.textContent=a.years>0?`${a.years} vjeç${a.months?` e ${a.months} muaj`:''}`:`${Math.max(1,a.totalMonths)} muaj`;hint.textContent="Përmbajtja më poshtë është orientuese dhe përshtatet sipas moshës së llogaritur.";panel.classList.remove("hidden");const p=personalForAge(a),d=p.data[p.idx];document.getElementById("personalTitle").textContent=p.title+" · "+d[1];document.getElementById("personalSubtitle").textContent="Përmbledhje për këtë periudhë. Përdorni udhëzuesin e përgjithshëm për më shumë detaje.";document.getElementById("personalCards").innerHTML=cardHTML("🌼 Zhvillimi",d[2],"Zhvillimi")+cardHTML("🥣 Ushqimi",d[3],"Ushqyerja")+cardHTML("🧸 Lojë dhe kujdes",d[4],"Përditshmëria");});
-</script>
-</body>
-</html>
+const $=s=>document.querySelector(s);
+// [muaj, etiketa, titulli, teste, çfarë bëni, mos humbisni, shenja]
+const S=[
+[0,"0–1 muaj","Përshtatje dhe afërsi",["Ndjek lehtë një fytyrë të afërt","Qetësohet në krah","Reagon ndaj zërit të fortë","Ngre pak kokën në bark"],["Ushqyerje sipas kërkesës (gji/formulë)","Kontakt lëkurë më lëkurë","Flisni e këndoni butë"],["Kontrolli i parë te mjeku brenda javës së parë","Vaksinat e lindjes sipas kalendarit","Testi i dëgjimit i lindjes"],["Nuk ushqehet ose gëlltitet vështirë","Temperaturë ≥38°C","Shumë i përgjumur, nuk zgjohet për ushqim","Verdhëz që shtohet"]],
+[2,"2 muaj","Buzëqeshje dhe tinguj",["Buzëqesh si përgjigje","Shikon fytyrën tuaj","Bën tinguj (guguritje)","Ngre kokën pak në bark"],["Kohë në bark kur është zgjuar","Këndoni dhe flisni","Rutinë e butë para gjumit"],["Kontroll dhe vaksinat e 2 muajve","Matja e peshës, gjatësisë, perimetrit të kokës"],["Nuk reagon ndaj zërave të fortë","Nuk ndjek objekte me sy","Nuk buzëqesh","Nuk ngre kokën në bark"]],
+[4,"4 muaj","Duart dhe qeshja",["Qesh me zë","Mban kokën stabile","Kap lodrën me duar","Rrotullohet nga barku në shpinë"],["Lodra për kapje","Lojë 'ku është?'","Vazhdoni vetëm qumësht"],["Kontroll dhe vaksinat e 4 muajve"],["Nuk mban kokën","Nuk bën tinguj","Nuk çon duart te goja","Nuk i shtyn këmbët në sipërfaqe"]],
+[6,"6 muaj","Fillimi i ushqimeve plotësuese",["Rrotullohet në të dy anët","Ulet me mbështetje","Kalon lodrën nga dora në dorë","Bën tinguj si 'ba-ba'","Reagon ndaj emrit"],["Filloni ushqimet e buta, të pasura me hekur","Karrige e sigurt, mbikëqyrje e vazhdueshme","Lojë para pasqyrës"],["Kontroll dhe vaksinat e 6 muajve","Pyesni pediatrin për vitaminën D e hekurin","Pastroni dhëmbin e parë me furçë shumë të butë"],["Nuk zgjatet drejt objekteve","Nuk shfaq gëzim","Nuk rrotullohet","Shumë i ngurtë ose shumë i molle"]],
+[9,"9 muaj","Lëvizje dhe kapje",["Ulet pa mbështetje","Zvarritet ose lëviz","Kap me gishta","Reagon kur e thërrasin","Ka frikë nga të huajt"],["Ushqime me gisht","Libra me figura","Siguroni shtëpinë: shkallë, priza, objekte të vogla"],["Screening i zhvillimit rreth 9 muajsh","Kontrolli i rregullt"],["Nuk ulet me mbështetje","Nuk bën 'mamama/bababa'","Nuk mban peshën në këmbë","Nuk kërkon objekte të fshehura"]],
+[12,"12 muaj","Hapat e parë",["Ngrihet duke u mbajtur","Tregon me gisht","Thotë 'mama/baba'","Përshëndet me dorë","Pi nga gotë me ndihmë"],["Lexim çdo ditë","Ushqime familjare pa kripë të tepërt","Gjuha: emërtoni gjithçka"],["Kontroll dhe vaksinat e 12 muajve sipas kalendarit","Vizita e parë te dentisti rreth 1 vjeç"],["Nuk ecën me mbajtje","Nuk tregon gjëra","Nuk bën gjeste","Humb aftësi që i kishte"]],
+[15,"15 muaj","Fjalët e para",["Hedh hapat e parë","Thotë 2–3 fjalë","Tregon çfarë dëshiron","Ndjek udhëzim të thjeshtë","Provon lugën"],["Blloqe, topa, lojë me radhë","Ujë në gotë të hapur","Rutinë e qartë ushqimi e gjumi"],["Kontroll rreth 15 muajsh"],["Nuk ecën ose nuk përpiqet","Nuk përdor gjeste","Nuk kupton udhëzime të thjeshta","Nuk imiton"]],
+[18,"18 muaj","Ecje e pavarur",["Ecën vetë","Thotë 10+ fjalë","Tregon pjesë të trupit","Ndihmon në veshje","Pi nga gota"],["Lojë simbolike (ushqen kukullën)","Kufij të qartë e të qetë","Dilni jashtë çdo ditë"],["Screening zhvillimi dhe autizmi (18 muaj)","Vaksinat sipas kalendarit"],["Nuk ecën","Nuk ka fjalë","Shmang kontaktin me sy","Humb fjalë ose aftësi"]],
+[24,"2 vjeç","Fjali të para",["Bashkon 2 fjalë","Vrapon","Shqelmon/hedh topin","Ndjek udhëzime me 2 hapa","Përdor lugën"],["Lexim, këngë, lojë e lirë","Kufizoni ekranet","Filloni të mësoni tualetin kur tregon gatishmëri"],["Kontroll 2 vjeç","Furçë dy herë në ditë me pastë fluori sa kokrra orizi"],["Nuk bashkon 2 fjalë","Nuk imiton veprime","Nuk përdor objekte të zakonshme","Humb aftësi"]],
+[36,"3 vjeç","Bisedë dhe lojë",["Flet në fjali të shkurtra","Ngjit shkallët","Pedalon triciklet","Luan pranë/me të tjerët","Vizaton rreth"],["Tregime, pyetjet 'pse'","Lojë me role","Pavarësi: veshja, larja e duarve"],["Kontroll 3 vjeç","Dëgjimi dhe shikimi"],["Rrëzohet shpesh","Të afërmit nuk e kuptojnë","Nuk bën kontakt sy","Humb aftësi"]],
+[48,"4 vjeç","Histori dhe imagjinatë",["Tregon histori të shkurtra","Numëron deri në 4+","Njeh disa ngjyra","Kërcen në një këmbë","Vizaton njeri me 3 pjesë"],["Puzzle, kuba, libra","Lojë jashtë","Gjumë 10–13 orë në total (me dremitje)"],["Kontroll para kopshtit dhe vaksinat sipas kalendarit","Testi i shikimit e dëgjimit"],["Nuk luan me të tjerët","Nuk përdor fjali","Shmang kontaktin","Humb aftësi"]],
+[60,"5 vjeç","Aftësi për shkollë",["Hedh e kap topin","Thotë emrin e plotë","Numëron deri në 10","Vizaton njeri me 6 pjesë","Luan me rregulla"],["Aktivitet fizik gjatë ditës","Lojëra me shkronja e numra","Ekrane maksimumi 1 orë"],["Kontrolli para shkollës","Vaksinat e rikujtimit sipas kalendarit","Kontrolli i shikimit"],["Sjellje shumë agresive ose shumë e tërhequr","Nuk shfaq ndjenja të ndryshme","Nuk përgjigjet me të tjerët","Humb aftësi"]],
+[72,"6 vjeç","Hyrja në shkollë",["Ndjek rregulla në lojë","Lexon fjalë të thjeshta","Tregon histori me fillim e fund","Kupton 'dje/nesër'","Vishet vetë"],["Lexim bashkë çdo ditë","Gjumë 9–12 orë","Lojë e lirë dhe sport çdo ditë"],["Dentisti çdo 6 muaj","Vaksinat e shkollës sipas kalendarit","Kontrolli i shikimit"],["Ankth ose frikë e fortë","Nuk përqendrohet fare","Vështirësi të mëdha me ndarjen","Humb aftësi"]]];
+const ST=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'[]');localStorage.setItem(k,JSON.stringify(v))}catch(e){return[]}};
+const li=a=>a.map(x=>`<li>${x}</li>`).join('');let cur=0;
+function stage(i){cur=i;[...$('#chips').children].forEach((b,j)=>b.classList.toggle('on',j==i));const d=S[i],c=ST('bb'+i);
+$('#panel').innerHTML=`<h3>${d[1]} · ${d[2]}</h3><div class="g"><div class="box"><h4>✅ Test: çfarë bën fëmija?</h4><div class="bar"><i id="pb"></i></div><p class="sm" id="pt"></p>${d[3].map((t,k)=>`<label class="ck"><input type="checkbox" data-k="${k}" ${c.includes(k)?'checked':''}>${t}</label>`).join('')}</div><div class="box"><h4>🧸 Çfarë të bëni</h4><ul>${li(d[4])}</ul></div><div class="box"><h4>📌 Mos i humbisni</h4><ul>${li(d[5])}</ul></div><div class="box warn"><h4>⚠️ Flisni me pediatrin nëse…</h4><ul>${li(d[6])}</ul></div></div>`;prog()}
+function prog(){const n=S[cur][3].length,k=document.querySelectorAll('#panel input:checked').length;$('#pb').style.width=k/n*100+'%';$('#pt').textContent=k+' nga '+n+(k<n?' — nëse diçka ende mungon, vëzhgoni edhe pak dhe pyesni pediatrin në kontrollin tjetër.':' — shumë mirë!')}
+$('#panel').addEventListener('change',e=>{if(e.target.dataset.k===undefined)return;ST('bb'+cur,[...document.querySelectorAll('#panel input:checked')].map(x=>+x.dataset.k));prog()});
+S.forEach((d,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=d[1];b.onclick=()=>stage(i);$('#chips').appendChild(b)});
+// b|emoji|emri|vakti|përbërësit|si bëhet
+const M=`6m|🎃|Pure kungulli|Drekë|Kungull 150 g|Ziej 15 min, shtyp fin me pak ujë ose qumësht gjiri.
+6m|🥕|Pure karote e patate|Drekë|1 karotë, 1 patate, pak vaj ulliri|Ziej deri sa zbuten, shtyp, shto vajin në fund.
+6m|🍐|Dardhë e zier|Zamër|1 dardhë e pjekur|Qëro, ziej 8 min, shtyp ose pri shirita të butë.
+6m|🍌|Banane e shtypur|Mëngjes|Banane shumë e pjekur|Shtype me pirun; shto pak qumësht gjiri/formulë për ta lëmuar.
+6m|🥣|Tërshërë e butë|Mëngjes|3 lugë tërshërë të imët, ujë ose qumësht gjiri|Ziej 8 min përzier; ftoh para se ta ofroni.
+6m|🍗|Pure pule me perime|Drekë|50 g gjoks pule, 1 karotë|Ziej plotësisht, shtyp fin. Burim hekuri.
+6m|🫘|Pure thjerrëza e kungulli|Darkë|2 lugë thjerrëza të kuqe, kungull|Ziej thjerrëzat 20 min, shtyp bashkë me kungullin.
+6m|🥦|Brokoli i butë me gisht|Drekë|Lule brokoli|Ziej 10 min; lërini në copa që i kap me dorë.
+7m|🥣|Kos me mollë|Mëngjes|Kos i plotë i pasterizuar pa sheqer, 1 mollë|Ziej mollën, shtyp, përzieje me kosin.
+7m|🥚|Vezë e shtypur|Mëngjes|1 vezë, pak vaj|Gatuaje plotësisht (të forta), shtype me pirun. Alergjen: filloni me pak.
+7m|🍲|Supë me oriz e perime|Drekë|Oriz, karotë, patate, kungull|Ziej 25 min në ujë pa kripë, shtyp trashë.
+7m|🐟|Peshk me patate|Drekë|40 g merluc pa hala, 1 patate|Ziej, kontrollo çdo hallë, shtyp me patatet.
+7m|🥑|Avokado e shtypur|Zamër|½ avokado e pjekur|Shtype me pirun; mund ta shtoni në bukë të thekur.
+7m|🍑|Pjeshkë ose kajsi e zier|Zamër|2 pjeshkë ose 3 kajsi|Qëro, ziej 5 min, shtyp trashë.
+7m|🥬|Pure spinaq e patate|Darkë|Spinaq, 1 patate|Ziej spinaqin mirë, ço imët, përzieje me patatet.
+7m|🍠|Patate e ëmbël e pjekur|Drekë|1 patate e ëmbël|Piqe 35 min, hiq lëkurën, shtyp trashë.
+9m|🥞|Petulla banane|Mëngjes|1 banane, 1 vezë, 2 lugë miell|Përziej, pjek në tigan pa vaj të tepërt; pri në shirita.
+9m|🍞|Bukë e thekur me gjizë|Mëngjes|Bukë, gjizë e freskët e pasterizuar|Theke lehtë, lyej, pri në shirita të gjatë.
+9m|🍝|Makarona me perime|Drekë|Makarona, kungull, domate të freskëta|Ziej makaronat shumë të buta; sos nga perimet e shtypura.
+9m|🧆|Qofte pule të buta|Drekë|100 g pule e grirë, 1 vezë, thërrime buke|Formo, piqe 20 min në 180°C, plotësisht të gatuara; pri.
+9m|🍚|Oriz me thjerrëza e karotë|Darkë|Oriz, thjerrëza, karotë|Ziej 25 min, lëre të ngjitet lehtë që të kapet me dorë.
+9m|🥦|Perime të buta shirita|Zamër|Karotë, kungull, brokoli|Ziej deri sa shtypen lehtë me gisht; shërbe ngrohtë.
+9m|🍮|Pudding orizi pa sheqer|Zamër|3 lugë oriz, 200 ml qumësht|Ziej ngadalë 25 min, shto banane të shtypur për ëmbëlsi.
+9m|🥟|Mini pite spinaqi|Drekë|Spinaq, gjizë, 1 vezë|Përziej, piqe në kallëpe të vegjël 20 min; pa kripë.
+12m|🥞|Petulla tërshëre me mollë|Mëngjes|Tërshërë, mollë e grirë, vezë, kos|Përziej, pjek; ofro me fruta.
+12m|🍳|Vezë me domate|Mëngjes|2 vezë, 1 domate|Gatuaj domaten, shto vezët, përziej deri sa forcohen plotësisht.
+12m|🍲|Fasule me perime|Drekë|Fasule të ziera, karotë, qepë|Ziej deri sa janë shumë të buta, kripë minimale.
+12m|🍗|Pulë në furrë me patate|Drekë|Kofshë pule pa lëkurë, patate|Piqe 45 min; pri imët; hiq çdo kockë.
+12m|🍆|Perime të pjekura|Drekë|Kungull, patëllxhan, spec|Piqe me pak vaj 25 min; pri në copa të buta.
+12m|🐟|Peshk në furrë me limon|Drekë|Merluc, limon, vaj ulliri|Piqe 15 min, kontrollo halat, thërmo.
+12m|🍨|Kos me fruta|Zamër|Kos i plotë, fruta të stinës|Fruta të prera imët; pa sheqer.
+12m|🧁|Kek banane pa sheqer|Zamër|2 banane, 2 vezë, 150 g miell, vaj|Piqe 30 min në 175°C; pri në feta.
+2y|🍝|Spageti me sos domate e spinaq|Drekë|Spageti, domate, spinaq|Spinaqin e fshehni në sos të përzier; prerje e shkurtër.
+2y|🌯|Wrap me pulë e perime|Drekë|Petë, pulë, kastravec, kos|Pri imët, mbështill, pri në rrota të vogla.
+2y|🥣|Supë pule me petë|Drekë|Pulë, petë, karotë|Ziej 30 min; kripë pak ose aspak.
+2y|🥪|Sanduiç me djathë e kastravec|Zamër|Bukë, djathë, kastravec|Pri në katërsh; kastravec në feta të holla.
+2y|🍓|Smoothie kos e manaferra|Zamër|Kos, manaferra, banane|Përziej në blender; pa sheqer të shtuar.
+2y|🥘|Tavë me kungull e mish|Darkë|Mish i grirë, kungull, oriz|Piqe 35 min; pri në copa të vogla.
+4y|🥞|Krep me djathë e spinaq|Mëngjes|Miell, qumësht, vezë, spinaq, djathë|Pjek krepet e holla, mbush, mbështill.
+4y|🍔|Burger shtëpie|Drekë|Mish i grirë, thërrime, bukë|Formo, piqe plotësisht (pa pjesë rozë), shërbe me sallatë.
+4y|🍲|Gjellë thjerrëzash familjare|Darkë|Thjerrëza, karotë, qepë, domate|Ziej 30 min; shërbe me bukë.
+4y|🍱|Kuti për shkollë|Zamër|Sanduiç, fruta, kos, perime|Pa arra të plota; fruta të prera; ujë.
+4y|🥣|Musli shtëpie|Mëngjes|Tërshërë, kos, fruta|Piqe tërshërën lehtë, shërbe me kos e fruta të freskëta.
+4y|🍕|Pica shtëpie me perime|Darkë|Brumë, domate, mocarela, perime|Piqe 15 min në 220°C; pri në trekëndësha.`.split('\n').map(l=>l.split('|'));
+const B=[['all','Të gjitha'],['6m','6 muaj'],['7m','7–8 muaj'],['9m','9–11 muaj'],['12m','12–23 muaj'],['2y','2–3 vjeç'],['4y','4–6 vjeç']];
+const TG={'6m':'6 muaj+','7m':'7–8 muaj+','9m':'9–11 muaj+','12m':'12 muaj+','2y':'2–3 vjeç','4y':'4–6 vjeç'};
+function band(b){[...$('#bands').children].forEach((x,i)=>x.classList.toggle('on',B[i][0]==b));const L=M.filter(m=>b=='all'||m[0]==b);$('#cnt').textContent=L.length+' receta';$('#track').innerHTML=L.map(m=>`<article class="pg"><span class="tg">${TG[m[0]]} · ${m[3]}</span><div class="em">${m[1]}</div><h3>${m[2]}</h3><p><small>Përbërësit:</small> ${m[4]}</p><p><small>Si bëhet:</small> ${m[5]}</p></article>`).join('');$('#track').scrollLeft=0}
+B.forEach(b=>{const x=document.createElement('button');x.className='chip';x.textContent=b[1];x.onclick=()=>band(b[0]);$('#bands').appendChild(x)});
+const sc=d=>$('#track').scrollBy({left:d*300,behavior:'smooth'});
+const bd=$('#bd');bd.max=new Date().toISOString().slice(0,10);
+bd.onchange=()=>{const b=new Date(bd.value+'T12:00:00'),t=new Date();if(isNaN(b)||b>t){$('#ag').textContent='Datë e pavlefshme';return}let m=(t.getFullYear()-b.getFullYear())*12+t.getMonth()-b.getMonth();if(t.getDate()<b.getDate())m--;m=Math.max(0,m);$('#ag').textContent=m>=24?Math.floor(m/12)+' vjeç'+(m%12?' e '+m%12+' muaj':''):m+' muaj';let i=0;S.forEach((s,j)=>{if(m>=s[0])i=j});stage(i);band(m<6?'all':m<7?'6m':m<9?'7m':m<12?'9m':m<24?'12m':m<48?'2y':'4y');$('#chips').children[i].scrollIntoView({inline:'center',block:'nearest'})};
+stage(0);band('all');
+</script></body></html>
