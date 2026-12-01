@@ -559,18 +559,10 @@ function timeAgo(ts) {
   return Math.floor(diff / 86400) + " ditë më parë";
 }
 
-function updateTrendChipsForFeed() {
-  currentTrend = "all";
+function syncTrendChipsState() {
   document.querySelectorAll(".trend-chip").forEach(function(c) {
-    c.classList.toggle("on", c.dataset.trend === "all");
-    var t = c.dataset.trend;
-    if (currentFeed === "sport") {
-      c.style.display = (t === "all" || t === "fresh") ? "" : "none";
-    } else if (currentFeed === "rajon") {
-      c.style.display = (t === "sport" || t === "rajon") ? "none" : "";
-    } else {
-      c.style.display = "";
-    }
+    c.style.display = "";
+    c.classList.toggle("on", c.dataset.trend === currentTrend);
   });
 }
 
@@ -582,6 +574,12 @@ function applyTrendFilter() {
     return item.trendKey === currentTrend;
   });
 
+  if (currentTrend !== "all" && !filtered.length && allFeedArticles.length) {
+    currentTrend = "all";
+    filtered = allFeedArticles;
+  }
+
+  syncTrendChipsState();
   visibleArticles = filtered.slice(0, 150);
 
   if (!allFeedArticles.length) {
@@ -621,7 +619,7 @@ function applyTrendFilter() {
 
 function loadNews(feedKey) {
   currentFeed = feedKey;
-  updateTrendChipsForFeed();
+  syncTrendChipsState();
   newsBox.className = "loading";
   newsBox.innerHTML = "Duke ngarkuar lajmet…";
 
@@ -647,7 +645,7 @@ function loadNews(feedKey) {
       if (data && data.updatedAt) {
         var upd = new Date(data.updatedAt);
         if (!isNaN(upd)) {
-          statusBanner.textContent = "Përditësuar në " + upd.toLocaleTimeString("sq-AL", { hour: "2-digit", minute: "2-digit" });
+          statusBanner.textContent = "Përditësuar në " + upd.toLocaleTimeString("sq-AL", { hour: "2-digit", minute: "2-digit", hour12: false });
         }
       }
 
@@ -740,11 +738,8 @@ trendsBar.addEventListener("click", function(e) {
   var chip = e.target.closest(".trend-chip");
   if (!chip) return;
 
-  document.querySelectorAll(".trend-chip").forEach(function(c) {
-    c.classList.toggle("on", c === chip);
-  });
-
   currentTrend = chip.dataset.trend;
+  syncTrendChipsState();
   applyTrendFilter();
 });
 
