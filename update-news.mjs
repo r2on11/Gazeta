@@ -334,7 +334,7 @@ for (const key of Object.keys(CATEGORY_RULES)) {
       return true;
     })
     .sort((a, b) => b.ts - a.ts)
-    .slice(0, 200);
+    .slice(0, 600);
 }
 
 // Ruajtja e lajmeve
