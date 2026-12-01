@@ -139,6 +139,7 @@ iframe,embed,object,video{display:block}
 .g-modal .w-head{flex:none;align-items:center}
 .l-modal{max-width:560px}
 .l-modal .g-body{padding:12px}
+.n-modal{max-width:680px}
 .g-title{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:700;line-height:1.2}
 .g-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px;background:var(--bg)}
 body.modal-open{overflow:hidden}
@@ -172,6 +173,7 @@ body.modal-open{overflow:hidden}
 }
 
 /* Butoni "Lajmet kryesore" i thjeshtë, pa ngjyra të ndezura dhe pa vijë të kuqe majtas */
+button.news-link{width:100%;text-align:left;font:inherit}
 .news-link{position:relative;max-width:900px;margin:14px auto 0;padding:10px 14px;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:pointer;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease;-webkit-tap-highlight-color:transparent}
 @media (hover:hover){
   .news-link:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--text) 24%,var(--line));box-shadow:0 3px 8px rgba(0,0,0,.06)}
@@ -185,11 +187,40 @@ body.modal-open{overflow:hidden}
 .news-link-text b{font-family:Georgia,"Times New Roman",serif;font-size:15.5px;font-weight:700;letter-spacing:-.2px;color:var(--text)}
 .news-link-arrow{flex:none;font-size:18px;line-height:1;color:var(--muted);padding-right:2px}
 
+/* Stilet brenda modalit të Lajmeve kryesore */
+.n-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.n-tab{min-width:0;height:36px;padding:0 6px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:border-color .14s ease,background .14s ease,color .14s ease}
+.n-tab.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--card));color:var(--text);font-weight:700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .n-tab.on{color:#fff}}
+:root[data-theme="dark"] .n-tab.on{color:#fff}
+.n-filters{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.n-filters::-webkit-scrollbar{display:none}
+.n-chip{flex:none;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap}
+.n-chip.on{color:var(--text);border-color:color-mix(in srgb,var(--text) 30%,var(--line));font-weight:600}
+.n-list{display:flex;flex-direction:column;gap:8px}
+.n-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:inherit;text-align:left;font:inherit;cursor:pointer;transition:border-color .14s ease,transform .12s ease}
+@media (hover:hover){.n-item:hover{border-color:color-mix(in srgb,var(--text) 24%,var(--line))}}
+.n-item:active{transform:scale(.99)}
+.n-item-body{flex:1 1 auto;min-width:0}
+.n-item-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:4px}
+.n-src{padding:2px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--text);font-weight:600}
+.n-item-title{font-size:14.5px;font-weight:600;line-height:1.32;overflow-wrap:anywhere}
+.n-item-ex{font-size:12.5px;line-height:1.38;color:var(--muted);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.n-thumb{width:76px;height:62px;border-radius:10px;object-fit:cover;flex:0 0 76px;background:var(--bg)}
+.n-reader-back{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;margin-bottom:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.n-reader-title{margin:0 0 10px;font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:1.3;overflow-wrap:anywhere}
+.n-reader-img{width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-bottom:12px}
+.n-reader-text{font-size:14.5px;line-height:1.58;overflow-wrap:anywhere}
+.n-reader-text p{margin:0 0 10px}
+.n-reader-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:9px 14px;border-radius:11px;background:var(--accent);color:#fff;text-decoration:none;font-size:13px;font-weight:600}
+
 @media (max-width:600px){
   header{padding:18px 10px 6px}
   main{padding:6px 10px 32px}
   .fuel-card{margin:15px 0 0}
   .news-link{margin:14px 0 0;padding:10px 12px}
+  .n-tabs{gap:5px}
+  .n-tab{font-size:11.5px;padding:0 4px}
 }
 @media (max-width:420px){
   .header-top{gap:12px}
@@ -283,7 +314,7 @@ details.league[open]>summary::after{transform:rotate(90deg)}
 
   <div class="fuel-card" id="fuelMini" aria-live="polite"></div>
 
-  <a class="news-link" href="lajmet.html" role="button" aria-label="Hap faqen Lajmet kryesore">
+  <button class="news-link" id="newsModalBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Hap dritaren Lajmet kryesore">
     <span class="news-link-badge" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
@@ -294,10 +325,10 @@ details.league[open]>summary::after{transform:rotate(90deg)}
     </span>
     <span class="news-link-text">
       <span class="news-link-kicker">Edicioni i ditës</span>
-      <b>Lajmet e fundit</b>
+      <b>Lajmet kryesore</b>
     </span>
     <span class="news-link-arrow" aria-hidden="true">›</span>
-  </a>
+  </button>
 
   <label class="search">
     <span aria-hidden="true">🔍</span>
@@ -308,6 +339,20 @@ details.league[open]>summary::after{transform:rotate(90deg)}
 
 <main id="main"></main>
 <p class="empty" id="empty">Nuk u gjet asgjë.</p>
+
+<!-- Dritarja e lajmeve kryesore -->
+<div class="w-backdrop" id="newsModal" hidden>
+  <div class="w-modal g-modal n-modal" role="dialog" aria-modal="true" aria-labelledby="nModalTitle">
+    <div class="w-head">
+      <div>
+        <div class="g-title" id="nModalTitle">Lajmet kryesore</div>
+        <p class="w-sub" id="nModalSub">Brenda 24 orëve të fundit</p>
+      </div>
+      <button class="w-close" id="nClose" type="button" aria-label="Mbyll lajmet kryesore">✕</button>
+    </div>
+    <div class="g-body" id="nBody"></div>
+  </div>
+</div>
 
 <!-- Dritarja e motit -->
 <div class="w-backdrop" id="weatherModal" hidden>
@@ -473,6 +518,223 @@ function logoUrl(domain){
 
   return "https://www.google.com/s2/favicons?domain=" + domain + "&sz=128";
 }
+
+/* Modal i Lajmeve kryesore */
+var newsModalBtn=document.getElementById("newsModalBtn"),
+    newsModal=document.getElementById("newsModal"),
+    nClose=document.getElementById("nClose"),
+    nBody=document.getElementById("nBody"),
+    nModalSub=document.getElementById("nModalSub");
+
+var newsDataCache=null,
+    newsFeed="kosova",
+    newsTrend="all",
+    newsArticles=[],
+    newsVisible=[],
+    newsSelectedIdx=null;
+
+function escNews(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function sanitizeNewsHtml(html){
+  var tmp=document.createElement("div");
+  tmp.innerHTML=html||"";
+  tmp.querySelectorAll("script,style,iframe,form,object,embed").forEach(function(el){el.remove();});
+  tmp.querySelectorAll("*").forEach(function(el){
+    Array.from(el.attributes).forEach(function(attr){
+      if(/^on/i.test(attr.name))el.removeAttribute(attr.name);
+    });
+  });
+  return tmp.innerHTML;
+}
+
+function newsTimeAgo(ts){
+  if(!ts)return "";
+  var diff=(Date.now()-ts)/1000;
+  if(diff<60)return "tani";
+  if(diff<3600)return Math.floor(diff/60)+" min";
+  if(diff<86400)return Math.floor(diff/3600)+"h";
+  return Math.floor(diff/86400)+"d";
+}
+
+function renderNewsModalContent(){
+  if(newsSelectedIdx!==null&&newsVisible[newsSelectedIdx]){
+    var item=newsVisible[newsSelectedIdx];
+    var safeHtml=sanitizeNewsHtml(item.fullHtml||"");
+    var imgHtml=(item.image&&safeHtml.indexOf(item.image)<0)
+      ?'<img class="n-reader-img" src="'+escNews(item.image)+'" alt="" onerror="this.style.display=\'none\'">'
+      :"";
+    var bodyHtml=safeHtml||("<p>"+escNews(item.excerpt||"Nuk ka tekst të plotë për këtë lajm.")+"</p>");
+    var safeLink=/^https?:\/\//i.test(item.link||"")?item.link:"#";
+
+    nBody.innerHTML=
+      '<button class="n-reader-back" id="nBackToList" type="button">← Lista e lajmeve</button>'+
+      '<div class="n-item-meta">'+
+        '<span class="n-src">'+escNews(item.source)+'</span>'+
+        (newsTimeAgo(item.ts)?'<span>'+escNews(newsTimeAgo(item.ts))+'</span>':'')+
+      '</div>'+
+      '<h3 class="n-reader-title">'+escNews(item.title)+'</h3>'+
+      imgHtml+
+      '<div class="n-reader-text">'+bodyHtml+'</div>'+
+      '<a class="n-reader-link" href="'+escNews(safeLink)+'" target="_blank" rel="noopener noreferrer">Lexo në portal ↗</a>';
+    return;
+  }
+
+  var feeds=[
+    ["kosova","Kosova"],
+    ["shqiperia","Shqipëria"],
+    ["rajon","Rajoni"],
+    ["sport","Sport"]
+  ];
+  var chips=[
+    ["all","Të gjitha"],
+    ["fresh","≤ 2h"],
+    ["politike","Politikë"],
+    ["ekonomi","Ekonomi"],
+    ["kronike","Kronikë"]
+  ];
+
+  var twoHoursAgo=Date.now()-(2*60*60*1000);
+  var filtered=newsArticles.filter(function(it){
+    if(newsTrend==="all")return true;
+    if(newsTrend==="fresh")return it.ts&&it.ts>=twoHoursAgo;
+    return it.trendKey===newsTrend;
+  });
+
+  if(newsTrend!=="all"&&!filtered.length&&newsArticles.length){
+    newsTrend="all";
+    filtered=newsArticles;
+  }
+
+  newsVisible=filtered.slice(0,120);
+
+  var tabsHtml='<div class="n-tabs">'+feeds.map(function(f){
+    return '<button class="n-tab'+(newsFeed===f[0]?' on':'')+'" type="button" data-nfeed="'+f[0]+'">'+f[1]+'</button>';
+  }).join("")+'</div>';
+
+  var chipsHtml='<div class="n-filters">'+chips.map(function(c){
+    return '<button class="n-chip'+(newsTrend===c[0]?' on':'')+'" type="button" data-ntrend="'+c[0]+'">'+c[1]+'</button>';
+  }).join("")+'</div>';
+
+  var listHtml;
+  if(!newsVisible.length){
+    listHtml='<div class="empty" style="display:block;padding:24px 10px">Nuk ka lajme brenda 24 orëve për këtë përzgjedhje.</div>';
+  }else{
+    listHtml='<div class="n-list">'+newsVisible.map(function(it,idx){
+      var t=newsTimeAgo(it.ts);
+      var thumb=it.image?'<img class="n-thumb" src="'+escNews(it.image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'';
+      return '<button class="n-item" type="button" data-nidx="'+idx+'">'+
+        '<div class="n-item-body">'+
+          '<div class="n-item-meta">'+
+            '<span class="n-src">'+escNews(it.source)+'</span>'+
+            (t?'<span>'+escNews(t)+'</span>':'')+
+          '</div>'+
+          '<div class="n-item-title">'+escNews(it.title)+'</div>'+
+          (it.excerpt?'<div class="n-item-ex">'+escNews(it.excerpt)+'</div>':'')+
+        '</div>'+
+        thumb+
+      '</button>';
+    }).join("")+'</div>';
+  }
+
+  nBody.innerHTML=tabsHtml+chipsHtml+listHtml;
+}
+
+function loadNewsFeed(feedKey,forceReload){
+  newsFeed=feedKey;
+  newsSelectedIdx=null;
+
+  function applyData(data){
+    var cutoff=Date.now()-(24*60*60*1000);
+    var list=(data&&Array.isArray(data[feedKey]))?data[feedKey]:[];
+    newsArticles=list.filter(function(it){
+      return it&&it.title&&it.link&&it.ts&&it.ts>=cutoff;
+    }).sort(function(a,b){return b.ts-a.ts;});
+
+    if(data&&data.updatedAt){
+      var dt=new Date(data.updatedAt);
+      if(!isNaN(dt)){
+        nModalSub.textContent="Përditësuar në "+dt.toLocaleTimeString("sq-AL",{hour:"2-digit",minute:"2-digit",hour12:false});
+      }
+    }
+    renderNewsModalContent();
+  }
+
+  if(newsDataCache&&!forceReload){
+    applyData(newsDataCache);
+    return;
+  }
+
+  nBody.innerHTML='<div class="empty" style="display:block;padding:24px 10px">Duke ngarkuar lajmet…</div>';
+
+  fetch("./lajmet.json?t="+Date.now(),{cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+    .then(function(data){
+      newsDataCache=data;
+      if(newsFeed===feedKey)applyData(data);
+    })
+    .catch(function(){
+      if(newsFeed===feedKey){
+        nBody.innerHTML='<div class="empty" style="display:block;padding:24px 10px">Skedari lajmet.json nuk u gjet ende.</div>';
+      }
+    });
+}
+
+function openNewsModal(){
+  newsModal.hidden=false;
+  newsModalBtn.setAttribute("aria-expanded","true");
+  newsModalBtn.classList.add("on");
+  document.body.classList.add("modal-open");
+  nBody.scrollTop=0;
+  loadNewsFeed(newsFeed,false);
+}
+
+function closeNewsModal(){
+  newsModal.hidden=true;
+  newsSelectedIdx=null;
+  newsModalBtn.setAttribute("aria-expanded","false");
+  newsModalBtn.classList.remove("on");
+  document.body.classList.remove("modal-open");
+}
+
+newsModalBtn.addEventListener("click",openNewsModal);
+nClose.addEventListener("click",closeNewsModal);
+newsModal.addEventListener("click",function(e){
+  if(e.target===newsModal)closeNewsModal();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&!newsModal.hidden)closeNewsModal();
+});
+
+nBody.addEventListener("click",function(e){
+  var backBtn=e.target.closest("#nBackToList");
+  if(backBtn){
+    newsSelectedIdx=null;
+    renderNewsModalContent();
+    nBody.scrollTop=0;
+    return;
+  }
+  var tabBtn=e.target.closest(".n-tab");
+  if(tabBtn){
+    loadNewsFeed(tabBtn.dataset.nfeed,false);
+    return;
+  }
+  var chipBtn=e.target.closest(".n-chip");
+  if(chipBtn){
+    newsTrend=chipBtn.dataset.ntrend;
+    renderNewsModalContent();
+    return;
+  }
+  var itemBtn=e.target.closest(".n-item");
+  if(itemBtn){
+    newsSelectedIdx=Number(itemBtn.dataset.nidx);
+    renderNewsModalContent();
+    nBody.scrollTop=0;
+  }
+});
 
 /* Livescore */
 var CACHE_MINUTES=2;
