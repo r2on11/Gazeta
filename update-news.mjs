@@ -1,3 +1,4 @@
+
 import fs from "node:fs";
 
 const FEEDS = {
@@ -11,76 +12,35 @@ const FEEDS = {
   ],
 
   shqiperia: [
-    { name: "Panorama", url: "https://www.panorama.com.al/feed/" },
     { name: "JAVA", url: "https://javanews.al/feed/" },
-    { name: "News24", url: "https://www.news24.al/feed/" },
     { name: "ABC News", url: "https://www.abcnews.al/feed/" },
     { name: "Euronews Albania", url: "https://euronews.al/feed/" }
-  ],
-
-  sport: [
-    { name: "Telegrafi Sport", url: "https://telegrafi.com/sport/feed/" },
-    { name: "Gazeta Express Sport", url: "https://www.gazetaexpress.com/sport/feed/" },
-    { name: "Koha Sport", url: "https://www.koha.net/sport/rss" },
-    { name: "Insajderi Sport", url: "https://insajderi.org/sport/feed/" },
-    { name: "Top Channel Sport", url: "https://top-channel.tv/sport/feed/" },
-    { name: "Lajme.mk Sport", url: "https://lajme.mk/rss/category/SPORT" }
-  ],
-
-  rajon: [
-    { name: "Lajme.mk", url: "https://lajme.mk/rss/category/lajmemaqedoni" },
-    { name: "Balkan Insight", url: "https://balkaninsight.com/feed/" },
-    { name: "Balkan Insight Kosova", url: "https://balkaninsight.com/category/bi/kosovo/feed/" },
-    { name: "Balkan Insight Maqedonia", url: "https://balkaninsight.com/category/bi/macedonia/feed/" },
-    { name: "VOA Ballkani", url: "https://www.zeriamerikes.com/rssfeeds" },
-    { name: "Newsmax Balkans", url: "https://newsmaxbalkans.al/feed/" },
-    { name: "Vox Albania Rajon", url: "https://vox-al.com/category/rajon/feed/" },
-    { name: "Telegrafi Rajoni", url: "https://telegrafi.com/lajme/rajoni/feed/" },
-    { name: "Koha Rajoni", url: "https://www.koha.net/arberi/rss" }
   ]
 };
 
 const TREND_RULES = {
-  politike: {
-    label: "Politikë",
-    words: [
-      "qeveri", "kuvend", "parlament", "kryeminist", "president", "minist",
-      "zgjedhj", "partia", "opozit", "ligj", "dialog", "be", "bruksel",
-      "ambasad", "komision", "vot", "kandidat", "kryetar", "bashki", "diplomac"
-    ]
-  },
-  ekonomi: {
-    label: "Ekonomi",
-    words: [
-      "ekonom", "biznes", "euro", "lek", "bank", "çmim", "pag", "taks",
-      "tatim", "buxhet", "investim", "treg", "energji", "import", "eksport",
-      "kompani", "punësim", "inflacion", "financ"
-    ]
-  },
-  kronike: {
-    label: "Kronikë & Shoqëri",
-    words: [
-      "polici", "prokuror", "gjykat", "arrest", "aksident", "vdiq", "plagos",
-      "hetim", "krim", "burg", "shëndet", "spital", "shkoll", "mot",
-      "temperatur", "komun", "qytet"
-    ]
-  },
   sport: {
     label: "Sport",
     words: [
-      "futboll", "basketboll", "tenis", "golf", "voleyboll", "handboll",
-      "olimpiad", "kupa", "ligë", "ligës", "ndeshje", "gol", "gola",
-      "fitore", "humbje", "barazim", "kampionat", "transferim", "transferimet",
-      "lojtar", "trajner", "stadium", "golashënues", "superligë", "champions",
-      "europa league", "world cup", "fifa", "uefa", "nba", "nfl", "f1"
+      "futboll", "basketboll", "tenis", "golf",
+      "voleyboll", "handboll", "olimpiad", "kupa",
+      "ligë", "ligës", "ndeshje", "gol", "gola",
+      "fitore", "humbje", "barazim", "kampionat",
+      "transferim", "transferimet", "lojtar", "trajner",
+      "stadium", "golashënues", "superligë",
+      "champions league", "europa league",
+      "world cup", "fifa", "uefa", "nba", "nfl", "f1"
     ]
   },
+
   rajon: {
     label: "Rajon",
     words: [
-      "maqedoni", "shqipëri", "serbi", "boshnjë", "mal i zi", "kroaci",
-      "sloveni", "bullgari", "greqi", "turqi", "ballkan", "ballkanit",
-      "beograd", "sarajevë", "zagreb", "skopje", "tirana", "podgorica"
+      "maqedoni", "shqipëri", "serbi", "bosnjë",
+      "mal i zi", "kroaci", "slloveni", "bullgari",
+      "greqi", "turqi", "ballkan", "ballkanit",
+      "beograd", "sarajevë", "zagreb",
+      "skopje", "tirana", "podgorica"
     ]
   }
 };
@@ -96,7 +56,9 @@ function decodeEntities(str) {
 }
 
 function stripTags(html) {
-  return decodeEntities(String(html || "").replace(/<[^>]*>/g, " "))
+  return decodeEntities(
+    String(html || "").replace(/<[^>]*>/g, " ")
+  )
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -111,53 +73,77 @@ function sanitizeHtml(html) {
 }
 
 function extractTag(block, tagName) {
-  const re = new RegExp(`<${tagName}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tagName}>`, "i");
-  const m = block.match(re);
-  return m ? m[1] : "";
+  const escaped = tagName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  const re = new RegExp(
+    `<${escaped}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${escaped}\\s*>`,
+    "i"
+  );
+
+  const match = block.match(re);
+  return match ? match[1] : "";
 }
 
 function extractImage(block, bodyHtml) {
   const mediaMatch = block.match(
     /<(?:media:content|media:thumbnail|enclosure)[^>]+url=["']([^"']+)["']/i
   );
-  if (mediaMatch && /^https?:\/\//i.test(mediaMatch[1])) return mediaMatch[1];
 
-  const imgMatch = String(bodyHtml || "").match(/<img[^>]+src=["']([^"']+)["']/i);
-  if (imgMatch && /^https?:\/\//i.test(imgMatch[1])) return imgMatch[1];
+  if (
+    mediaMatch &&
+    /^https?:\/\//i.test(mediaMatch[1])
+  ) {
+    return mediaMatch[1];
+  }
+
+  const imgMatch = String(bodyHtml || "").match(
+    /<img[^>]+src=["']([^"']+)["']/i
+  );
+
+  if (
+    imgMatch &&
+    /^https?:\/\//i.test(imgMatch[1])
+  ) {
+    return imgMatch[1];
+  }
 
   return "";
 }
 
-function detectTrend(text) {
-  const lower = String(text || "").toLowerCase();
+function matchesSubcategory(item, rule) {
+  const text = `${item.title} ${item.excerpt}`.toLowerCase();
 
-  for (const [key, rule] of Object.entries(TREND_RULES)) {
-    if (rule.words.some((word) => lower.includes(word))) {
-      return { key, label: rule.label };
-    }
-  }
-
-  return { key: "tjera", label: "Aktualitet" };
+  return rule.words.some((word) =>
+    text.includes(word.toLowerCase())
+  );
 }
 
 function parseRssItems(xml, sourceName) {
-  const blocks = String(xml || "").match(/<item\b[\s\S]*?<\/item>/gi) || [];
+  const blocks =
+    String(xml || "").match(/<item\b[\s\S]*?<\/item>/gi) || [];
 
   return blocks.map((block) => {
     const rawTitle = extractTag(block, "title");
+
     const rawLink =
       stripTags(extractTag(block, "link")) ||
       stripTags(extractTag(block, "guid"));
 
-    const rawPubDate = stripTags(extractTag(block, "pubDate"));
+    const rawPubDate = stripTags(
+      extractTag(block, "pubDate")
+    );
+
     const rawDesc = extractTag(block, "description");
     const rawEncoded = extractTag(block, "content:encoded");
+
     const bodySource = rawEncoded || rawDesc;
 
     const title = stripTags(rawTitle);
     const excerpt = stripTags(rawDesc || bodySource);
-    const ts = rawPubDate ? new Date(rawPubDate).getTime() : 0;
-    const trend = detectTrend(`${title} ${excerpt}`);
+
+    const ts = rawPubDate
+      ? new Date(rawPubDate).getTime()
+      : 0;
 
     return {
       title,
@@ -167,9 +153,7 @@ function parseRssItems(xml, sourceName) {
       source: sourceName,
       image: extractImage(block, bodySource),
       excerpt,
-      fullHtml: sanitizeHtml(bodySource),
-      trendKey: trend.key,
-      trendLabel: trend.label
+      fullHtml: sanitizeHtml(bodySource)
     };
   });
 }
@@ -184,18 +168,42 @@ async function fetchSource(src) {
       signal: AbortSignal.timeout(12000)
     });
 
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
 
     const xml = await res.text();
-    return parseRssItems(xml, src.name);
+
+    // Kontrollon nëse serveri ktheu RSS dhe jo HTML challenge
+    if (
+      /<html[\s>]/i.test(xml) &&
+      !/<rss[\s>]/i.test(xml)
+    ) {
+      throw new Error("Serveri ktheu HTML, jo RSS");
+    }
+
+    const items = parseRssItems(xml, src.name);
+
+    if (!items.length) {
+      throw new Error("Nuk u gjetën artikuj RSS");
+    }
+
+    console.log(`[OK] ${src.name}: ${items.length} artikuj`);
+
+    return items;
+
   } catch (err) {
-    console.warn(`[WARN] ${src.name} (${src.url}): ${err.message}`);
+    console.warn(
+      `[WARN] ${src.name} (${src.url}): ${err.message}`
+    );
+
     return [];
   }
 }
 
+// Përditësimi i lajmeve
 const now = Date.now();
-const maxAgeMs = 24 * 60 * 60 * 1000; // 24 orë
+const maxAgeMs = 24 * 60 * 60 * 1000;
 const cutoff = now - maxAgeMs;
 
 const result = {
@@ -206,8 +214,12 @@ const result = {
   rajon: []
 };
 
+// Leximi i burimeve kryesore
 for (const [category, sources] of Object.entries(FEEDS)) {
-  const lists = await Promise.all(sources.map(fetchSource));
+  const lists = await Promise.all(
+    sources.map(fetchSource)
+  );
+
   const seen = new Set();
 
   result[category] = lists
@@ -215,7 +227,6 @@ for (const [category, sources] of Object.entries(FEEDS)) {
     .filter((item) => {
       if (!item.title || !item.link) return false;
       if (seen.has(item.link)) return false;
-
       if (!item.ts) return false;
       if (item.ts < cutoff) return false;
       if (item.ts > now + 5 * 60 * 1000) return false;
@@ -227,15 +238,40 @@ for (const [category, sources] of Object.entries(FEEDS)) {
     .slice(0, 200);
 }
 
-fs.writeFileSync("lajmet.json", JSON.stringify(result, null, 2), "utf8");
+// Bashkimi i lajmeve nga Kosova dhe Shqipëria
+const allPrimaryNews = [
+  ...result.kosova,
+  ...result.shqiperia
+];
 
-console.log(
-  "U përditësua lajmet.json. Kosova:",
-  result.kosova.length,
-  "| Shqipëria:",
-  result.shqiperia.length,
-  "| Sport:",
-  result.sport.length,
-  "| Rajon:",
-  result.rajon.length
+// Krijimi automatik i nënkategorive
+for (const [key, rule] of Object.entries(TREND_RULES)) {
+  const seen = new Set();
+
+  result[key] = allPrimaryNews
+    .filter((item) => {
+      if (!matchesSubcategory(item, rule)) return false;
+      if (seen.has(item.link)) return false;
+
+      seen.add(item.link);
+      return true;
+    })
+    .sort((a, b) => b.ts - a.ts)
+    .slice(0, 200);
+}
+
+// Ruajtja e lajmeve
+fs.writeFileSync(
+  "lajmet.json",
+  JSON.stringify(result, null, 2),
+  "utf8"
 );
+
+// Raporti përfundimtar
+console.log("\n========== GAZETA SHQIP ==========");
+console.log("U përditësua lajmet.json");
+console.log("Kosova:", result.kosova.length);
+console.log("Shqipëria:", result.shqiperia.length);
+console.log("Sport:", result.sport.length);
+console.log("Rajon:", result.rajon.length);
+console.log("==================================\n");
