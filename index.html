@@ -636,19 +636,22 @@ function renderNewsModalContent(){
     filtered=newsArticles;
   }
 
-  newsVisible=filtered.slice(0,120);
+  newsVisible=filtered.slice(0,600);
 
   var tabsHtml='<div class="n-tabs">'+feeds.map(function(f){
     return '<button class="n-tab'+(newsFeed===f[0]?' on':'')+'" type="button" data-nfeed="'+f[0]+'">'+f[1]+'</button>';
   }).join("")+'</div>';
 
-  var chipsHtml='<div class="n-filters">'+chips.map(function(c){
-    return '<button class="n-chip'+(newsTrend===c[0]?' on':'')+'" type="button" data-ntrend="'+c[0]+'">'+c[1]+'</button>';
-  }).join("")+'</div>';
+  var chipsHtml="";
+  if(newsFeed==="kosova"||newsFeed==="shqiperia"){
+    chipsHtml='<div class="n-filters">'+chips.map(function(c){
+      return '<button class="n-chip'+(newsTrend===c[0]?' on':'')+'" type="button" data-ntrend="'+c[0]+'">'+c[1]+'</button>';
+    }).join("")+'</div>';
+  }
 
   var listHtml;
   if(!newsVisible.length){
-    listHtml='<div class="empty" style="display:block;padding:24px 10px">Nuk ka lajme brenda 24 orëve për këtë përzgjedhje.</div>';
+    listHtml='<div class="empty" style="display:block;padding:24px 10px">Nuk ka lajme brenda 72 orëve për këtë përzgjedhje.</div>';
   }else{
     listHtml='<div class="n-list">'+newsVisible.map(function(it,idx){
       var t=newsTimeAgo(it.ts);
@@ -672,10 +675,11 @@ function renderNewsModalContent(){
 
 function loadNewsFeed(feedKey,forceReload){
   newsFeed=feedKey;
+  newsTrend="all";
   newsSelectedIdx=null;
 
   function applyData(data){
-    var cutoff=Date.now()-(24*60*60*1000);
+    var cutoff=Date.now()-(72*60*60*1000);
     var list=(data&&Array.isArray(data[feedKey]))?data[feedKey]:[];
     newsArticles=list.filter(function(it){
       return it&&it.title&&it.link&&it.ts&&it.ts>=cutoff;
