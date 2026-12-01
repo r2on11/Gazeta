@@ -36,12 +36,26 @@ async function backfill(points, now) {
   return old.concat(points);
 }
 
-const [g, fx] = await Promise.all([
-  get("https://api.gold-api.com/price/XAU"),
-  get("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json")
-]);
+/* EUR/USD intraday nga Yahoo (rifreskohet sa herë që xhirohet Action-i); rezervë: kursi ditor */
+async function eurPerUsd() {
+  try {
+    const j = await get(
+      "https://query1.finance.yahoo.com/v8/finance/chart/EURUSD=X?interval=1m&range=1d",
+      { "User-Agent": "Mozilla/5.0" }
+    );
+    const p = j.chart.result[0].meta.regularMarketPrice; /* USD për 1 EUR */
+    if (p > 0.5 && p < 2) return { rate: 1 / p, src: "yahoo" };
+    throw new Error("vlerë e pazakontë " + p);
+  } catch (e) {
+    console.log("Yahoo EURUSD dështoi:", e.message, "-> kursi ditor");
+    const fx = await get("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json");
+    return { rate: fx.usd.eur, src: "daily" };
+  }
+}
 
-const eurOz = g.price * fx.usd.eur;
+const [g, fx] = await Promise.all([get("https://api.gold-api.com/price/XAU"), eurPerUsd()]);
+
+const eurOz = g.price * fx.rate;
 
 let points = [];
 try { points = JSON.parse(fs.readFileSync(FILE, "utf8")).points || []; } catch {}
@@ -59,5 +73,8 @@ if (now - points[0].t < 23 * 3600e3) {
   }
 }
 
-fs.writeFileSync(FILE, JSON.stringify({ updated: now, points }));
-console.log("EUR/oz:", eurOz.toFixed(2), "points:", points.length);
+fs.writeFileSync(
+  FILE,
+  JSON.stringify({ updated: now, usd: round2(g.price), eurusd: Math.round((1 / fx.rate) * 1e5) / 1e5, fx: fx.src, points })
+);
+console.log("EUR/oz:", eurOz.toFixed(2), "| USD/oz:", g.price, "| EURUSD:", (1 / fx.rate).toFixed(4), "(" + fx.src + ")", "| points:", points.length);
