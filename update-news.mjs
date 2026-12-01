@@ -11,19 +11,10 @@ const FEEDS = {
   ],
 
   shqiperia: [
-    { name: "Top Channel", url: "https://top-channel.tv/feed/" },
     { name: "Panorama", url: "https://www.panorama.com.al/feed/" },
     { name: "News24", url: "https://www.news24.al/feed/" },
     { name: "ABC News", url: "https://www.abcnews.al/feed/" },
-    { name: "Euronews Albania", url: "https://euronews.al/feed/" },
-    { name: "Report TV", url: "https://www.report-tv.al/feed/" },
-    { name: "FaxNews", url: "https://faxnews.al/feed/" },
-    { name: "Kohavision", url: "https://kohavision.al/feed/" },
-    { name: "Scan TV", url: "https://www.scantv.al/feed/" },
-    { name: "A2 CNN", url: "https://www.a2news.com/feed/" },
-    { name: "Shqiptarja.com", url: "https://shqiptarja.com/feed/" },
-    { name: "Gazeta TemA", url: "https://gazetatema.net/feed/" },
-    { name: "Politiko", url: "https://politiko.al/feed/" }
+    { name: "Euronews Albania", url: "https://euronews.al/feed/" }
   ],
 
   sport: [
