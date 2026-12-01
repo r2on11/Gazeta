@@ -138,8 +138,8 @@ body.modal-open{overflow:hidden}
 
 /* Karburantet: shirit i vetëm, ngjyrat prekin njëra-tjetrën, border vetëm në anët e jashtme */
 .fuel-card{max-width:900px;margin:16px auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04);overflow:hidden}
-.fuel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.4fr);gap:0}
-.fuel-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;padding:12px 4px;border-radius:0;background:color-mix(in srgb,var(--tc) 13%,var(--card));text-align:center}
+.fuel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.4fr);gap:0;background:linear-gradient(90deg,color-mix(in srgb,#d97706 15%,var(--card)) 11%,color-mix(in srgb,#16a34a 15%,var(--card)) 34%,color-mix(in srgb,#2563eb 15%,var(--card)) 57%,color-mix(in srgb,#9333ea 15%,var(--card)) 84%)}
+.fuel-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;padding:12px 4px;border-radius:0;background:transparent;text-align:center}
 .fuel-head{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;max-width:100%}
 .fuel-ico{flex:none;width:19px;height:19px;border-radius:6px;display:grid;place-items:center;color:var(--tc);background:color-mix(in srgb,var(--tc) 20%,var(--card))}
 .fuel-ico svg{width:11px;height:11px;display:block}
@@ -710,6 +710,14 @@ function loadNewsFeed(feedKey,forceReload){
     });
 }
 
+var newsListScroll=0;
+
+function newsBackToList(){
+  newsSelectedIdx=null;
+  renderNewsModalContent();
+  nBody.scrollTop=newsListScroll||0;
+}
+
 function openNewsModal(){
   newsModal.hidden=false;
   newsModalBtn.setAttribute("aria-expanded","true");
@@ -728,20 +736,24 @@ function closeNewsModal(){
 }
 
 newsModalBtn.addEventListener("click",openNewsModal);
-nClose.addEventListener("click",closeNewsModal);
+nClose.addEventListener("click",function(){
+  if(newsSelectedIdx!==null)newsBackToList();
+  else closeNewsModal();
+});
 newsModal.addEventListener("click",function(e){
   if(e.target===newsModal)closeNewsModal();
 });
 document.addEventListener("keydown",function(e){
-  if(e.key==="Escape"&&!newsModal.hidden)closeNewsModal();
+  if(e.key==="Escape"&&!newsModal.hidden){
+    if(newsSelectedIdx!==null)newsBackToList();
+    else closeNewsModal();
+  }
 });
 
 nBody.addEventListener("click",function(e){
   var backBtn=e.target.closest("#nBackToList");
   if(backBtn){
-    newsSelectedIdx=null;
-    renderNewsModalContent();
-    nBody.scrollTop=0;
+    newsBackToList();
     return;
   }
   var tabBtn=e.target.closest(".n-tab");
@@ -757,6 +769,7 @@ nBody.addEventListener("click",function(e){
   }
   var itemBtn=e.target.closest(".n-item");
   if(itemBtn){
+    newsListScroll=nBody.scrollTop;
     newsSelectedIdx=Number(itemBtn.dataset.nidx);
     renderNewsModalContent();
     nBody.scrollTop=0;
