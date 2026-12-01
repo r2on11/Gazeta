@@ -12,6 +12,7 @@ const FEEDS = {
 
   shqiperia: [
     { name: "Panorama", url: "https://www.panorama.com.al/feed/" },
+    { name: "JAVA", url: "https://javanews.al/feed/" },
     { name: "News24", url: "https://www.news24.al/feed/" },
     { name: "ABC News", url: "https://www.abcnews.al/feed/" },
     { name: "Euronews Albania", url: "https://euronews.al/feed/" }
